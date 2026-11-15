@@ -1,0 +1,24 @@
+{
+  "name": "@lending/ui",
+  "version": "1.0.0",
+  "private": true,
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "description": "Design system: tokens (Tailwind preset), accessible components, step-up modal.",
+  "peerDependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "dependencies": {
+    "@lending/api-client": "1.0.0",
+    "@simplewebauthn/browser": "10.0.0",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.424.0",
+    "@lending/shared": "1.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "typescript": "^5.5.4"
+  }
+}

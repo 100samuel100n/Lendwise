@@ -1,0 +1,244 @@
+'use client';
+import * as React from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { api, ApiError, formatMoney, useApi } from '@lending/api-client';
+import { APPLICATION_STEPS } from '@lending/shared';
+import { Alert, Badge, Button, Card, Checkbox, ErrorAlert, Field, FormFields, Input, MoneyInput, Select, Spinner, Stepper, StatusBadge, Textarea, useCountryMeta } from '@lending/ui';
+import { Markdown } from '@/components/portal/Markdown';
+import { UploadBox } from '@/components/portal/Upload';
+import { addressFields, complianceFields, employmentFields, expenseFields, personalFields, residencyExtra } from './stepConfigs';
+
+type Dict = Record<string, any>;
+const STEP_ORDER = APPLICATION_STEPS.map((s) => s.key);
+
+export function Wizard({ id }: { id: string }) {
+  const app = useApi<any>(`/me/applications/${id}`);
+  const meta = { data: useCountryMeta() };
+  const [step, setStep] = React.useState<number | null>(null);
+  const a = app.data;
+  React.useEffect(() => { if (a && step === null) setStep(Math.min(a.currentStep ?? 2, 12)); }, [a, step]);
+  if (!a || step === null) return <Spinner />;
+  if (a.status !== 'DRAFT') return <Submitted a={a} />;
+  const s = APPLICATION_STEPS[step - 1];
+  const countries = (meta.data ?? []).map((c) => ({ value: c.code, label: c.name }));
+  const go = (n: number) => { setStep(Math.max(2, Math.min(12, n))); window.scrollTo({ top: 0 }); };
+  const saved = (next?: any) => { if (next) app.set(next); go(step + 1); };
+  const props = { a, countries, saved, back: () => go(step - 1), reload: app.reload };
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div><p className="text-xs uppercase tracking-wide text-ink-500">Application {a.reference}</p><h1 className="text-xl font-semibold">{a.productName} · {formatMoney(a.amountMinor, a.currency)}</h1></div>
+        <Link className="text-sm text-brand-700" href="/portal/applications">Save & exit</Link>
+      </div>
+      <Stepper steps={APPLICATION_STEPS.map((x) => ({ key: x.key, title: x.title }))} current={step} done={a.completedSteps} />
+      <Card title={`Step ${s.n}: ${s.title}`}>
+        <Alert tone="info" title="Why we ask">{s.why}</Alert>
+        <div className="mt-5">
+          {s.key === 'LOAN_SELECTION' && <p className="text-sm">Your loan selection is complete. <button className="text-brand-700 underline" onClick={() => go(2)}>Continue</button></p>}
+          {s.key === 'PERSONAL_PROFILE' && <PersonalStep {...props} />}
+          {s.key === 'RESIDENCY' && <ResidencyStep {...props} />}
+          {s.key === 'IDENTITY' && <IdentityStep {...props} />}
+          {s.key === 'EMPLOYMENT' && <EmploymentStep {...props} />}
+          {s.key === 'FINANCIAL_PROFILE' && <FinancialStep {...props} />}
+          {s.key === 'DOCUMENTS' && <DocumentsStep {...props} />}
+          {s.key === 'CREDIT_AUTHORIZATION' && <CreditAuthStep {...props} />}
+          {s.key === 'COMPLIANCE_CHECKS' && <ComplianceStep {...props} />}
+          {s.key === 'REVIEW' && <ReviewStep {...props} />}
+          {s.key === 'AGREEMENT' && <AgreementStep {...props} />}
+          {s.key === 'SUBMISSION' && <SubmitStep {...props} />}
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+function Nav({ back, busy, onNext, nextLabel = 'Save and continue', disabled }: { back: () => void; busy?: boolean; onNext: () => void; nextLabel?: string; disabled?: boolean }) {
+  return <div className="mt-6 flex justify-between"><Button variant="secondary" onClick={back}>Back</Button><Button loading={busy} onClick={onNext} disabled={disabled}>{nextLabel}</Button></div>;
+}
+function useSave(a: any, key: string, saved: (n?: any) => void) {
+  const [busy, setBusy] = React.useState(false); const [err, setErr] = React.useState<ApiError | null>(null);
+  const save = async (body: any) => { setBusy(true); setErr(null); try { saved(await api(`/me/applications/${a.id}/steps/${key}`, { method: 'PUT', body })); } catch (e) { setErr(e as ApiError); window.scrollTo({ top: 0 }); } finally { setBusy(false); } };
+  return { busy, err, save };
+}
+const fieldErrors = (err: ApiError | null) => Object.fromEntries((err?.fields ?? []).map((f) => [f.path, f.message]));
+
+function PersonalStep({ a, countries, saved, back }: any) {
+  const [v, setV] = React.useState<Dict>({ preferredLanguage: 'en', ...(a.answers.PERSONAL_PROFILE ?? {}), citizenship: a.answers.PERSONAL_PROFILE?.citizenships?.[0] });
+  const { busy, err, save } = useSave(a, 'PERSONAL_PROFILE', saved);
+  return (<><ErrorAlert error={err} /><div className="mt-3"><FormFields fields={personalFields(countries, a.country)} values={v} onChange={setV} errors={fieldErrors(err)} /></div>
+    <Nav back={back} busy={busy} onNext={() => { const { citizenship, ...rest } = v; save({ ...rest, countryOfResidence: a.country, citizenships: citizenship ? [citizenship] : undefined }); }} /></>);
+}
+
+function ResidencyStep({ a, saved, back }: any) {
+  const req = a.requirements;
+  const [v, setV] = React.useState<Dict>(a.answers.RESIDENCY ?? { address: { country: a.country } });
+  const { busy, err, save } = useSave(a, 'RESIDENCY', saved);
+  return (<><ErrorAlert error={err} /><div className="mt-3"><FormFields fields={[...addressFields('address', req.regionLabel, a.country ? req.regions : []), ...residencyExtra]} values={v} onChange={setV} errors={fieldErrors(err)} /></div>
+    <Nav back={back} busy={busy} onNext={() => save({ ...v, address: { ...v.address, country: a.country } })} /></>);
+}
+
+function IdentityStep({ a, saved, back }: any) {
+  const req = a.requirements; const prev = a.answers.IDENTITY ?? {};
+  const [v, setV] = React.useState<Dict>({ documentIssuingCountry: a.country, ...prev });
+  const [ids, setIds] = React.useState<Dict>({ front: prev.frontDocumentId, back: prev.backDocumentId, selfie: prev.selfieDocumentId });
+  const [mrz, setMrz] = React.useState((prev.mrzLines ?? []).join('\n'));
+  const [bio, setBio] = React.useState(false);
+  const { busy, err, save } = useSave(a, 'IDENTITY', saved);
+  const doc = (k: string) => a.documents.find((d: any) => d.id === ids[k]);
+  const needSelfie = req.documents.some((d: any) => d.kind === 'SELFIE_LIVENESS');
+  const submit = async () => {
+    let biometricConsentId: string | undefined;
+    if (needSelfie && ids.selfie && bio) biometricConsentId = (await api('/me/consents', { body: { purpose: 'BIOMETRIC_LIVENESS', granted: true } })).id;
+    const idConsent = await api('/me/consents', { body: { purpose: 'IDENTITY_VERIFICATION', granted: true } });
+    void idConsent;
+    const lines = mrz.split('\n').map((l: string) => l.trim()).filter(Boolean);
+    save({ documentType: v.documentType, documentNumber: v.documentNumber, documentIssuingCountry: v.documentIssuingCountry, documentExpiry: v.documentExpiry, documentIssueDate: v.documentIssueDate || undefined, frontDocumentId: ids.front, backDocumentId: ids.back || undefined, selfieDocumentId: ids.selfie || undefined, mrzLines: lines.length >= 2 ? lines : undefined, nationalIdentifier: v.idType && v.idValue ? { type: v.idType, value: v.idValue } : undefined, biometricConsentId });
+  };
+  return (<div className="space-y-5"><ErrorAlert error={err} />
+    <FormFields values={v} onChange={setV} errors={fieldErrors(err)} fields={[
+      { name: 'documentType', label: 'Document type', type: 'select', required: true, options: req.acceptedIdDocuments.map((d: string) => ({ value: d, label: d.replace(/_/g, ' ').toLowerCase() })) },
+      { name: 'documentNumber', label: 'Document number', required: true, maxLength: 24 }, { name: 'documentIssuingCountry', label: 'Issuing country (2-letter code)', required: true, maxLength: 2 },
+      { name: 'documentIssueDate', label: 'Issue date', type: 'date' }, { name: 'documentExpiry', label: 'Expiry date', type: 'date', required: true }]} />
+    <div className="grid gap-3 md:grid-cols-2">
+      <UploadBox kind="GOVERNMENT_ID_FRONT" label="Document — front" applicationId={a.id} existing={doc('front')} capture="environment" hint="All four corners visible, no glare" onDone={(d) => setIds({ ...ids, front: d.id })} />
+      <UploadBox kind="GOVERNMENT_ID_BACK" label="Document — back (if applicable)" applicationId={a.id} existing={doc('back')} capture="environment" onDone={(d) => setIds({ ...ids, back: d.id })} />
+      {needSelfie && <UploadBox kind="SELFIE_LIVENESS" label="Selfie" applicationId={a.id} existing={doc('selfie')} capture="user" hint="Face clearly visible, good light" onDone={(d) => setIds({ ...ids, selfie: d.id })} />}
+    </div>
+    {needSelfie && <Checkbox checked={bio} onChange={setBio} label="I consent to my selfie being compared with my identity document to confirm it is me" description="You can withdraw consent later; if withdrawn we will verify you another way." />}
+    <details className="rounded-lg bg-ink-50 p-3 text-sm"><summary className="cursor-pointer font-medium">Passport or ID card with a machine-readable zone (optional, speeds up verification)</summary><p className="mt-2 text-xs text-ink-500">Copy the 2 or 3 lines of characters at the bottom of the document exactly as printed.</p><Textarea rows={3} className="mt-2 font-mono text-xs uppercase" value={mrz} onChange={(e) => setMrz(e.target.value)} /></details>
+    {req.identifiers.length > 0 && (
+      <div className="rounded-lg border border-ink-200 p-4"><p className="text-sm font-medium">National identifier (if you have one)</p>
+        <Alert tone="info">{req.identifiers[0].note ?? 'This is requested only for identity and credit-reporting purposes. It is encrypted and stored in a separate vault; our staff only see a masked value.'}</Alert>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2"><Field label="Type"><Select value={v.idType ?? ''} placeholder="Select…" options={req.identifiers.map((i: any) => ({ value: i.type, label: i.label }))} onChange={(e) => setV({ ...v, idType: e.target.value })} /></Field>
+          <Field label="Number"><Input type="password" autoComplete="off" value={v.idValue ?? ''} onChange={(e) => setV({ ...v, idValue: e.target.value })} /></Field></div></div>)}
+    <Nav back={back} busy={busy} disabled={!ids.front || !v.documentType} onNext={submit} /></div>);
+}
+
+function EmploymentStep({ a, saved, back }: any) {
+  const [v, setV] = React.useState<Dict>(a.answers.EMPLOYMENT ?? {});
+  const { busy, err, save } = useSave(a, 'EMPLOYMENT', saved);
+  return (<><ErrorAlert error={err} /><div className="mt-3"><FormFields fields={employmentFields()} values={v} onChange={setV} currency={a.currency} errors={fieldErrors(err)} /></div><Nav back={back} busy={busy} onNext={() => save(v)} /></>);
+}
+
+const INCOME = ['SALARY', 'BUSINESS', 'RENTAL', 'INVESTMENT', 'PENSION', 'BENEFITS', 'OTHER'];
+const LIAB = ['CREDIT_CARD', 'MORTGAGE', 'PERSONAL_LOAN', 'AUTO_LOAN', 'STUDENT_LOAN', 'OVERDRAFT', 'GUARANTEE', 'OTHER'];
+const ASSET = ['PROPERTY', 'VEHICLE', 'SAVINGS', 'INVESTMENTS', 'BUSINESS', 'OTHER'];
+function ListEditor({ title, rows, setRows, fields, blank, currency }: { title: string; rows: Dict[]; setRows: (r: Dict[]) => void; fields: any[]; blank: Dict; currency: string }) {
+  return (
+    <div><div className="flex items-center justify-between"><h3 className="text-sm font-semibold">{title}</h3><Button size="sm" variant="secondary" onClick={() => setRows([...rows, { ...blank }])}>Add</Button></div>
+      <div className="mt-2 space-y-3">{rows.map((r, i) => (
+        <div key={i} className="grid gap-3 rounded-lg bg-ink-50 p-3 sm:grid-cols-4">
+          {fields.map((f) => <Field key={f.k} label={f.label}>{f.options ? <Select value={r[f.k] ?? ''} options={f.options.map((o: string) => ({ value: o, label: o.replace(/_/g, ' ').toLowerCase() }))} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, [f.k]: e.target.value } : x)))} /> : f.money ? <MoneyInput currency={currency} value={r[f.k]} onChange={(m) => setRows(rows.map((x, j) => (j === i ? { ...x, [f.k]: m } : x)))} /> : <Input value={r[f.k] ?? ''} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, [f.k]: e.target.value } : x)))} />}</Field>)}
+          <button className="self-end pb-2 text-left text-xs text-bad-600" onClick={() => setRows(rows.filter((_, j) => j !== i))}>Remove</button></div>))}
+        {!rows.length && <p className="text-sm text-ink-500">None added.</p>}</div></div>
+  );
+}
+function FinancialStep({ a, saved, back }: any) {
+  const prev = a.answers.FINANCIAL_PROFILE ?? {};
+  const [income, setIncome] = React.useState<Dict[]>(prev.income ?? [{ source: 'SALARY' }]);
+  const [exp, setExp] = React.useState<Dict>(prev.expenses ?? {});
+  const [liab, setLiab] = React.useState<Dict[]>(prev.liabilities ?? []);
+  const [assets, setAssets] = React.useState<Dict[]>(prev.assets ?? []);
+  const [dep, setDep] = React.useState<number | undefined>(prev.dependants);
+  const [bank, setBank] = React.useState<Dict>({ country: a.country, ...(prev.bank ?? {}) });
+  const { busy, err, save } = useSave(a, 'FINANCIAL_PROFILE', saved);
+  const banks = useApi<any[]>('/me/bank-accounts');
+  return (<div className="space-y-6"><ErrorAlert error={err} />
+    <ListEditor title="Monthly income" currency={a.currency} rows={income} setRows={setIncome} blank={{ source: 'SALARY' }} fields={[{ k: 'source', label: 'Source', options: INCOME }, { k: 'monthlyMinor', label: 'Per month (after tax)', money: true }]} />
+    <div><h3 className="mb-2 text-sm font-semibold">Regular monthly expenses</h3><FormFields fields={expenseFields} values={exp} onChange={setExp} currency={a.currency} /></div>
+    <ListEditor title="Existing debts & commitments" currency={a.currency} rows={liab} setRows={setLiab} blank={{ kind: 'CREDIT_CARD' }} fields={[{ k: 'kind', label: 'Type', options: LIAB }, { k: 'lender', label: 'Lender' }, { k: 'outstandingMinor', label: 'Outstanding', money: true }, { k: 'monthlyPaymentMinor', label: 'Monthly payment', money: true }]} />
+    <ListEditor title="Assets (optional)" currency={a.currency} rows={assets} setRows={setAssets} blank={{ kind: 'SAVINGS' }} fields={[{ k: 'kind', label: 'Type', options: ASSET }, { k: 'description', label: 'Description' }, { k: 'valueMinor', label: 'Value', money: true }]} />
+    <Field label="Number of financial dependants"><Input type="number" min={0} className="max-w-32" value={dep ?? ''} onChange={(e) => setDep(e.target.value === '' ? undefined : Number(e.target.value))} /></Field>
+    <div className="rounded-lg border border-ink-200 p-4"><h3 className="text-sm font-semibold">Payout bank account</h3><p className="text-xs text-ink-500">Funds are only paid to an account in your own name. We verify ownership.</p>
+      {prev.bank?.bankAccountId || banks.data?.length ? <p className="mt-2 text-sm">Using account ending <strong>{prev.bank?.last4 ?? banks.data?.[0]?.last4}</strong> ({banks.data?.[0]?.status?.toLowerCase().replace(/_/g, ' ')}). <button className="text-brand-700 underline" onClick={() => setBank({ ...bank, replace: true })}>Use a different account</button></p> : null}
+      {(!banks.data?.length || bank.replace) && <div className="mt-3 grid gap-3 sm:grid-cols-2"><Field label="Account holder name"><Input value={bank.holderName ?? ''} onChange={(e) => setBank({ ...bank, holderName: e.target.value })} /></Field><Field label="IBAN / account number"><Input autoComplete="off" value={bank.accountIdentifier ?? ''} onChange={(e) => setBank({ ...bank, accountIdentifier: e.target.value })} /></Field><Field label="Routing / sort code (if applicable)"><Input value={bank.routing ?? ''} onChange={(e) => setBank({ ...bank, routing: e.target.value })} /></Field><Field label="Bank name"><Input value={bank.bankName ?? ''} onChange={(e) => setBank({ ...bank, bankName: e.target.value })} /></Field></div>}</div>
+    <Nav back={back} busy={busy} onNext={() => save({ currency: a.currency, income: income.filter((i) => i.monthlyMinor !== undefined), expenses: exp, liabilities: liab.map((l) => ({ ...l, outstandingMinor: l.outstandingMinor ?? 0, monthlyPaymentMinor: l.monthlyPaymentMinor ?? 0 })), assets: assets.filter((x) => x.valueMinor !== undefined), dependants: dep, bank: bank.accountIdentifier ? { holderName: bank.holderName, country: bank.country, accountIdentifier: bank.accountIdentifier, routing: bank.routing, bankName: bank.bankName } : undefined })} /></div>);
+}
+
+function DocumentsStep({ a, saved, back, reload }: any) {
+  const [err, setErr] = React.useState<ApiError | null>(null); const [busy, setBusy] = React.useState(false);
+  const docs = a.requirements.documents.filter((d: any) => !['GOVERNMENT_ID_FRONT', 'GOVERNMENT_ID_BACK', 'SELFIE_LIVENESS'].includes(d.kind));
+  const latest = (k: string) => [...a.documents].reverse().find((d: any) => d.kind === k);
+  const done = async () => { setBusy(true); setErr(null); try { saved(await api(`/me/applications/${a.id}/documents/complete`, { body: {} })); } catch (e) { setErr(e as ApiError); } finally { setBusy(false); } };
+  return (<><ErrorAlert error={err} />
+    <div className="mt-3 space-y-3">{docs.length === 0 ? <p className="text-sm text-ink-600">No additional documents are required for your application.</p> : docs.map((d: any) => <UploadBox key={d.kind} kind={d.kind} applicationId={a.id} label={`${d.kind.replace(/_/g, ' ').toLowerCase().replace(/^\w/, (c: string) => c.toUpperCase())}${d.optional ? ' (optional)' : ''}`} hint={d.reason} existing={latest(d.kind)} onDone={() => reload()} />)}</div>
+    {!!a.openInformationRequests?.length && <div className="mt-4"><Alert tone="warn" title="We asked for more information">{a.openInformationRequests.flatMap((r: any) => r.items).map((i: any, k: number) => <p key={k}>• {i.text} — {i.reason}</p>)}</Alert></div>}
+    <Nav back={back} busy={busy} onNext={done} /></>);
+}
+
+function CreditAuthStep({ a, saved, back }: any) {
+  const [disc, setDisc] = React.useState<any>(null); const [read, setRead] = React.useState(false); const [checked, setChecked] = React.useState<Dict>({});
+  const [err, setErr] = React.useState<ApiError | null>(null); const [busy, setBusy] = React.useState(false);
+  const labels: Dict = { IDENTITY_VERIFICATION: 'I authorise identity verification checks', CREDIT_REPORT_ACCESS: 'I authorise a credit report to be obtained and used to assess this application', BIOMETRIC_LIVENESS: 'I consent to biometric face comparison', AUTOMATED_DECISIONING: 'I understand some decisions may be made by automated means, and that I can ask for a person to review any decision', ELECTRONIC_COMMUNICATIONS: 'I agree to receive documents and notices electronically in my secure portal' };
+  const required = a.requirements.consents.filter((c: string) => c !== 'BIOMETRIC_LIVENESS');
+  React.useEffect(() => { api(`/me/applications/${a.id}/disclosures/PRE_CONTRACTUAL_DISCLOSURE`, { body: {} }).then(setDisc).catch((e) => setErr(e)); }, [a.id]);
+  const submit = async () => {
+    setBusy(true); setErr(null);
+    try {
+      await api(`/me/agreements/${disc.id}/acknowledge`, { body: {} });
+      const ids: string[] = [];
+      for (const p of required) ids.push((await api('/me/consents', { body: { purpose: p, granted: true } })).id);
+      saved(await api(`/me/applications/${a.id}/steps/CREDIT_AUTHORIZATION`, { method: 'PUT', body: { consentIds: ids, disclosureVersionId: disc.id, acknowledgedAt: new Date().toISOString() } }));
+    } catch (e) { setErr(e as ApiError); } finally { setBusy(false); }
+  };
+  return (<><ErrorAlert error={err} />
+    {!disc ? <Spinner /> : <div className="mt-3 max-h-96 overflow-auto rounded-lg bg-ink-50 p-4" onScroll={(e) => { const t = e.currentTarget; if (t.scrollTop + t.clientHeight >= t.scrollHeight - 8) setRead(true); }}><Markdown text={disc.markdown} /></div>}
+    {disc && !read && <p className="mt-2 text-xs text-ink-500">Scroll to the end of the disclosure to continue.</p>}
+    <div className="mt-4 space-y-3">{required.map((p: string) => <Checkbox key={p} label={labels[p] ?? p} checked={!!checked[p]} onChange={(v) => setChecked({ ...checked, [p]: v })} />)}</div>
+    <Nav back={back} busy={busy} disabled={!read || !required.every((p: string) => checked[p])} onNext={submit} nextLabel="I agree — continue" /></>);
+}
+
+function ComplianceStep({ a, saved, back }: any) {
+  const [v, setV] = React.useState<Dict>({ pepDeclaration: 'NO', ...(a.answers.COMPLIANCE_CHECKS ?? {}) });
+  const { busy, err, save } = useSave(a, 'COMPLIANCE_CHECKS', saved);
+  return (<><ErrorAlert error={err} /><div className="mt-3"><FormFields fields={complianceFields} values={v} onChange={setV} errors={fieldErrors(err)} /></div><Nav back={back} busy={busy} onNext={() => save({ ...v, taxResidencyDeclared: !!v.taxResidencyDeclared, actingOnOwnBehalf: !!v.actingOnOwnBehalf, purposeOfLoanConfirmed: !!v.purposeOfLoanConfirmed })} /></>);
+}
+
+function ReviewStep({ a, saved, back }: any) {
+  const [ok, setOk] = React.useState(false); const { busy, err, save } = useSave(a, 'REVIEW', saved);
+  const A = a.answers; const row = (k: string, v: any) => <div className="flex justify-between gap-4 border-b border-ink-100 py-1.5 text-sm" key={k}><span className="text-ink-500">{k}</span><span className="text-right font-medium">{v ?? '—'}</span></div>;
+  return (<><ErrorAlert error={err} />
+    <div className="mt-3 grid gap-6 md:grid-cols-2"><div><h3 className="mb-1 text-sm font-semibold">You</h3>{row('Name', `${A.PERSONAL_PROFILE?.legalFirstName ?? ''} ${A.PERSONAL_PROFILE?.legalLastName ?? ''}`)}{row('Date of birth', A.PERSONAL_PROFILE?.dateOfBirth)}{row('Address', A.RESIDENCY ? `${A.RESIDENCY.address.line1}, ${A.RESIDENCY.address.city} ${A.RESIDENCY.address.postalCode}` : '')}{row('ID document', A.IDENTITY ? `${A.IDENTITY.documentType?.replace(/_/g, ' ').toLowerCase()} ${A.IDENTITY.documentNumberMask ?? ''}` : '')}{row('National identifier', A.IDENTITY?.identifierMask)}</div>
+      <div><h3 className="mb-1 text-sm font-semibold">Your finances</h3>{row('Employment', A.EMPLOYMENT?.status)}{row('Monthly income', A.FINANCIAL_PROFILE ? formatMoney((A.FINANCIAL_PROFILE.income ?? []).reduce((s: number, i: any) => s + (i.monthlyMinor ?? 0), 0), a.currency) : '')}{row('Debts listed', A.FINANCIAL_PROFILE?.liabilities?.length ?? 0)}{row('Payout account', A.FINANCIAL_PROFILE?.bank?.last4 ? `•••• ${A.FINANCIAL_PROFILE.bank.last4}` : 'on file')}{row('Documents uploaded', a.documents.length)}</div></div>
+    <div className="mt-4"><Checkbox checked={ok} onChange={setOk} label="I confirm the information is complete and accurate" description="Giving false information may lead to refusal and, in some cases, legal consequences." /></div>
+    <Nav back={back} busy={busy} disabled={!ok} onNext={() => save({ confirmedAccurate: true })} /></>);
+}
+
+function AgreementStep({ a, saved, back }: any) {
+  const [doc, setDoc] = React.useState<any>(null); const [read, setRead] = React.useState(false); const [err, setErr] = React.useState<ApiError | null>(null); const [busy, setBusy] = React.useState(false);
+  React.useEffect(() => { api(`/me/applications/${a.id}/disclosures/CONSENT_RECORD`, { body: {} }).then(setDoc).catch(setErr); }, [a.id]);
+  const sign = async () => {
+    setBusy(true); setErr(null);
+    try { await api(`/me/agreements/${doc.id}/acknowledge`, { body: {} }); const s = await api(`/me/agreements/${doc.id}/sign`, { body: { method: 'CLICKWRAP_STEP_UP' } }); sessionStorage.setItem(`sig-${a.id}`, s.signatureId); saved(); }
+    catch (e) { setErr(e as ApiError); } finally { setBusy(false); }
+  };
+  return (<><ErrorAlert error={err} />{!doc ? <Spinner /> : <div className="mt-3 max-h-96 overflow-auto rounded-lg bg-ink-50 p-4" onScroll={(e) => { const t = e.currentTarget; if (t.scrollTop + t.clientHeight >= t.scrollHeight - 8) setRead(true); }}><Markdown text={doc.markdown} /></div>}
+    <Alert tone="info" title="Electronic signature">Signing requires an extra security confirmation (authenticator, passkey or text code). We record the exact version you signed, the time, and how you confirmed.</Alert>
+    <Nav back={back} busy={busy} disabled={!doc || !read} onNext={sign} nextLabel="Sign electronically" /></>);
+}
+
+function SubmitStep({ a, back }: any) {
+  const router = useRouter();
+  const [err, setErr] = React.useState<ApiError | null>(null); const [busy, setBusy] = React.useState(false); const [ref, setRef] = React.useState<string | null>(null);
+  const submit = async () => {
+    setBusy(true); setErr(null);
+    try { const r = await api(`/me/applications/${a.id}/submit`, { body: { agreementSignatureId: sessionStorage.getItem(`sig-${a.id}`) } }); setRef(r.reference); router.push(`/portal/applications/${a.id}`); }
+    catch (e) { setErr(e as ApiError); } finally { setBusy(false); }
+  };
+  return (<><ErrorAlert error={err} />{ref && <Alert tone="ok" title={`Submitted — reference ${ref}`} />}<p className="mt-2 text-sm text-ink-700">Everything is ready. After you submit we run identity, compliance and affordability checks. You will get a reference number and can track progress here.</p><Nav back={back} busy={busy} onNext={submit} nextLabel="Submit application" /></>);
+}
+
+function Submitted({ a }: { a: any }) {
+  return (
+    <div className="space-y-4">
+      <div><p className="text-xs uppercase tracking-wide text-ink-500">Application {a.reference}</p><h1 className="text-xl font-semibold">{a.productName} · {formatMoney(a.amountMinor, a.currency)}</h1><div className="mt-2 flex items-center gap-2"><StatusBadge status={a.status} /><span className="text-sm text-ink-600">{a.customerStatus}</span></div></div>
+      {a.status === 'OFFER_ISSUED' && <Alert tone="ok" title="Your offer is ready"><Link className="underline" href={`/portal/applications/${a.id}/offer`}>Review and accept your offer</Link></Alert>}
+      {a.status === 'AWAITING_DOCUMENTS' && <Alert tone="warn" title="We need more from you">{a.openInformationRequests.flatMap((r: any) => r.items).map((i: any, k: number) => <p key={k}>• {i.text} — {i.reason}</p>)}<Link className="underline" href="/portal/documents">Upload documents</Link></Alert>}
+      {a.status === 'DECLINED' && a.decision && <Card title="About this decision"><p className="text-sm">We were unable to offer you credit. Main reasons:</p><ul className="mt-2 list-disc pl-5 text-sm">{a.decision.customerExplanation?.reasons?.map((r: any, i: number) => <li key={i}>{r.text}</li>)}</ul><p className="mt-3 text-sm font-medium">Your rights</p><ul className="list-disc pl-5 text-sm">{a.decision.customerExplanation?.rights?.map((r: string, i: number) => <li key={i}>{r}</li>)}</ul><p className="mt-3 text-sm">You can <Link className="text-brand-700 underline" href="/portal/messages">message us</Link> to ask for a person to review this decision.</p></Card>}
+      {['READY_FOR_DISBURSEMENT', 'CONDITIONS_PENDING', 'OFFER_ACCEPTED'].includes(a.status) && <Alert tone="info" title="Final checks in progress">We are completing the last checks before paying out. We will notify you.</Alert>}
+      <Card title="Timeline"><p className="text-sm text-ink-600">Status: {a.customerStatus}. We will notify you at every change. You can contact us any time using <Link className="text-brand-700 underline" href="/portal/messages">secure messages</Link>.</p></Card>
+      <div className="flex gap-2"><Link href="/portal/applications"><Button variant="secondary">All applications</Button></Link></div>
+    </div>
+  );
+}

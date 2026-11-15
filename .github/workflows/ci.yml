@@ -1,0 +1,23 @@
+name: CI
+on: { push: { branches: [main] }, pull_request: {} }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres: { image: "postgres:16", env: { POSTGRES_PASSWORD: pw }, ports: ["5432:5432"], options: >- --health-cmd pg_isready --health-interval 5s --health-retries 10 }
+    env: { DATABASE_URL: "postgresql://postgres:pw@localhost:5432/ci", VAULT_DATABASE_URL: "postgresql://postgres:pw@localhost:5432/ci_vault" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm install --no-audit --no-fund   # switch to `npm ci` once package-lock.json is committed
+      - run: npm run build:packages
+      - run: npm test -w @lending/engine -w @lending/shared
+      - run: npm run prisma:generate -w @lending/api
+      - run: npm run typecheck --workspaces --if-present
+      - run: npm test -w @lending/api
+      - name: Dependency audit (fail on high/critical)
+        run: npm audit --omit=dev --audit-level=high
+      - name: Secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }

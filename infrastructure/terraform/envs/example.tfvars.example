@@ -1,0 +1,9 @@
+stacks = {
+  eu = { region = "eu-west-1", domain_public = "www.example.com", domain_api = "api-eu.example.com" }
+}
+image_tag       = "git-sha"
+ecr_repo_prefix = "123456789012.dkr.ecr.eu-west-1.amazonaws.com/lending"
+alert_email     = "security-oncall@example.com"
+b2_bucket_documents     = "lending-documents"
+b2_bucket_audit_archive = "lending-audit-archive"
+b2_endpoint             = "https://s3.eu-central-003.backblazeb2.com"

@@ -1,0 +1,11 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+:root { color-scheme: light; }
+html { -webkit-text-size-adjust: 100%; }
+body { @apply bg-ink-50 text-ink-900 antialiased; }
+:focus-visible { outline: 2px solid theme('colors.brand.600'); outline-offset: 2px; }
+.prose-legal h2 { @apply mt-6 text-lg font-semibold text-ink-900; }
+.prose-legal p { @apply mt-2 text-sm leading-6 text-ink-700; }
+.prose-legal ul { @apply mt-2 list-disc pl-5 text-sm text-ink-700; }
+@media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

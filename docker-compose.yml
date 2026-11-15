@@ -1,0 +1,27 @@
+# Local development stack. NOT for production (see infrastructure/terraform and docs/DEPLOYMENT.md).
+# Object storage is Backblaze B2, email is Resend, SMS is Telnyx. In development the API uses local disk + console logging
+# for those (STORAGE_PROVIDER=local, EMAIL_PROVIDER=console, SMS_PROVIDER=console) so no extra containers are needed.
+# Two PostgreSQL instances: the main database and the separate identity VAULT (own credentials, own data).
+services:
+  postgres:
+    image: postgres:16
+    environment: { POSTGRES_USER: lending, POSTGRES_PASSWORD: lending_dev, POSTGRES_DB: lending }
+    ports: ["5434:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U lending"], interval: 5s, retries: 10 }
+  vault-db:
+    image: postgres:16
+    environment: { POSTGRES_USER: vault, POSTGRES_PASSWORD: vault_dev, POSTGRES_DB: vault }
+    ports: ["5433:5432"]
+    volumes: [vaultdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U vault"], interval: 5s, retries: 10 }
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports: ["6379:6379"]
+  clamav:
+    image: clamav/clamav:stable
+    ports: ["3310:3310"]
+volumes:
+  pgdata: {}
+  vaultdata: {}

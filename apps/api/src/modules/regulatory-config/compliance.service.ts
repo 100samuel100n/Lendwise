@@ -1,0 +1,112 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { COUNTRIES, COUNTRY_BY_CODE, PRODUCT_CATEGORIES } from '@lending/shared';
+import { PrismaService } from '../../infrastructure/database/prisma.service';
+import { AuditService } from '../audit/audit.service';
+import { OutboxService } from '../audit/outbox.service';
+import { DomainError, notFound, forbidden } from '../../common/http';
+import type { AuthContext, RequestMeta } from '../../common/types';
+
+export const REQUIRED_FOR_ACTIVATION: { field: string; label: string }[] = [
+  { field: 'lendingPermission', label: 'Lending permission / licence details' },
+  { field: 'minCustomerAge', label: 'Minimum customer age' },
+  { field: 'identificationRules', label: 'Identification & verification requirements' },
+  { field: 'creditReportAuthorization', label: 'Credit-report authorisation requirements' },
+  { field: 'dataRetention', label: 'Data-retention rules' },
+  { field: 'rateFeeLimits', label: 'Rate / fee limit review outcome (may state "no cap" but must be reviewed)' },
+  { field: 'agreementTemplateKey', label: 'Approved agreement template' },
+  { field: 'disclosureTemplateKey', label: 'Approved disclosure template' },
+  { field: 'complaintProcess', label: 'Complaint process' },
+  { field: 'collectionsRules', label: 'Collections & contact rules' },
+  { field: 'automatedDecisioning', label: 'Automated-decision rules' },
+  { field: 'aprConvention', label: 'APR / cost-of-credit convention' },
+  { field: 'dsrResponseDays', label: 'Data-subject-request response window' },
+  { field: 'legalReviewRef', label: 'Legal review reference' },
+  { field: 'legalEntityId', label: 'Lending legal entity' },
+];
+
+@Injectable()
+export class ComplianceService {
+  constructor(private readonly prisma: PrismaService, private readonly audit: AuditService, private readonly outbox: OutboxService) {}
+
+  readiness(p: Record<string, any>): string[] {
+    return REQUIRED_FOR_ACTIVATION.filter((r) => p[r.field] === null || p[r.field] === undefined || p[r.field] === '').map((r) => r.label);
+  }
+
+  /** The ONLY gate for "can we lend here?". Region-specific profile wins, then the country-wide ('*') profile. */
+  async activeProfile(country: string, region: string | null | undefined, category: string) {
+    const candidates = await this.prisma.complianceProfile.findMany({ where: { country, productCategory: category as any, region: { in: [region ?? '*', '*'] }, status: { in: ['ACTIVE', 'RESTRICTED'] } } });
+    const p = candidates.find((c) => c.region === (region ?? '*')) ?? candidates.find((c) => c.region === '*');
+    if (!p) return null;
+    const perm = p.lendingPermission as { validTo?: string } | null;
+    if (perm?.validTo && new Date(perm.validTo) < new Date()) return null; // expired permission => treated as unavailable
+    return p;
+  }
+
+  async marketsMatrix(country?: string) {
+    const rows = await this.prisma.complianceProfile.findMany({ where: country ? { country } : {}, orderBy: [{ country: 'asc' }, { region: 'asc' }, { productCategory: 'asc' }] });
+    return rows.map((r) => ({ ...r, missingForActivation: r.status === 'ACTIVE' ? [] : this.readiness(r) }));
+  }
+
+  async upsertDraft(auth: AuthContext, meta: RequestMeta, country: string, region: string, category: string, data: Record<string, any>) {
+    if (!COUNTRY_BY_CODE[country]) throw new DomainError('UNKNOWN_COUNTRY', 'Unknown country', 422);
+    if (!(PRODUCT_CATEGORIES as readonly string[]).includes(category)) throw new DomainError('UNKNOWN_CATEGORY', 'Unknown product category', 422);
+    const allowed = ['legalEntityId', 'lendingPermission', 'minCustomerAge', 'identificationRules', 'creditReportAuthorization', 'dataRetention', 'rateFeeLimits', 'agreementTemplateKey', 'disclosureTemplateKey', 'complaintProcess', 'collectionsRules', 'automatedDecisioning', 'aprConvention', 'aprDisplayDecimals', 'dayCount', 'dsrResponseDays', 'cancellationRights', 'allowedDisbursementRails', 'legalReviewRef', 'nextReviewDue'];
+    const clean = Object.fromEntries(Object.entries(data).filter(([k]) => allowed.includes(k)));
+    const existing = await this.prisma.complianceProfile.findUnique({ where: { country_region_productCategory: { country, region, productCategory: category as any } } });
+    if (existing && ['ACTIVE', 'RESTRICTED'].includes(existing.status)) throw new DomainError('ACTIVE_PROFILE_LOCKED', 'An active profile cannot be edited in place. Disable it, then edit and re-approve (or create the next version).', 409);
+    const saved = existing
+      ? await this.prisma.complianceProfile.update({ where: { id: existing.id }, data: { ...clean, status: 'DRAFT', version: existing.version + 1, reviewedBy: auth.user.id } as any })
+      : await this.prisma.complianceProfile.create({ data: { country, region, productCategory: category as any, status: 'DRAFT', reviewedBy: auth.user.id, ...clean } as any });
+    await this.audit.record({ event: 'COMPLIANCE_PROFILE_DRAFTED', ...this.audit.fromAuth(auth, meta), resource: 'compliance_profile', resourceId: saved.id, action: 'UPDATE', details: { country, region, category, fields: Object.keys(clean) } });
+    return saved;
+  }
+
+  async submit(auth: AuthContext, meta: RequestMeta, id: string) {
+    const p = await this.prisma.complianceProfile.findUnique({ where: { id } });
+    if (!p) throw notFound('Compliance profile');
+    const missing = this.readiness(p);
+    if (missing.length) throw new DomainError('INCOMPLETE_PROFILE', 'The profile is incomplete', 422, { missing });
+    await this.prisma.complianceProfile.update({ where: { id }, data: { status: 'PENDING_APPROVAL', reviewedBy: auth.user.id } });
+    await this.audit.record({ event: 'COMPLIANCE_PROFILE_SUBMITTED', ...this.audit.fromAuth(auth, meta), resource: 'compliance_profile', resourceId: id, action: 'UPDATE' });
+  }
+
+  /** Activation needs a DIFFERENT approver than the reviewer/submitter (four-eyes) and a complete profile. */
+  async activate(auth: AuthContext, meta: RequestMeta, id: string, restricted = false) {
+    const p = await this.prisma.complianceProfile.findUnique({ where: { id } });
+    if (!p) throw notFound('Compliance profile');
+    if (p.status !== 'PENDING_APPROVAL') throw new DomainError('INVALID_STATE', 'Only profiles pending approval can be activated', 409);
+    if (p.reviewedBy === auth.user.id) throw forbidden('A different person must approve activation', 'FOUR_EYES');
+    const missing = this.readiness(p);
+    if (missing.length) throw new DomainError('INCOMPLETE_PROFILE', 'The profile is incomplete', 422, { missing });
+    const perm = p.lendingPermission as { validTo?: string } | null;
+    if (perm?.validTo && new Date(perm.validTo) < new Date()) throw new DomainError('PERMISSION_EXPIRED', 'The recorded lending permission has expired', 422);
+    const upd = await this.prisma.complianceProfile.update({ where: { id }, data: { status: restricted ? 'RESTRICTED' : 'ACTIVE', approvedBy: auth.user.id, approvedAt: new Date() } });
+    await this.audit.record({ event: 'MARKET_ACTIVATED', ...this.audit.fromAuth(auth, meta), resource: 'compliance_profile', resourceId: id, action: 'DECIDE', details: { country: p.country, region: p.region, category: p.productCategory, restricted } });
+    await this.outbox.add('market.activated', 'compliance_profile', id, { id, country: p.country, category: p.productCategory, status: upd.status });
+    return upd;
+  }
+
+  /** Kill switch: immediately stops new applications/disbursements in a market (existing loans keep being serviced). */
+  async disable(auth: AuthContext, meta: RequestMeta, id: string, reason: string) {
+    const p = await this.prisma.complianceProfile.update({ where: { id }, data: { status: 'DISABLED' } });
+    await this.audit.record({ event: 'MARKET_DISABLED', ...this.audit.fromAuth(auth, meta), resource: 'compliance_profile', resourceId: id, action: 'UPDATE', reason, details: { country: p.country, region: p.region, category: p.productCategory } });
+    await this.outbox.add('market.disabled', 'compliance_profile', id, { id, country: p.country, category: p.productCategory });
+    return p;
+  }
+
+  async publicAvailability() {
+    const active = await this.prisma.complianceProfile.findMany({ where: { status: { in: ['ACTIVE', 'RESTRICTED'] } }, select: { country: true, region: true, productCategory: true, status: true } });
+    const auths = await this.prisma.regulatoryAuthorization.findMany({ where: { displayPublicly: true, verifiedAt: { not: null }, OR: [{ validTo: null }, { validTo: { gt: new Date() } }] }, select: { country: true, authority: true, type: true, reference: true } });
+    return COUNTRIES.map((c) => ({
+      code: c.code, name: c.name, group: c.group, currency: c.currency, languages: c.languages, aprName: c.aprName, regionLabel: c.regionLabel, regions: c.regions,
+      available: active.some((a) => a.country === c.code),
+      categories: [...new Set(active.filter((a) => a.country === c.code).map((a) => a.productCategory))],
+      regionsAvailable: [...new Set(active.filter((a) => a.country === c.code && a.region !== '*').map((a) => a.region))],
+      authorizations: auths.filter((a) => a.country === c.code),
+    }));
+  }
+
+  async upcomingReviews(days = 60) {
+    return this.prisma.complianceProfile.findMany({ where: { status: { in: ['ACTIVE', 'RESTRICTED'] }, nextReviewDue: { lte: new Date(Date.now() + days * 86_400_000) } }, orderBy: { nextReviewDue: 'asc' } });
+  }
+}

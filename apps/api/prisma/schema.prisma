@@ -1,0 +1,2518 @@
+// =====================================================================================================
+// MAIN DATABASE — International digital lending platform
+// Money is stored as BigInt MINOR UNITS in the loan's contractual currency. Rates are Decimal percentages.
+// Highest-protection identifiers (SSN/SIN/NINO/...) are NOT in this database: only a vault token + mask.
+// Ledger tables (journal_*) and audit tables are made append-only by prisma/sql/hardening.sql triggers.
+// =====================================================================================================
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["fullTextSearch"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ------------------------------------------------ enums ------------------------------------------------
+enum UserType {
+  CUSTOMER
+  STAFF
+}
+enum UserStatus {
+  PENDING
+  ACTIVE
+  LOCKED
+  DISABLED
+}
+enum MfaKind {
+  TOTP
+  PASSKEY
+  SMS
+}
+enum DataClass {
+  PROTECTED
+  RESTRICTED
+  HIGHEST
+}
+enum VerificationStatus {
+  NOT_STARTED
+  PENDING
+  REQUIRES_MANUAL_REVIEW
+  VERIFIED
+  REJECTED
+  EXPIRED
+}
+enum VerificationType {
+  IDENTITY
+  ADDRESS
+  EMPLOYMENT
+  INCOME
+  BUSINESS_KYB
+  BANK_ACCOUNT
+}
+enum VerificationSource {
+  SELF_DECLARED
+  DOCUMENT_INSPECTION
+  AUTHORITATIVE_SOURCE
+  MANUAL_REVIEW
+  OPEN_BANKING
+}
+enum MarketStatus {
+  DRAFT
+  PENDING_APPROVAL
+  ACTIVE
+  RESTRICTED
+  DISABLED
+}
+enum ProductStatus {
+  DRAFT
+  PENDING_COMPLIANCE
+  APPROVED
+  ACTIVE
+  SUSPENDED
+  RETIRED
+}
+enum ProductCategory {
+  PERSONAL
+  BUSINESS
+  MORTGAGE
+  ASSET_BACKED
+  EDUCATION
+  INSTITUTIONAL
+}
+enum ApplicationStatus {
+  DRAFT
+  SUBMITTED
+  AWAITING_DOCUMENTS
+  AWAITING_VERIFICATION
+  UNDER_REVIEW
+  REFERRED
+  CONDITIONALLY_APPROVED
+  APPROVED
+  DECLINED
+  WITHDRAWN
+  OFFER_ISSUED
+  OFFER_ACCEPTED
+  CONDITIONS_PENDING
+  READY_FOR_DISBURSEMENT
+  DISBURSED
+  EXPIRED
+}
+enum LoanStatus {
+  PENDING_ACTIVATION
+  CURRENT
+  DUE_SOON
+  PAST_DUE
+  DELINQUENT
+  RESTRUCTURED
+  FORBEARANCE
+  DEFAULT
+  LEGAL_REVIEW
+  CHARGED_OFF
+  RECOVERED
+  CLOSED
+  REFINANCED
+}
+enum DocumentStatus {
+  UPLOADED
+  SCANNING
+  CLEAN
+  REJECTED
+  QUARANTINED
+  DELETED
+}
+enum ScoreKind {
+  IDENTITY_CONFIDENCE
+  FRAUD_RISK
+  CREDIT_RISK
+}
+enum CheckStatus {
+  PASS
+  FAIL
+  REVIEW
+  NOT_APPLICABLE
+  PENDING
+}
+enum DecisionKind {
+  APPROVE
+  DECLINE
+  REFER
+  CONDITIONAL_APPROVE
+  REQUEST_INFO
+}
+enum UnderwritingStatus {
+  OPEN
+  IN_REVIEW
+  ESCALATED
+  DECIDED
+}
+enum ModelKind {
+  CREDIT
+  FRAUD
+  IDENTITY
+  AFFORDABILITY
+  DOCUMENT_CLASSIFIER
+}
+enum ModelStatus {
+  DRAFT
+  IN_VALIDATION
+  APPROVED
+  RETIRED
+  SUSPENDED
+}
+enum ListType {
+  SANCTIONS
+  PEP
+  ADVERSE_MEDIA
+  INTERNAL_BLOCK
+}
+enum ScreeningStatus {
+  NO_MATCH
+  ALERT
+  CLEARED
+  CONFIRMED
+  ESCALATED
+}
+enum CaseType {
+  SANCTIONS
+  PEP
+  AML
+  FRAUD
+  KYC_EXCEPTION
+  REGULATORY
+  OTHER
+}
+enum CaseStatus {
+  OPEN
+  IN_REVIEW
+  ESCALATED
+  CLOSED
+}
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  REVERSED
+  REFUNDED
+}
+enum PaymentDirection {
+  IN
+  OUT
+}
+enum PaymentKind {
+  REPAYMENT
+  DISBURSEMENT
+  REFUND
+  RECOVERY
+}
+enum ReconStatus {
+  UNMATCHED
+  MATCHED
+  EXCEPTION
+}
+enum InstallmentStatus {
+  SCHEDULED
+  DUE
+  PARTIALLY_PAID
+  PAID
+  OVERDUE
+  WAIVED
+  SUPERSEDED
+}
+enum AccountType {
+  ASSET
+  LIABILITY
+  EQUITY
+  INCOME
+  EXPENSE
+}
+enum DisbursementStatus {
+  PENDING_CHECKS
+  PENDING_AUTHORIZATION
+  AUTHORIZED
+  SUBMITTED
+  SETTLED
+  FAILED
+  CANCELLED
+  REVERSED
+}
+enum FundingType {
+  COMPANY_CAPITAL
+  INSTITUTIONAL_FACILITY
+  BANK_PARTNERSHIP
+  PRIVATE_CREDIT_FUND
+  INSTITUTIONAL_INVESTOR
+  OTHER
+}
+enum CollectionStatus {
+  OPEN
+  PROMISE_TO_PAY
+  ARRANGEMENT
+  HARDSHIP
+  DISPUTED
+  LEGAL
+  RECOVERY
+  CLOSED
+}
+enum HardshipStatus {
+  SUBMITTED
+  ASSESSING
+  OFFERED
+  ACCEPTED
+  DECLINED
+  WITHDRAWN
+  COMPLETED
+}
+enum TemplateStatus {
+  DRAFT
+  IN_REVIEW
+  APPROVED
+  RETIRED
+}
+enum Channel {
+  EMAIL
+  SMS
+  IN_APP
+  PUSH
+  SECURE_MESSAGE
+}
+enum CommStatus {
+  QUEUED
+  SENT
+  DELIVERED
+  FAILED
+  SUPPRESSED
+}
+enum TwoPersonStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  EXPIRED
+  CONSUMED
+}
+enum DsrStatus {
+  RECEIVED
+  IDENTITY_CHECK
+  IN_PROGRESS
+  COMPLETED
+  PARTIALLY_COMPLETED
+  REJECTED
+}
+enum BreachStatus {
+  DETECTED
+  CONTAINED
+  ASSESSING
+  NOTIFYING
+  CLOSED
+}
+enum ComplaintStatus {
+  RECEIVED
+  ACKNOWLEDGED
+  INVESTIGATING
+  RESOLVED
+  ESCALATED
+  CLOSED
+}
+enum BusinessRole {
+  DIRECTOR
+  BENEFICIAL_OWNER
+  AUTHORISED_REPRESENTATIVE
+  COMPANY_SECRETARY
+  ACCOUNTANT
+}
+enum CollateralStatus {
+  PENDING
+  ACTIVE
+  RELEASED
+  SEIZED
+}
+enum StaffStatus {
+  ACTIVE
+  SUSPENDED
+  OFFBOARDED
+}
+
+// ------------------------------------------------ identity & access ------------------------------------------------
+model User {
+  id                 String       @id @default(uuid()) @db.Uuid
+  type               UserType
+  email              String       @unique
+  emailVerifiedAt    DateTime?
+  phone              String?
+  phoneVerifiedAt    DateTime?
+  status             UserStatus   @default(PENDING)
+  country            String?      @db.Char(2)
+  preferredLanguage  String       @default("en")
+  failedLoginCount   Int          @default(0)
+  lockedUntil        DateTime?
+  mfaRequired        Boolean      @default(false)
+  mfaEnrolledAt      DateTime?
+  passwordChangedAt  DateTime?
+  lastLoginAt        DateTime?
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+  password           PasswordCredential?
+  mfaDevices         MfaDevice[]
+  backupCodes        BackupCode[]
+  sessions           Session[]
+  verificationCodes  VerificationCode[]
+  devices            TrustedDevice[]
+  staffProfile       StaffProfile?
+  customerProfile    CustomerProfile?
+  notifications      Notification[]
+  @@index([type, status])
+}
+
+model PasswordCredential {
+  userId     String   @id @db.Uuid
+  hash       String
+  history    String[] // previous argon2 hashes to prevent reuse
+  updatedAt  DateTime @updatedAt
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model MfaDevice {
+  id             String    @id @default(uuid()) @db.Uuid
+  userId         String    @db.Uuid
+  kind           MfaKind
+  label          String
+  secretEnc      String?   // TOTP secret, field-level encrypted (envelope)
+  credentialId   String?   @unique // WebAuthn credential id (base64url)
+  publicKey      String?
+  counter        BigInt    @default(0)
+  transports     String[]
+  verifiedAt     DateTime?
+  lastUsedAt     DateTime?
+  revokedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, kind])
+}
+
+model BackupCode {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  codeHash  String
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+}
+
+model VerificationCode {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @db.Uuid
+  purpose     String    // EMAIL_VERIFY | PHONE_VERIFY | STEP_UP_SMS | PASSWORD_RESET | LOGIN_SMS
+  target      String
+  codeHash    String
+  attempts    Int       @default(0)
+  expiresAt   DateTime
+  consumedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, purpose])
+}
+
+model Session {
+  id            String    @id @default(uuid()) @db.Uuid
+  userId        String    @db.Uuid
+  audience      UserType
+  tokenHash     String    @unique
+  csrfHash      String
+  deviceHash    String?
+  userAgent     String?
+  ip            String?
+  geoCountry    String?
+  mfaVerifiedAt DateTime?
+  stepUpAt      DateTime?
+  stepUpMethod  String?
+  breakGlass    Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  lastSeenAt    DateTime  @default(now())
+  idleExpiresAt DateTime
+  expiresAt     DateTime
+  revokedAt     DateTime?
+  revokeReason  String?
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, revokedAt])
+}
+
+model LoginEvent {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String?  @db.Uuid
+  emailHash   String
+  audience    UserType
+  result      String   // SUCCESS | BAD_PASSWORD | LOCKED | MFA_REQUIRED | MFA_FAILED | MFA_SUCCESS | LOGOUT | BLOCKED
+  ip          String?
+  geoCountry  String?
+  deviceHash  String?
+  userAgent   String?
+  riskFlags   String[]
+  createdAt   DateTime @default(now())
+  @@index([userId, createdAt])
+}
+
+model TrustedDevice {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @db.Uuid
+  deviceHash  String
+  label       String?
+  firstSeenAt DateTime  @default(now())
+  lastSeenAt  DateTime  @default(now())
+  revokedAt   DateTime?
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId, deviceHash])
+}
+
+model StaffProfile {
+  userId             String      @id @db.Uuid
+  fullName           String
+  department         String?
+  managerId          String?     @db.Uuid
+  countries          String[]    // ABAC: market scope
+  specialisms        String[]    // PERSONAL | BUSINESS | MORTGAGE | ...
+  status             StaffStatus @default(ACTIVE)
+  employmentEndedAt  DateTime?
+  lastAccessReviewAt DateTime?
+  createdAt          DateTime    @default(now())
+  user               User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roles              StaffRoleAssignment[]
+}
+
+model StaffRoleAssignment {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @db.Uuid
+  role       String
+  grantedBy  String    @db.Uuid
+  approvedBy String?   @db.Uuid
+  grantedAt  DateTime  @default(now())
+  revokedAt  DateTime?
+  staff      StaffProfile @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  @@index([userId, revokedAt])
+}
+
+model AccessReview {
+  id         String    @id @default(uuid()) @db.Uuid
+  name       String
+  startedBy  String    @db.Uuid
+  dueAt      DateTime
+  closedAt   DateTime?
+  createdAt  DateTime  @default(now())
+  items      AccessReviewItem[]
+}
+
+model AccessReviewItem {
+  id           String    @id @default(uuid()) @db.Uuid
+  reviewId     String    @db.Uuid
+  staffUserId  String    @db.Uuid
+  roles        String[]
+  decision     String    @default("PENDING") // PENDING | CERTIFIED | REVOKED
+  reviewerId   String?   @db.Uuid
+  decidedAt    DateTime?
+  comment      String?
+  review       AccessReview @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  @@index([reviewId])
+}
+
+model BreakGlassSession {
+  id           String    @id @default(uuid()) @db.Uuid
+  staffUserId  String    @db.Uuid
+  reason       String
+  incidentRef  String
+  scope        Json
+  startedAt    DateTime  @default(now())
+  expiresAt    DateTime
+  endedAt      DateTime?
+  reviewedBy   String?   @db.Uuid
+  reviewedAt   DateTime?
+  reviewOutcome String?
+}
+
+model TwoPersonRequest {
+  id            String          @id @default(uuid()) @db.Uuid
+  action        String
+  resourceType  String
+  resourceId    String
+  requesterId   String          @db.Uuid
+  payload       Json
+  payloadHash   String
+  status        TwoPersonStatus @default(PENDING)
+  approverId    String?         @db.Uuid
+  decidedAt     DateTime?
+  comment       String?
+  expiresAt     DateTime
+  consumedAt    DateTime?
+  createdAt     DateTime        @default(now())
+  @@index([status, action])
+  @@index([resourceType, resourceId])
+}
+
+// ------------------------------------------------ customers ------------------------------------------------
+model CustomerProfile {
+  id                 String   @id @default(uuid()) @db.Uuid
+  userId             String   @unique @db.Uuid
+  kind               String   @default("INDIVIDUAL")
+  legalFirstName     String?
+  middleName         String?
+  legalLastName      String?
+  previousNames      Json?
+  dateOfBirth        DateTime? @db.Date
+  countryOfBirth     String?  @db.Char(2)
+  citizenships       String[]
+  countryOfResidence String?  @db.Char(2)
+  gender             String?
+  maritalStatus      String?
+  residentialStatus  String?
+  preferredLanguage  String   @default("en")
+  taxResidencies     String[]
+  secondaryEmail     String?
+  alternativePhone   String?
+  identityStatus     VerificationStatus @default(NOT_STARTED)
+  addressStatus      VerificationStatus @default(NOT_STARTED)
+  vulnerable         Boolean  @default(false)
+  deceasedAt         DateTime?
+  restrictedProcessing Boolean @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  user               User     @relation(fields: [userId], references: [id])
+  addresses          Address[]
+  identityRecords    IdentityRecord[]
+  applications       Application[]
+  loans              Loan[]
+  consents           ConsentRecord[]
+  documents          Document[]
+  businessMemberships BusinessMember[]
+  employment         EmploymentRecord[]
+  bankAccounts       BankAccount[]
+  @@index([legalLastName, legalFirstName])
+}
+
+model Address {
+  id                 String   @id @default(uuid()) @db.Uuid
+  customerId         String   @db.Uuid
+  kind               String   // RESIDENTIAL | MAILING | PREVIOUS
+  line1              String
+  line2              String?
+  unit               String?
+  city               String
+  region             String?
+  postalCode         String
+  country            String   @db.Char(2)
+  residentSince      DateTime? @db.Date
+  tenure             String?
+  verificationStatus VerificationStatus @default(NOT_STARTED)
+  isCurrent          Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  customer           CustomerProfile @relation(fields: [customerId], references: [id])
+  @@index([customerId, kind])
+}
+
+model Business {
+  id                 String   @id @default(uuid()) @db.Uuid
+  legalName          String
+  tradingName        String?
+  registrationNumber String
+  country            String   @db.Char(2)
+  region             String?
+  legalForm          String?
+  incorporationDate  DateTime? @db.Date
+  industry           String?
+  address            Json?
+  kybStatus          VerificationStatus @default(NOT_STARTED)
+  createdBy          String   @db.Uuid
+  createdAt          DateTime @default(now())
+  members            BusinessMember[]
+  applications       Application[]
+  @@unique([country, registrationNumber])
+}
+
+model BusinessMember {
+  id                 String   @id @default(uuid()) @db.Uuid
+  businessId         String   @db.Uuid
+  customerId         String?  @db.Uuid
+  invitedEmail       String?
+  role               BusinessRole
+  ownershipPct       Decimal? @db.Decimal(5, 2)
+  isControlPerson    Boolean  @default(false)
+  verificationStatus VerificationStatus @default(NOT_STARTED)
+  acceptedAt         DateTime?
+  createdAt          DateTime @default(now())
+  business           Business @relation(fields: [businessId], references: [id])
+  customer           CustomerProfile? @relation(fields: [customerId], references: [id])
+  @@index([businessId])
+}
+
+model IdentityRecord {
+  id                String   @id @default(uuid()) @db.Uuid
+  customerId        String   @db.Uuid
+  applicationId     String?  @db.Uuid
+  country           String   @db.Char(2)
+  documentType      String
+  documentNumberToken String?   // vault token (document number never stored here)
+  documentNumberMask  String?
+  issuingCountry    String?  @db.Char(2)
+  issueDate         DateTime? @db.Date
+  expiryDate        DateTime? @db.Date
+  identifierType    String?
+  identifierToken   String?  // vault token for SSN/SIN/NINO/...
+  identifierMask    String?  // e.g. •••••4821
+  identifierChecksumVerified Boolean @default(false)
+  createdAt         DateTime @default(now())
+  customer          CustomerProfile @relation(fields: [customerId], references: [id])
+  @@index([customerId])
+}
+
+model BankAccount {
+  id                 String   @id @default(uuid()) @db.Uuid
+  customerId         String   @db.Uuid
+  holderName         String
+  country            String   @db.Char(2)
+  currency           String   @db.Char(3)
+  accountEnc         String   // field-level encrypted IBAN/account number
+  accountLast4       String
+  routingEnc         String?
+  bankName           String?
+  status             String   @default("PENDING_VERIFICATION") // PENDING_VERIFICATION | VERIFIED | PENDING_APPROVAL | REVOKED
+  verifiedVia        String?
+  verifiedAt         DateTime?
+  nameMatchScore     Decimal? @db.Decimal(5, 2)
+  cooldownUntil      DateTime?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  customer           CustomerProfile @relation(fields: [customerId], references: [id])
+  disbursements      Disbursement[]
+  @@index([customerId])
+}
+
+// ------------------------------------------------ verification ------------------------------------------------
+model VerificationCase {
+  id                 String   @id @default(uuid()) @db.Uuid
+  reference          String   @unique
+  customerId         String   @db.Uuid
+  applicationId      String?  @db.Uuid
+  type               VerificationType
+  country            String   @db.Char(2)
+  status             VerificationStatus @default(PENDING)
+  source             VerificationSource @default(DOCUMENT_INSPECTION)
+  identityConfidence Int?
+  evidence           Json?
+  evidenceDocumentIds String[]
+  reviewerId         String?  @db.Uuid
+  rejectionReason    String?
+  expiresAt          DateTime?
+  decidedAt          DateTime?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  events             VerificationEvent[]
+  @@index([customerId, type])
+  @@index([status, type])
+}
+
+model VerificationEvent {
+  id         String   @id @default(uuid()) @db.Uuid
+  caseId     String   @db.Uuid
+  kind       String
+  actorType  String
+  actorId    String?
+  detail     Json?
+  createdAt  DateTime @default(now())
+  case       VerificationCase @relation(fields: [caseId], references: [id])
+  @@index([caseId])
+}
+
+// ------------------------------------------------ documents ------------------------------------------------
+model Document {
+  id                String    @id @default(uuid()) @db.Uuid
+  ownerCustomerId   String?   @db.Uuid
+  applicationId     String?   @db.Uuid
+  loanId            String?   @db.Uuid
+  kind              String
+  classification    DataClass @default(RESTRICTED)
+  status            DocumentStatus @default(UPLOADED)
+  title             String?
+  currentVersion    Int       @default(1)
+  retentionUntil    DateTime?
+  legalHold         Boolean   @default(false)
+  requestedBy       String?   @db.Uuid
+  createdAt         DateTime  @default(now())
+  deletedAt         DateTime?
+  owner             CustomerProfile? @relation(fields: [ownerCustomerId], references: [id])
+  versions          DocumentVersion[]
+  accessEvents      DocumentAccessEvent[]
+  @@index([ownerCustomerId, kind])
+  @@index([applicationId])
+  @@index([loanId])
+}
+
+model DocumentVersion {
+  id            String   @id @default(uuid()) @db.Uuid
+  documentId    String   @db.Uuid
+  version       Int
+  storageKey    String   @unique
+  mimeType      String
+  sizeBytes     Int
+  sha256        String   // hash of PLAINTEXT, re-verified on every download
+  iv            String
+  authTag       String
+  wrappedDek    String
+  keyId         String
+  scanStatus    String   @default("PENDING") // PENDING | CLEAN | INFECTED | ACTIVE_CONTENT | ERROR
+  scannedAt     DateTime?
+  sanitised     Boolean  @default(false)
+  originalNameHash String?
+  uploadedBy    String   @db.Uuid
+  createdAt     DateTime @default(now())
+  supersededAt  DateTime?
+  document      Document @relation(fields: [documentId], references: [id])
+  @@unique([documentId, version])
+}
+
+model DocumentAccessEvent {
+  id          String   @id @default(uuid()) @db.Uuid
+  documentId  String   @db.Uuid
+  actorId     String   @db.Uuid
+  actorType   String
+  action      String   // UPLOAD | VIEW | DOWNLOAD | DELETE | SIGNED_URL_ISSUED | INTEGRITY_FAILURE
+  reason      String?
+  ip          String?
+  result      String
+  createdAt   DateTime @default(now())
+  document    Document @relation(fields: [documentId], references: [id])
+  @@index([documentId, createdAt])
+}
+
+model DocumentRequest {
+  id            String   @id @default(uuid()) @db.Uuid
+  applicationId String   @db.Uuid
+  kind          String
+  reason        String
+  requestedBy   String?  @db.Uuid
+  status        String   @default("OPEN") // OPEN | FULFILLED | CANCELLED
+  fulfilledByDocumentId String? @db.Uuid
+  dueDate       DateTime? @db.Date
+  createdAt     DateTime @default(now())
+  @@index([applicationId, status])
+}
+
+// ------------------------------------------------ employment & finance ------------------------------------------------
+model Employer {
+  id         String  @id @default(uuid()) @db.Uuid
+  legalName  String
+  country    String? @db.Char(2)
+  address    Json?
+  verified   Boolean @default(false)
+  createdAt  DateTime @default(now())
+  records    EmploymentRecord[]
+}
+
+model EmploymentRecord {
+  id                    String   @id @default(uuid()) @db.Uuid
+  customerId            String   @db.Uuid
+  applicationId         String?  @db.Uuid
+  status                String
+  employmentType        String?
+  employerId            String?  @db.Uuid
+  employerName          String?
+  jobTitle              String?
+  occupation            String?
+  industry              String?
+  startDate             DateTime? @db.Date
+  endDate               DateTime? @db.Date
+  contractType          String?
+  currency              String?  @db.Char(3)
+  grossAnnualIncomeMinor BigInt?
+  netMonthlyIncomeMinor BigInt?
+  salaryFrequency       String?
+  additionalIncomeMinor BigInt?
+  selfEmployed          Json?
+  verificationStatus    VerificationStatus @default(NOT_STARTED)
+  isCurrent             Boolean  @default(true)
+  createdAt             DateTime @default(now())
+  customer              CustomerProfile @relation(fields: [customerId], references: [id])
+  employer              Employer? @relation(fields: [employerId], references: [id])
+  @@index([customerId])
+}
+
+model IncomeRecord {
+  id            String   @id @default(uuid()) @db.Uuid
+  customerId    String   @db.Uuid
+  applicationId String?  @db.Uuid
+  source        String
+  monthlyMinor  BigInt
+  currency      String   @db.Char(3)
+  verified      Boolean  @default(false)
+  verifiedBy    String?  @db.Uuid
+  createdAt     DateTime @default(now())
+  @@index([customerId, applicationId])
+}
+
+model ExpenseRecord {
+  id            String   @id @default(uuid()) @db.Uuid
+  customerId    String   @db.Uuid
+  applicationId String?  @db.Uuid
+  category      String
+  monthlyMinor  BigInt
+  currency      String   @db.Char(3)
+  createdAt     DateTime @default(now())
+  @@index([customerId, applicationId])
+}
+
+model AssetRecord {
+  id            String   @id @default(uuid()) @db.Uuid
+  customerId    String   @db.Uuid
+  applicationId String?  @db.Uuid
+  kind          String
+  description   String?
+  valueMinor    BigInt
+  currency      String   @db.Char(3)
+  createdAt     DateTime @default(now())
+  @@index([customerId, applicationId])
+}
+
+model LiabilityRecord {
+  id                 String   @id @default(uuid()) @db.Uuid
+  customerId         String   @db.Uuid
+  applicationId      String?  @db.Uuid
+  kind               String
+  lender             String?
+  outstandingMinor   BigInt
+  monthlyPaymentMinor BigInt
+  limitMinor         BigInt?
+  currency           String   @db.Char(3)
+  verified           Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  @@index([customerId, applicationId])
+}
+
+// ------------------------------------------------ products ------------------------------------------------
+model LoanProduct {
+  id               String          @id @default(uuid()) @db.Uuid
+  code             String          @unique
+  productType      String
+  name             String
+  category         ProductCategory
+  currency         String          @db.Char(3)
+  status           ProductStatus   @default(DRAFT)
+  currentVersion   Int             @default(1)
+  activeVersionId  String?         @db.Uuid
+  minAmountMinor   BigInt
+  maxAmountMinor   BigInt
+  minTermPeriods   Int
+  maxTermPeriods   Int
+  secured          Boolean         @default(false)
+  createdBy        String          @db.Uuid
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  versions         ProductVersion[]
+  countries        ProductCountry[]
+  pricingPolicies  PricingPolicy[]
+  applications     Application[]
+  loans            Loan[]
+  @@index([category, status])
+}
+
+/// Immutable snapshot of a product configuration. Applications and loans pin the version they were sold under.
+model ProductVersion {
+  id               String   @id @default(uuid()) @db.Uuid
+  productId        String   @db.Uuid
+  version          Int
+  config           Json
+  status           ProductStatus @default(DRAFT)
+  legalReviewRef   String?
+  complianceApprovedBy String? @db.Uuid
+  complianceApprovedAt DateTime?
+  activatedBy      String?  @db.Uuid
+  activatedAt      DateTime?
+  createdBy        String   @db.Uuid
+  createdAt        DateTime @default(now())
+  product          LoanProduct @relation(fields: [productId], references: [id])
+  @@unique([productId, version])
+}
+
+model ProductCountry {
+  id         String   @id @default(uuid()) @db.Uuid
+  productId  String   @db.Uuid
+  country    String   @db.Char(2)
+  region     String   @default("*")
+  enabled    Boolean  @default(false)
+  product    LoanProduct @relation(fields: [productId], references: [id])
+  @@unique([productId, country, region])
+}
+
+model PricingPolicy {
+  id           String   @id @default(uuid()) @db.Uuid
+  productId    String   @db.Uuid
+  version      Int
+  tiers        Json     // [{ riskBand, minTermPeriods?, maxAmountMinor?, annualRatePct }]
+  status       ProductStatus @default(DRAFT)
+  approvedBy   String?  @db.Uuid
+  approvedAt   DateTime?
+  effectiveFrom DateTime?
+  createdBy    String   @db.Uuid
+  createdAt    DateTime @default(now())
+  product      LoanProduct @relation(fields: [productId], references: [id])
+  @@unique([productId, version])
+}
+
+model DocumentRequirementRule {
+  id          String   @id @default(uuid()) @db.Uuid
+  productId   String?  @db.Uuid
+  country     String?  @db.Char(2)
+  kind        String
+  condition   Json?
+  reason      String
+  optional    Boolean  @default(false)
+  active      Boolean  @default(true)
+  @@index([productId, country])
+}
+
+// ------------------------------------------------ regulatory configuration ------------------------------------------------
+model LegalEntity {
+  id                String   @id @default(uuid()) @db.Uuid
+  name              String
+  country           String   @db.Char(2)
+  registrationNumber String?
+  reportingCurrency String   @db.Char(3)
+  address           Json?
+  active            Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  authorizations    RegulatoryAuthorization[]
+  profiles          ComplianceProfile[]
+  ledgerAccounts    LedgerAccount[]
+}
+
+model RegulatoryAuthorization {
+  id              String   @id @default(uuid()) @db.Uuid
+  legalEntityId   String   @db.Uuid
+  country         String   @db.Char(2)
+  region          String?
+  authority       String
+  type            String
+  reference       String
+  validFrom       DateTime? @db.Date
+  validTo         DateTime? @db.Date
+  verifiedBy      String?  @db.Uuid
+  verifiedAt      DateTime?
+  /// Only verified authorizations may ever be shown on the public website
+  displayPublicly Boolean  @default(false)
+  entity          LegalEntity @relation(fields: [legalEntityId], references: [id])
+}
+
+/// Country compliance matrix: one row per (country, region, product category). Seeded DISABLED; activation needs two approvers.
+model ComplianceProfile {
+  id                     String   @id @default(uuid()) @db.Uuid
+  country                String   @db.Char(2)
+  region                 String   @default("*")
+  productCategory        ProductCategory
+  legalEntityId          String?  @db.Uuid
+  status                 MarketStatus @default(DRAFT)
+  version                Int      @default(1)
+  lendingPermission      Json?    // { type, authority, reference, validFrom, validTo }
+  minCustomerAge         Int?
+  identificationRules    Json?    // accepted docs, identifier rules, authoritative-source requirement
+  creditReportAuthorization Json? // consent text/version, required disclosures
+  dataRetention          Json?    // { applicationDeclinedMonths, loanClosedMonths, kycMonths ... }
+  rateFeeLimits          Json?    // legally reviewed caps (null = not yet reviewed)
+  agreementTemplateKey   String?
+  disclosureTemplateKey  String?
+  complaintProcess       Json?    // { ackDays, resolveDays, escalationBody, url }
+  collectionsRules       Json?    // { contactWindow, maxContactsPerWeek, thirdPartyContactAllowed, ... }
+  automatedDecisioning   Json?    // { allowed, humanReviewRight }
+  aprConvention          String?
+  aprDisplayDecimals     Int?
+  dayCount               String?
+  dsrResponseDays        Int?
+  cancellationRights     Json?
+  allowedDisbursementRails String[]
+  legalReviewRef         String?
+  reviewedBy             String?  @db.Uuid
+  approvedBy             String?  @db.Uuid
+  approvedAt             DateTime?
+  nextReviewDue          DateTime?
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+  entity                 LegalEntity? @relation(fields: [legalEntityId], references: [id])
+  @@unique([country, region, productCategory])
+  @@index([status])
+}
+
+model RegulatoryChange {
+  id          String   @id @default(uuid()) @db.Uuid
+  title       String
+  country     String   @db.Char(2)
+  source      String?
+  summary     String
+  categories  String[]
+  status      String   @default("NEW") // NEW | ASSESSING | IMPLEMENTING | COMPLETE | NOT_APPLICABLE
+  ownerId     String?  @db.Uuid
+  dueDate     DateTime? @db.Date
+  linkedProfileIds String[]
+  outcome     String?
+  createdBy   String   @db.Uuid
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// ------------------------------------------------ applications ------------------------------------------------
+model Application {
+  id                String            @id @default(uuid()) @db.Uuid
+  reference         String            @unique
+  customerId        String            @db.Uuid
+  businessId        String?           @db.Uuid
+  productId         String            @db.Uuid
+  productVersionId  String            @db.Uuid
+  complianceProfileId String?         @db.Uuid
+  country           String            @db.Char(2)
+  region            String?
+  currency          String            @db.Char(3)
+  status            ApplicationStatus @default(DRAFT)
+  amountMinor       BigInt
+  termPeriods       Int
+  frequency         String
+  purpose           String?
+  repeatBorrower    Boolean           @default(false)
+  refinancesLoanId  String?           @db.Uuid
+  currentStep       Int               @default(1)
+  completedSteps    String[]
+  riskFlags         String[]
+  assignedToId      String?           @db.Uuid
+  priority          Int               @default(0)
+  createdByStaffId  String?           @db.Uuid
+  requestedHumanReview Boolean        @default(false)
+  channel           String            @default("WEB")
+  deviceHash        String?
+  ip                String?
+  snapshotHash      String?
+  submittedAt       DateTime?
+  decidedAt         DateTime?
+  expiresAt         DateTime?
+  withdrawnReason   String?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  customer          CustomerProfile   @relation(fields: [customerId], references: [id])
+  business          Business?         @relation(fields: [businessId], references: [id])
+  product           LoanProduct       @relation(fields: [productId], references: [id])
+  answers           ApplicationAnswer[]
+  events            ApplicationEvent[]
+  notes             ApplicationNote[]
+  snapshots         ApplicationSnapshot[]
+  infoRequests      InformationRequest[]
+  guarantors        Guarantor[]
+  underwritingCase  UnderwritingCase?
+  loan              Loan?
+  @@index([status, country])
+  @@index([customerId])
+  @@index([assignedToId, status])
+}
+
+model ApplicationAnswer {
+  id            String   @id @default(uuid()) @db.Uuid
+  applicationId String   @db.Uuid
+  stepKey       String
+  data          Json     // validated step payload with NO sensitive identifiers (tokens/masks only)
+  version       Int      @default(1)
+  updatedAt     DateTime @updatedAt
+  application   Application @relation(fields: [applicationId], references: [id])
+  @@unique([applicationId, stepKey])
+}
+
+model ApplicationEvent {
+  id            String   @id @default(uuid()) @db.Uuid
+  applicationId String   @db.Uuid
+  kind          String
+  fromStatus    String?
+  toStatus      String?
+  actorType     String
+  actorId       String?
+  detail        Json?
+  createdAt     DateTime @default(now())
+  application   Application @relation(fields: [applicationId], references: [id])
+  @@index([applicationId, createdAt])
+}
+
+model ApplicationNote {
+  id            String   @id @default(uuid()) @db.Uuid
+  applicationId String   @db.Uuid
+  authorId      String   @db.Uuid
+  body          String
+  createdAt     DateTime @default(now())
+  application   Application @relation(fields: [applicationId], references: [id])
+}
+
+model ApplicationSnapshot {
+  id            String   @id @default(uuid()) @db.Uuid
+  applicationId String   @db.Uuid
+  version       Int
+  data          Json
+  sha256        String
+  createdAt     DateTime @default(now())
+  application   Application @relation(fields: [applicationId], references: [id])
+  @@unique([applicationId, version])
+}
+
+model InformationRequest {
+  id            String   @id @default(uuid()) @db.Uuid
+  applicationId String   @db.Uuid
+  requestedBy   String   @db.Uuid
+  items         Json     // [{ type: 'DOCUMENT'|'QUESTION', kind?, text, reason }]
+  status        String   @default("OPEN")
+  dueDate       DateTime? @db.Date
+  respondedAt   DateTime?
+  createdAt     DateTime @default(now())
+  application   Application @relation(fields: [applicationId], references: [id])
+}
+
+model Guarantor {
+  id               String   @id @default(uuid()) @db.Uuid
+  applicationId    String   @db.Uuid
+  loanId           String?  @db.Uuid
+  customerId       String?  @db.Uuid
+  fullName         String
+  email            String
+  relationship     String?
+  status           String   @default("INVITED") // INVITED | CONSENTED | VERIFIED | DECLINED | RELEASED
+  guaranteeLimitMinor BigInt?
+  agreementDocId   String?  @db.Uuid
+  inviteTokenHash  String?  @unique
+  inviteExpiresAt  DateTime?
+  consentedAt      DateTime?
+  verifiedAt       DateTime?
+  verifiedBy       String?  @db.Uuid
+  releasedAt       DateTime?
+  createdAt        DateTime @default(now())
+  application      Application @relation(fields: [applicationId], references: [id])
+  @@index([applicationId])
+  @@index([customerId])
+}
+
+model ApplicationFingerprint {
+  id                  String   @id @default(uuid()) @db.Uuid
+  applicationId       String   @unique @db.Uuid
+  customerId          String   @db.Uuid
+  identifierBlindIdx  String?
+  emailHash           String?
+  phoneHash           String?
+  deviceHash          String?
+  ipHash              String?
+  addressDobHash      String?
+  nameHash            String?
+  docHashes           String[]
+  createdAt           DateTime @default(now())
+  @@index([identifierBlindIdx])
+  @@index([emailHash])
+  @@index([phoneHash])
+  @@index([deviceHash])
+  @@index([addressDobHash])
+}
+
+// ------------------------------------------------ credit, risk, compliance results ------------------------------------------------
+model CreditReport {
+  id            String   @id @default(uuid()) @db.Uuid
+  customerId    String   @db.Uuid
+  applicationId String   @db.Uuid
+  bureau        String
+  reportRef     String?
+  consentId     String   @db.Uuid
+  status        String   @default("RECEIVED")
+  summary       Json     // normalised, non-identifying summary used by scoring
+  rawDocumentId String?  @db.Uuid
+  pulledBy      String?  @db.Uuid
+  pulledAt      DateTime @default(now())
+  expiresAt     DateTime?
+  @@index([applicationId])
+}
+
+model CreditAssessment {
+  id            String   @id @default(uuid()) @db.Uuid
+  applicationId String   @db.Uuid
+  modelId       String   @db.Uuid
+  score         Int
+  band          String
+  indicativePdPct Decimal? @db.Decimal(6, 3)
+  contributions Json
+  adverseReasons Json
+  facts         Json
+  createdAt     DateTime @default(now())
+  @@index([applicationId])
+}
+
+model AffordabilityAssessment {
+  id            String   @id @default(uuid()) @db.Uuid
+  applicationId String   @db.Uuid
+  policyVersion String?
+  input         Json
+  result        Json
+  outcome       String
+  createdAt     DateTime @default(now())
+  @@index([applicationId])
+}
+
+/// Identity confidence, fraud risk (and other separate score engines). Never merged into one opaque number.
+model ScoreResult {
+  id            String    @id @default(uuid()) @db.Uuid
+  applicationId String?   @db.Uuid
+  customerId    String    @db.Uuid
+  kind          ScoreKind
+  modelId       String?   @db.Uuid
+  score         Int
+  band          String
+  components    Json
+  reasons       Json
+  createdAt     DateTime  @default(now())
+  @@index([applicationId, kind])
+}
+
+model ComplianceCheckResult {
+  id            String      @id @default(uuid()) @db.Uuid
+  applicationId String      @db.Uuid
+  checkKey      String      // MARKET_ACTIVE | PRODUCT_AVAILABLE | MIN_AGE | ID_REQUIREMENTS | CREDIT_CONSENT | DISCLOSURES | SANCTIONS | PEP | AML | VULNERABILITY | RESIDENCY ...
+  status        CheckStatus
+  detail        Json?
+  createdAt     DateTime    @default(now())
+  @@index([applicationId, checkKey])
+}
+
+// ------------------------------------------------ underwriting & model governance ------------------------------------------------
+model UnderwritingCase {
+  id               String             @id @default(uuid()) @db.Uuid
+  applicationId    String             @unique @db.Uuid
+  status           UnderwritingStatus @default(OPEN)
+  approvalPath     Json               // [{ role, specialism?, reason }]
+  currentLevel     Int                @default(0)
+  assignedToId     String?            @db.Uuid
+  automatedEligible Boolean           @default(false)
+  routingReason    String?
+  openedAt         DateTime           @default(now())
+  closedAt         DateTime?
+  application      Application        @relation(fields: [applicationId], references: [id])
+  decisions        Decision[]
+}
+
+model Decision {
+  id                  String       @id @default(uuid()) @db.Uuid
+  caseId              String       @db.Uuid
+  applicationId       String       @db.Uuid
+  level               Int
+  role                String
+  decision            DecisionKind
+  decidedBy           String?      @db.Uuid
+  automated           Boolean      @default(false)
+  reasonCodes         String[]
+  rationale           String
+  approvedAmountMinor BigInt?
+  approvedTermPeriods Int?
+  approvedRatePct     Decimal?     @db.Decimal(9, 6)
+  conditions          Json?
+  modelVersions       Json?
+  customerExplanation Json?
+  createdAt           DateTime     @default(now())
+  case                UnderwritingCase @relation(fields: [caseId], references: [id])
+  @@index([applicationId])
+}
+
+model ApprovalRecord {
+  id             String   @id @default(uuid()) @db.Uuid
+  applicationId  String   @db.Uuid
+  decisionId     String   @db.Uuid
+  level          Int
+  role           String
+  approverId     String   @db.Uuid
+  outcome        String
+  authorityLimitMinor BigInt?
+  createdAt      DateTime @default(now())
+  @@index([applicationId])
+}
+
+model DelegationRule {
+  id              String   @id @default(uuid()) @db.Uuid
+  role            String
+  productCategory String?
+  country         String?  @db.Char(2)
+  currency        String   @db.Char(3)
+  maxAmountMinor  BigInt
+  active          Boolean  @default(true)
+  approvedBy      String?  @db.Uuid
+  policyRef       String?
+  createdAt       DateTime @default(now())
+}
+
+model RiskModel {
+  id            String      @id @default(uuid()) @db.Uuid
+  kind          ModelKind
+  name          String
+  version       String
+  status        ModelStatus @default(DRAFT)
+  config        Json        // scorecard / fraud rules / identity weights
+  scope         Json?       // countries + categories it may be used for
+  owner         String?
+  approvedBy    String?     @db.Uuid
+  approvedAt    DateTime?
+  createdBy     String      @db.Uuid
+  createdAt     DateTime    @default(now())
+  validations   ModelValidation[]
+  performance   ModelPerformanceSnapshot[]
+  @@unique([kind, name, version])
+}
+
+model ModelValidation {
+  id          String   @id @default(uuid()) @db.Uuid
+  modelId     String   @db.Uuid
+  validator   String
+  method      String
+  findings    String
+  metrics     Json?
+  outcome     String   // PASSED | PASSED_WITH_CONDITIONS | FAILED
+  validatedAt DateTime @default(now())
+  model       RiskModel @relation(fields: [modelId], references: [id])
+}
+
+model ModelPerformanceSnapshot {
+  id          String   @id @default(uuid()) @db.Uuid
+  modelId     String   @db.Uuid
+  periodStart DateTime @db.Date
+  periodEnd   DateTime @db.Date
+  sampleSize  Int
+  psi         Decimal? @db.Decimal(8, 5)
+  gini        Decimal? @db.Decimal(6, 4)
+  ks          Decimal? @db.Decimal(6, 4)
+  approvalRatePct Decimal? @db.Decimal(6, 2)
+  overrideRatePct Decimal? @db.Decimal(6, 2)
+  alerts      String[]
+  createdAt   DateTime @default(now())
+  model       RiskModel @relation(fields: [modelId], references: [id])
+}
+
+// ------------------------------------------------ AML / sanctions / fraud / compliance cases ------------------------------------------------
+model WatchlistSource {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String
+  listType    ListType
+  authority   String?
+  version     String?
+  entryCount  Int      @default(0)
+  loadedAt    DateTime @default(now())
+  loadedBy    String?  @db.Uuid
+  active      Boolean  @default(true)
+  entries     WatchlistEntry[]
+}
+
+model WatchlistEntry {
+  id              String   @id @default(uuid()) @db.Uuid
+  sourceId        String   @db.Uuid
+  externalRef     String?
+  entityType      String   @default("PERSON")
+  names           String[]
+  normalizedNames String[]
+  dateOfBirth     String?
+  countries       String[]
+  programs        String[]
+  remarks         String?
+  active          Boolean  @default(true)
+  source          WatchlistSource @relation(fields: [sourceId], references: [id])
+  @@index([sourceId])
+}
+
+model ScreeningResult {
+  id            String          @id @default(uuid()) @db.Uuid
+  subjectType   String          // CUSTOMER | BUSINESS | BENEFICIAL_OWNER | GUARANTOR
+  subjectId     String          @db.Uuid
+  applicationId String?         @db.Uuid
+  listType      ListType
+  queryName     String
+  matches       Json
+  highestScore  Decimal         @db.Decimal(5, 1)
+  status        ScreeningStatus
+  reviewedBy    String?         @db.Uuid
+  reviewedAt    DateTime?
+  resolution    String?
+  createdAt     DateTime        @default(now())
+  @@index([subjectId, listType])
+  @@index([status])
+}
+
+model ComplianceCase {
+  id            String     @id @default(uuid()) @db.Uuid
+  reference     String     @unique
+  type          CaseType
+  status        CaseStatus @default(OPEN)
+  priority      Int        @default(2)
+  customerId    String?    @db.Uuid
+  applicationId String?    @db.Uuid
+  loanId        String?    @db.Uuid
+  assignedToId  String?    @db.Uuid
+  escalatedToId String?    @db.Uuid
+  summary       String
+  outcome       String?
+  openedBy      String?    @db.Uuid
+  dueAt         DateTime?
+  openedAt      DateTime   @default(now())
+  closedAt      DateTime?
+  events        ComplianceCaseEvent[]
+  @@index([type, status])
+}
+
+model ComplianceCaseEvent {
+  id        String   @id @default(uuid()) @db.Uuid
+  caseId    String   @db.Uuid
+  actorId   String?  @db.Uuid
+  kind      String
+  detail    Json?
+  createdAt DateTime @default(now())
+  case      ComplianceCase @relation(fields: [caseId], references: [id])
+  @@index([caseId])
+}
+
+model FraudAlert {
+  id            String   @id @default(uuid()) @db.Uuid
+  applicationId String?  @db.Uuid
+  customerId    String   @db.Uuid
+  score         Int
+  band          String
+  ruleHits      Json
+  status        String   @default("OPEN") // OPEN | INVESTIGATING | CONFIRMED | FALSE_POSITIVE | CLOSED
+  assignedToId  String?  @db.Uuid
+  caseId        String?  @db.Uuid
+  outcome       String?
+  createdAt     DateTime @default(now())
+  closedAt      DateTime?
+  @@index([status])
+}
+
+// ------------------------------------------------ loans & servicing ------------------------------------------------
+model Facility {
+  id              String   @id @default(uuid()) @db.Uuid
+  reference       String   @unique
+  customerId      String   @db.Uuid
+  businessId      String?  @db.Uuid
+  productId       String   @db.Uuid
+  currency        String   @db.Char(3)
+  limitMinor      BigInt
+  drawnMinor      BigInt   @default(0)
+  status          String   @default("ACTIVE") // ACTIVE | FROZEN | EXPIRED | CLOSED
+  expiryDate      DateTime? @db.Date
+  revolving       Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  loans           Loan[]
+  drawdowns       FacilityDrawdown[]
+}
+
+/// A customer's request to draw on a facility. Availability is always computed from live loan balances (never a stored counter).
+model FacilityDrawdown {
+  id           String   @id @default(uuid()) @db.Uuid
+  facilityId   String   @db.Uuid
+  customerId   String   @db.Uuid
+  amountMinor  BigInt
+  termPeriods  Int
+  purpose      String?
+  status       String   @default("REQUESTED") // REQUESTED | APPROVED | REJECTED | CANCELLED | FUNDED
+  decidedBy    String?  @db.Uuid
+  decisionNote String?
+  decidedAt    DateTime?
+  createdAt    DateTime @default(now())
+  facility     Facility @relation(fields: [facilityId], references: [id])
+  @@index([facilityId, status])
+}
+
+/// Published benchmark / reference rate observations (e.g. SONIA, SOFR, EURIBOR) used to reset variable-rate loans.
+model ReferenceRateValue {
+  id            String   @id @default(uuid()) @db.Uuid
+  name          String
+  effectiveDate DateTime @db.Date
+  ratePct       Decimal  @db.Decimal(9, 6)
+  source        String?
+  enteredBy     String   @db.Uuid
+  createdAt     DateTime @default(now())
+  @@unique([name, effectiveDate])
+}
+
+model Loan {
+  id                       String     @id @default(uuid()) @db.Uuid
+  loanNumber               String     @unique
+  customerId               String     @db.Uuid
+  businessId               String?    @db.Uuid
+  applicationId            String     @unique @db.Uuid
+  productId                String     @db.Uuid
+  productVersionId         String     @db.Uuid
+  facilityId               String?    @db.Uuid
+  legalEntityId            String?    @db.Uuid
+  fundingSourceId          String?    @db.Uuid
+  country                  String     @db.Char(2)
+  region                   String?
+  currency                 String     @db.Char(3)
+  status                   LoanStatus @default(PENDING_ACTIVATION)
+  originalPrincipalMinor   BigInt
+  outstandingPrincipalMinor BigInt
+  annualRatePct            Decimal    @db.Decimal(9, 6)
+  rateType                 String     @default("FIXED")
+  aprPct                   Decimal    @db.Decimal(9, 4)
+  aprConvention            String
+  interestMethod           String
+  dayCount                 String
+  frequency                String
+  termPeriods              Int
+  commencementDate         DateTime?  @db.Date
+  firstDueDate             DateTime?  @db.Date
+  maturityDate             DateTime?  @db.Date
+  agreementDocId           String?    @db.Uuid
+  disbursementId           String?    @db.Uuid
+  allocationPolicy         Json
+  delinquencyPolicy        Json
+  earlyRepayment           Json?
+  autopay                  Boolean    @default(false)
+  dpd                      Int        @default(0)
+  nextDueDate              DateTime?  @db.Date
+  nextDueAmountMinor       BigInt?
+  interestPaidThrough      DateTime?  @db.Date
+  lastAccrualDate          DateTime?  @db.Date
+  escalationHold           Boolean    @default(false)
+  lastStatusChangeAt       DateTime   @default(now())
+  closedAt                 DateTime?
+  closureReason            String?
+  version                  Int        @default(0)
+  createdAt                DateTime   @default(now())
+  updatedAt                DateTime   @updatedAt
+  customer                 CustomerProfile @relation(fields: [customerId], references: [id])
+  application              Application @relation(fields: [applicationId], references: [id])
+  product                  LoanProduct @relation(fields: [productId], references: [id])
+  facility                 Facility?  @relation(fields: [facilityId], references: [id])
+  terms                    LoanTerms[]
+  schedules                RepaymentSchedule[]
+  installments             Installment[]
+  payments                 PaymentTransaction[]
+  statusHistory            LoanStatusHistory[]
+  modifications            LoanModification[]
+  rateResets               RateReset[]
+  lienLinks                CollateralLien[]
+  collectionCase           CollectionCase?
+  @@index([status, country])
+  @@index([customerId])
+  @@index([nextDueDate])
+}
+
+model LoanTerms {
+  id            String   @id @default(uuid()) @db.Uuid
+  loanId        String   @db.Uuid
+  version       Int
+  effectiveFrom DateTime @db.Date
+  annualRatePct Decimal  @db.Decimal(9, 6)
+  remainingPeriods Int
+  frequency     String
+  interestMethod String
+  reason        String   // ORIGINATION | RATE_RESET | RESTRUCTURE | HARDSHIP | REFINANCE | TERM_EXTENSION
+  approvedBy    String?  @db.Uuid
+  twoPersonRequestId String? @db.Uuid
+  supersededAt  DateTime?
+  createdAt     DateTime @default(now())
+  loan          Loan     @relation(fields: [loanId], references: [id])
+  @@unique([loanId, version])
+}
+
+model RepaymentSchedule {
+  id          String   @id @default(uuid()) @db.Uuid
+  loanId      String   @db.Uuid
+  version     Int
+  reason      String
+  active      Boolean  @default(true)
+  totals      Json
+  createdBy   String?  @db.Uuid
+  createdAt   DateTime @default(now())
+  loan        Loan     @relation(fields: [loanId], references: [id])
+  installments Installment[]
+  @@unique([loanId, version])
+}
+
+model Installment {
+  id               String   @id @default(uuid()) @db.Uuid
+  scheduleId       String   @db.Uuid
+  loanId           String   @db.Uuid
+  number           Int
+  dueDate          DateTime @db.Date
+  principalMinor   BigInt
+  interestMinor    BigInt
+  feeMinor         BigInt   @default(0)
+  taxMinor         BigInt   @default(0)
+  penaltyMinor     BigInt   @default(0)
+  paidPrincipalMinor BigInt @default(0)
+  paidInterestMinor BigInt  @default(0)
+  paidFeeMinor     BigInt   @default(0)
+  paidTaxMinor     BigInt   @default(0)
+  paidPenaltyMinor BigInt   @default(0)
+  accruedInterestMinor BigInt @default(0)
+  status           InstallmentStatus @default(SCHEDULED)
+  paidAt           DateTime?
+  reminderSentAt   DateTime?
+  schedule         RepaymentSchedule @relation(fields: [scheduleId], references: [id])
+  loan             Loan     @relation(fields: [loanId], references: [id])
+  allocations      PaymentAllocation[]
+  @@unique([scheduleId, number])
+  @@index([loanId, status, dueDate])
+}
+
+model RateReset {
+  id           String   @id @default(uuid()) @db.Uuid
+  loanId       String   @db.Uuid
+  effectiveDate DateTime @db.Date
+  referenceRate Decimal? @db.Decimal(9, 6)
+  newRatePct   Decimal  @db.Decimal(9, 6)
+  appliedAt    DateTime?
+  noticeSentAt DateTime?
+  loan         Loan     @relation(fields: [loanId], references: [id])
+}
+
+model LoanStatusHistory {
+  id         String   @id @default(uuid()) @db.Uuid
+  loanId     String   @db.Uuid
+  fromStatus String?
+  toStatus   String
+  reason     String?
+  actorId    String?  @db.Uuid
+  createdAt  DateTime @default(now())
+  loan       Loan     @relation(fields: [loanId], references: [id])
+  @@index([loanId, createdAt])
+}
+
+model LoanModification {
+  id                 String   @id @default(uuid()) @db.Uuid
+  loanId             String   @db.Uuid
+  kind               String   // RATE_RESET | RESTRUCTURE | TERM_EXTENSION | PAYMENT_HOLIDAY | BALANCE_ADJUSTMENT | WAIVER
+  requestedBy        String   @db.Uuid
+  approvedBy         String?  @db.Uuid
+  twoPersonRequestId String?  @db.Uuid
+  before             Json
+  after              Json
+  effectiveDate      DateTime @db.Date
+  reason             String
+  createdAt          DateTime @default(now())
+  loan               Loan     @relation(fields: [loanId], references: [id])
+  @@index([loanId])
+}
+
+// ------------------------------------------------ collateral registry ------------------------------------------------
+model CollateralAsset {
+  id             String   @id @default(uuid()) @db.Uuid
+  type           String   // RESIDENTIAL_PROPERTY | COMMERCIAL_PROPERTY | VEHICLE | EQUIPMENT | MACHINERY | RECEIVABLES | SECURITIES | SAVINGS | LAND | OTHER
+  description    String
+  ownerCustomerId String? @db.Uuid
+  ownerBusinessId String? @db.Uuid
+  country        String   @db.Char(2)
+  details        Json?
+  registryRef    String?
+  insuranceExpiry DateTime? @db.Date
+  status         CollateralStatus @default(PENDING)
+  createdAt      DateTime @default(now())
+  valuations     CollateralValuation[]
+  liens          CollateralLien[]
+}
+
+model CollateralValuation {
+  id            String   @id @default(uuid()) @db.Uuid
+  assetId       String   @db.Uuid
+  valueMinor    BigInt
+  currency      String   @db.Char(3)
+  method        String   // FULL_APPRAISAL | DESKTOP | AVM | INDEX | MARKET_QUOTE
+  valuer        String
+  valuationDate DateTime @db.Date
+  nextDue       DateTime? @db.Date
+  documentId    String?  @db.Uuid
+  createdBy     String   @db.Uuid
+  createdAt     DateTime @default(now())
+  asset         CollateralAsset @relation(fields: [assetId], references: [id])
+  @@index([assetId, valuationDate])
+}
+
+model CollateralLien {
+  id           String   @id @default(uuid()) @db.Uuid
+  assetId      String   @db.Uuid
+  loanId       String?  @db.Uuid
+  applicationId String? @db.Uuid
+  rank         Int      @default(1)
+  maxAdvanceMinor BigInt?
+  ltvAtOriginationPct Decimal? @db.Decimal(6, 2)
+  registeredAt DateTime?
+  registryRef  String?
+  releasedAt   DateTime?
+  asset        CollateralAsset @relation(fields: [assetId], references: [id])
+  loan         Loan?    @relation(fields: [loanId], references: [id])
+  @@index([loanId])
+}
+
+model LtvSnapshot {
+  id                 String   @id @default(uuid()) @db.Uuid
+  loanId             String   @db.Uuid
+  asOf               DateTime @db.Date
+  outstandingMinor   BigInt
+  collateralValueMinor BigInt
+  ltvPct             Decimal  @db.Decimal(7, 2)
+  breach             Boolean  @default(false)
+  @@index([loanId, asOf])
+}
+
+// ------------------------------------------------ payments & ledger ------------------------------------------------
+model PaymentTransaction {
+  id               String   @id @default(uuid()) @db.Uuid
+  reference        String   @unique
+  idempotencyKey   String   @unique
+  loanId           String   @db.Uuid
+  customerId       String   @db.Uuid
+  direction        PaymentDirection @default(IN)
+  kind             PaymentKind @default(REPAYMENT)
+  method           String
+  intent           String   @default("REGULAR")
+  amountMinor      BigInt
+  currency         String   @db.Char(3)
+  status           PaymentStatus @default(PENDING)
+  railReference    String?
+  failureCode      String?
+  valueDate        DateTime? @db.Date
+  receivedAt       DateTime?
+  reversedOfId     String?  @db.Uuid
+  journalEntryId   String?  @db.Uuid
+  reconStatus      ReconStatus @default(UNMATCHED)
+  createdBy        String?  @db.Uuid
+  createdAt        DateTime @default(now())
+  loan             Loan     @relation(fields: [loanId], references: [id])
+  allocations      PaymentAllocation[]
+  @@index([loanId, status])
+  @@index([reconStatus])
+}
+
+model PaymentAllocation {
+  id            String   @id @default(uuid()) @db.Uuid
+  paymentId     String   @db.Uuid
+  loanId        String   @db.Uuid
+  installmentId String?  @db.Uuid
+  bucket        String   // PENALTY | FEE | TAX | INTEREST | PRINCIPAL | PRINCIPAL_PREPAYMENT | UNAPPLIED
+  amountMinor   BigInt
+  reversed      Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  payment       PaymentTransaction @relation(fields: [paymentId], references: [id])
+  installment   Installment? @relation(fields: [installmentId], references: [id])
+  @@index([paymentId])
+}
+
+model DirectDebitMandate {
+  id            String   @id @default(uuid()) @db.Uuid
+  loanId        String   @db.Uuid
+  customerId    String   @db.Uuid
+  bankAccountId String   @db.Uuid
+  reference     String   @unique
+  status        String   @default("ACTIVE")
+  authorisedAt  DateTime @default(now())
+  cancelledAt   DateTime?
+  @@index([loanId])
+}
+
+model LedgerAccount {
+  id            String      @id @default(uuid()) @db.Uuid
+  legalEntityId String      @db.Uuid
+  logicalCode   String      // matches @lending/engine ACCOUNTS codes
+  name          String
+  type          AccountType
+  currency      String      @db.Char(3)
+  treasuryAccountId String? @db.Uuid
+  active        Boolean     @default(true)
+  createdAt     DateTime    @default(now())
+  entity        LegalEntity @relation(fields: [legalEntityId], references: [id])
+  lines         JournalLine[]
+  @@unique([legalEntityId, logicalCode, currency, treasuryAccountId])
+}
+
+/// Append-only (DB trigger). Corrections are NEW entries linked via reversesId.
+model JournalEntry {
+  id             String   @id @default(uuid()) @db.Uuid
+  seq            BigInt   @unique @default(autoincrement())
+  kind           String
+  memo           String
+  currency       String   @db.Char(3)
+  legalEntityId  String   @db.Uuid
+  loanId         String?  @db.Uuid
+  paymentId      String?  @db.Uuid
+  disbursementId String?  @db.Uuid
+  idempotencyKey String   @unique
+  postedAt       DateTime @default(now())
+  valueDate      DateTime @db.Date
+  reversesId     String?  @db.Uuid
+  createdBy      String?  @db.Uuid
+  lines          JournalLine[]
+  @@index([loanId])
+  @@index([kind, valueDate])
+}
+
+model JournalLine {
+  id          String   @id @default(uuid()) @db.Uuid
+  entryId     String   @db.Uuid
+  accountId   String   @db.Uuid
+  debitMinor  BigInt   @default(0)
+  creditMinor BigInt   @default(0)
+  loanId      String?  @db.Uuid
+  memo        String?
+  entry       JournalEntry @relation(fields: [entryId], references: [id])
+  account     LedgerAccount @relation(fields: [accountId], references: [id])
+  @@index([accountId])
+  @@index([loanId])
+}
+
+model ExchangeRate {
+  id        String   @id @default(uuid()) @db.Uuid
+  base      String   @db.Char(3)
+  quote     String   @db.Char(3)
+  rate      Decimal  @db.Decimal(18, 8)
+  asOf      DateTime @db.Date
+  source    String
+  @@unique([base, quote, asOf])
+}
+
+model FxRealization {
+  id                 String   @id @default(uuid()) @db.Uuid
+  loanId             String   @db.Uuid
+  disbursementId     String?  @db.Uuid
+  fundingCurrency    String   @db.Char(3)
+  settlementCurrency String   @db.Char(3)
+  loanCurrency       String   @db.Char(3)
+  rateUsed           Decimal  @db.Decimal(18, 8)
+  fundingRate        Decimal  @db.Decimal(18, 8)
+  gainLossMinor      BigInt
+  journalEntryId     String?  @db.Uuid
+  createdAt          DateTime @default(now())
+}
+
+// ------------------------------------------------ disbursement, funding, treasury ------------------------------------------------
+model FundingSource {
+  id                String      @id @default(uuid()) @db.Uuid
+  name              String
+  type              FundingType
+  currency          String      @db.Char(3)
+  limitMinor        BigInt
+  utilisedMinor     BigInt      @default(0)
+  agreementRef      String?
+  eligibility       Json?       // product categories, countries, concentration limits
+  reportingObligations Json?
+  countries         String[]
+  status            String      @default("ACTIVE")
+  expiresAt         DateTime?   @db.Date
+  legalEntityId     String?     @db.Uuid
+  createdAt         DateTime    @default(now())
+  allocations       FundingAllocation[]
+}
+
+model FundingAllocation {
+  id               String   @id @default(uuid()) @db.Uuid
+  fundingSourceId  String   @db.Uuid
+  loanId           String   @db.Uuid
+  amountMinor      BigInt
+  releasedMinor    BigInt   @default(0)
+  createdAt        DateTime @default(now())
+  source           FundingSource @relation(fields: [fundingSourceId], references: [id])
+}
+
+model TreasuryAccount {
+  id              String   @id @default(uuid()) @db.Uuid
+  name            String
+  bankName        String
+  currency        String   @db.Char(3)
+  accountEnc      String
+  accountLast4    String
+  legalEntityId   String   @db.Uuid
+  purpose         String   // FUNDING | SETTLEMENT | COLLECTIONS
+  status          String   @default("ACTIVE")
+  createdAt       DateTime @default(now())
+  statementLines  BankStatementLine[]
+}
+
+model BankStatementLine {
+  id                 String   @id @default(uuid()) @db.Uuid
+  treasuryAccountId  String   @db.Uuid
+  importBatch        String
+  valueDate          DateTime @db.Date
+  amountMinor        BigInt   // signed: credit +, debit -
+  currency           String   @db.Char(3)
+  reference          String?
+  counterparty       String?
+  status             ReconStatus @default(UNMATCHED)
+  matchedPaymentId   String?  @db.Uuid
+  matchedDisbursementId String? @db.Uuid
+  createdAt          DateTime @default(now())
+  account            TreasuryAccount @relation(fields: [treasuryAccountId], references: [id])
+  @@index([treasuryAccountId, status])
+}
+
+model ReconciliationRun {
+  id                String   @id @default(uuid()) @db.Uuid
+  treasuryAccountId String   @db.Uuid
+  runBy             String   @db.Uuid
+  matched           Int
+  unmatched         Int
+  exceptions        Int
+  createdAt         DateTime @default(now())
+}
+
+model Disbursement {
+  id                  String   @id @default(uuid()) @db.Uuid
+  reference           String   @unique
+  loanId              String   @unique @db.Uuid
+  applicationId       String   @db.Uuid
+  beneficiaryAccountId String  @db.Uuid
+  amountMinor         BigInt
+  netAmountMinor      BigInt
+  currency            String   @db.Char(3)
+  settlementCurrency  String   @db.Char(3)
+  fxRate              Decimal? @db.Decimal(18, 8)
+  status              DisbursementStatus @default(PENDING_CHECKS)
+  // 7-step gate, each timestamped
+  loanApprovedAt      DateTime?
+  agreementAcceptedAt DateTime?
+  conditionsSatisfiedAt DateTime?
+  beneficiaryVerifiedAt DateTime?
+  authorizedAt        DateTime?
+  instructionRecordedAt DateTime?
+  reconciledAt        DateTime?
+  authorizedBy        String?  @db.Uuid
+  secondAuthorizerId  String?  @db.Uuid
+  executedBy          String?  @db.Uuid
+  twoPersonRequestId  String?  @db.Uuid
+  rail                String?
+  railReference       String?
+  instructionHash     String?
+  failureReason       String?
+  fundingSourceId     String?  @db.Uuid
+  treasuryAccountId   String?  @db.Uuid
+  journalEntryId      String?  @db.Uuid
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  beneficiary         BankAccount @relation(fields: [beneficiaryAccountId], references: [id])
+  @@index([status])
+}
+
+// ------------------------------------------------ collections & hardship ------------------------------------------------
+model CollectionCase {
+  id           String   @id @default(uuid()) @db.Uuid
+  loanId       String   @unique @db.Uuid
+  status       CollectionStatus @default(OPEN)
+  stage        String   @default("EARLY") // EARLY | MID | LATE | LEGAL
+  assignedToId String?  @db.Uuid
+  dpd          Int      @default(0)
+  arrearsMinor BigInt   @default(0)
+  holdReason   String?  // VULNERABILITY | DISPUTE | HARDSHIP | DECEASED | INSOLVENCY | COMPLAINT
+  lastContactAt DateTime?
+  nextActionAt DateTime?
+  outcome      String?
+  openedAt     DateTime @default(now())
+  closedAt     DateTime?
+  loan         Loan     @relation(fields: [loanId], references: [id])
+  actions      CollectionAction[]
+  arrangements PaymentArrangement[]
+  @@index([status, stage])
+}
+
+model CollectionAction {
+  id         String   @id @default(uuid()) @db.Uuid
+  caseId     String   @db.Uuid
+  kind       String   // REMINDER | CALL | LETTER | SMS | EMAIL | NOTE | ARRANGEMENT | ESCALATION | LEGAL_REFERRAL | RECOVERY_PAYMENT
+  channel    String?
+  templateKey String?
+  actorId    String?  @db.Uuid
+  outcome    String?
+  detail     String?
+  compliance Json?    // contact-rule checks performed and their results
+  createdAt  DateTime @default(now())
+  case       CollectionCase @relation(fields: [caseId], references: [id])
+  @@index([caseId, createdAt])
+}
+
+model PaymentArrangement {
+  id         String   @id @default(uuid()) @db.Uuid
+  caseId     String   @db.Uuid
+  kind       String   // PROMISE_TO_PAY | INSTALMENT_PLAN | REDUCED_PAYMENT
+  plan       Json
+  status     String   @default("PROPOSED") // PROPOSED | ACTIVE | BROKEN | COMPLETED | CANCELLED
+  approvedBy String?  @db.Uuid
+  createdAt  DateTime @default(now())
+  case       CollectionCase @relation(fields: [caseId], references: [id])
+}
+
+model HardshipRequest {
+  id              String   @id @default(uuid()) @db.Uuid
+  loanId          String   @db.Uuid
+  customerId      String   @db.Uuid
+  reasonCode      String
+  requestedRelief String
+  monthlyIncomeMinor   BigInt?
+  monthlyExpensesMinor BigInt?
+  notes           String?
+  status          HardshipStatus @default(SUBMITTED)
+  assessedBy      String?  @db.Uuid
+  rationale       String?
+  reliefGranted   Json?
+  startDate       DateTime? @db.Date
+  endDate         DateTime? @db.Date
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  @@index([loanId, status])
+}
+
+model Dispute {
+  id             String   @id @default(uuid()) @db.Uuid
+  loanId         String   @db.Uuid
+  customerId     String   @db.Uuid
+  paymentId      String?  @db.Uuid
+  category       String
+  description    String
+  status         String   @default("OPEN")
+  collectionsHold Boolean @default(true)
+  resolution     String?
+  handledBy      String?  @db.Uuid
+  createdAt      DateTime @default(now())
+  closedAt       DateTime?
+}
+
+model LegalEscalation {
+  id            String   @id @default(uuid()) @db.Uuid
+  loanId        String   @db.Uuid
+  referredBy    String   @db.Uuid
+  legalOfficerId String? @db.Uuid
+  status        String   @default("REFERRED")
+  notes         String?
+  noticeDocumentId String? @db.Uuid
+  outcome       String?
+  createdAt     DateTime @default(now())
+}
+
+model RecoveryRecord {
+  id          String   @id @default(uuid()) @db.Uuid
+  loanId      String   @db.Uuid
+  amountMinor BigInt
+  currency    String   @db.Char(3)
+  source      String
+  paymentId   String?  @db.Uuid
+  receivedAt  DateTime @default(now())
+}
+
+model VulnerabilityFlag {
+  id          String   @id @default(uuid()) @db.Uuid
+  customerId  String   @db.Uuid
+  /// Category code only (e.g. COMMUNICATION_NEEDS, LIFE_EVENT, FINANCIAL_DIFFICULTY). Never medical detail.
+  category    String
+  setBy       String   @db.Uuid
+  note        String?
+  active      Boolean  @default(true)
+  reviewAt    DateTime? @db.Date
+  createdAt   DateTime @default(now())
+  @@index([customerId, active])
+}
+
+// ------------------------------------------------ agreements & document generation ------------------------------------------------
+model DocumentTemplate {
+  id              String         @id @default(uuid()) @db.Uuid
+  key             String
+  type            String
+  country         String?        @db.Char(2)
+  region          String?
+  productCategory ProductCategory?
+  language        String         @default("en")
+  version         Int
+  status          TemplateStatus @default(DRAFT)
+  content         String         // Markdown + Handlebars placeholders
+  requiredVariables String[]
+  legalReviewRef  String?
+  approvedBy      String?        @db.Uuid
+  approvedAt      DateTime?
+  effectiveFrom   DateTime?      @db.Date
+  effectiveTo     DateTime?      @db.Date
+  createdBy       String         @db.Uuid
+  createdAt       DateTime       @default(now())
+  @@unique([key, country, language, version])
+  @@index([type, country, status])
+}
+
+model GeneratedDocument {
+  id              String   @id @default(uuid()) @db.Uuid
+  reference       String   @unique
+  type            String
+  templateId      String   @db.Uuid
+  templateVersion Int
+  customerId      String   @db.Uuid
+  applicationId   String?  @db.Uuid
+  loanId          String?  @db.Uuid
+  language        String
+  storedDocumentId String? @db.Uuid
+  contentSha256   String
+  variables       Json
+  status          String   @default("PRESENTED") // PRESENTED | SIGNED | SUPERSEDED | VOID
+  presentedAt     DateTime @default(now())
+  acknowledgedAt  DateTime?
+  createdAt       DateTime @default(now())
+  signatures      AgreementSignature[]
+  @@index([applicationId, type])
+  @@index([loanId, type])
+}
+
+/// Append-only (DB trigger)
+model AgreementSignature {
+  id                 String   @id @default(uuid()) @db.Uuid
+  generatedDocumentId String  @db.Uuid
+  signerUserId       String   @db.Uuid
+  signerRole         String   @default("BORROWER")
+  method             String
+  documentSha256     String
+  documentVersion    Int
+  signedAt           DateTime @default(now())
+  ip                 String?
+  userAgent          String?
+  authEvidence       Json     // session id, step-up time/method, otp/passkey reference
+  consentIds         String[]
+  document           GeneratedDocument @relation(fields: [generatedDocumentId], references: [id])
+}
+
+// ------------------------------------------------ notifications & messaging ------------------------------------------------
+model NotificationTemplate {
+  id         String   @id @default(uuid()) @db.Uuid
+  event      String
+  channel    Channel
+  country    String?  @db.Char(2)
+  language   String   @default("en")
+  version    Int      @default(1)
+  subject    String?
+  body       String
+  status     TemplateStatus @default(DRAFT)
+  createdBy  String?  @db.Uuid
+  approvedBy String?  @db.Uuid
+  approvedAt DateTime?
+  createdAt  DateTime @default(now())
+  @@unique([event, channel, country, language, version])
+}
+
+model Notification {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  event     String
+  title     String
+  body      String
+  data      Json?
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, readAt])
+}
+
+model CommunicationLog {
+  id           String     @id @default(uuid()) @db.Uuid
+  userId       String?    @db.Uuid
+  event        String
+  channel      Channel
+  templateId   String?    @db.Uuid
+  toMasked     String?
+  status       CommStatus @default(QUEUED)
+  provider     String?
+  providerRef  String?
+  error        String?
+  loanId       String?    @db.Uuid
+  collectionsRelated Boolean @default(false)
+  suppressedReason String?
+  createdAt    DateTime   @default(now())
+  @@index([userId, createdAt])
+  @@index([loanId, collectionsRelated, createdAt])
+}
+
+model NotificationPreference {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  channel   Channel
+  category  String   // SERVICE | MARKETING | SECURITY
+  enabled   Boolean  @default(true)
+  @@unique([userId, channel, category])
+}
+
+model PushToken {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  token     String   @unique
+  platform  String
+  createdAt DateTime @default(now())
+}
+
+model MessageThread {
+  id            String   @id @default(uuid()) @db.Uuid
+  customerId    String   @db.Uuid
+  applicationId String?  @db.Uuid
+  loanId        String?  @db.Uuid
+  subject       String
+  status        String   @default("OPEN")
+  assignedToId  String?  @db.Uuid
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  messages      Message[]
+  @@index([customerId])
+  @@index([assignedToId, status])
+}
+
+model Message {
+  id          String   @id @default(uuid()) @db.Uuid
+  threadId    String   @db.Uuid
+  senderType  String   // CUSTOMER | STAFF | SYSTEM
+  senderId    String?  @db.Uuid
+  body        String
+  attachmentDocumentIds String[]
+  readAt      DateTime?
+  createdAt   DateTime @default(now())
+  thread      MessageThread @relation(fields: [threadId], references: [id])
+  @@index([threadId, createdAt])
+}
+
+// ------------------------------------------------ audit (append-only, hash-chained) ------------------------------------------------
+model AuditEvent {
+  seq         BigInt   @id @default(autoincrement())
+  id          String   @unique @default(uuid()) @db.Uuid
+  ts          DateTime @default(now())
+  event       String
+  actorType   String
+  actorId     String?
+  actorRole   String?
+  customerId  String?
+  resource    String
+  resourceId  String?
+  action      String
+  reason      String?
+  result      String
+  ip          String?
+  deviceHash  String?
+  sessionId   String?
+  details     Json?
+  prevHash    String
+  hash        String
+  @@index([customerId, ts])
+  @@index([actorId, ts])
+  @@index([resource, resourceId])
+  @@index([event, ts])
+}
+
+model AuditAnchor {
+  id          String   @id @default(uuid()) @db.Uuid
+  fromSeq     BigInt
+  toSeq       BigInt
+  rootHash    String
+  archiveKey  String?
+  archivedAt  DateTime?
+  createdAt   DateTime @default(now())
+}
+
+// ------------------------------------------------ privacy ------------------------------------------------
+model PrivacyNotice {
+  id            String   @id @default(uuid()) @db.Uuid
+  country       String   @db.Char(2)
+  language      String
+  version       Int
+  title         String
+  content       String
+  status        TemplateStatus @default(DRAFT)
+  effectiveFrom DateTime? @db.Date
+  approvedBy    String?  @db.Uuid
+  createdAt     DateTime @default(now())
+  @@unique([country, language, version])
+}
+
+model ConsentRecord {
+  id            String   @id @default(uuid()) @db.Uuid
+  customerId    String   @db.Uuid
+  purpose       String
+  granted       Boolean
+  noticeVersionId String? @db.Uuid
+  grantedAt     DateTime @default(now())
+  withdrawnAt   DateTime?
+  ip            String?
+  channel       String   @default("WEB")
+  evidence      Json?
+  customer      CustomerProfile @relation(fields: [customerId], references: [id])
+  @@index([customerId, purpose])
+}
+
+model DataSubjectRequest {
+  id             String    @id @default(uuid()) @db.Uuid
+  reference      String    @unique
+  customerId     String    @db.Uuid
+  type           String
+  status         DsrStatus @default(RECEIVED)
+  details        String?
+  fields         String[]
+  dueAt          DateTime
+  extended       Boolean   @default(false)
+  handledBy      String?   @db.Uuid
+  outcome        String?
+  rejectionReason String?
+  exportDocumentId String? @db.Uuid
+  createdAt      DateTime  @default(now())
+  completedAt    DateTime?
+  @@index([status, dueAt])
+}
+
+model RetentionPolicy {
+  id              String   @id @default(uuid()) @db.Uuid
+  country         String   @db.Char(2)
+  dataCategory    String   // APPLICATION_DECLINED | LOAN_RECORDS | KYC_EVIDENCE | IDENTITY_DOCUMENTS | COMMUNICATIONS | AUDIT_LOGS
+  retentionMonths Int
+  trigger         String   // APPLICATION_DECIDED | LOAN_CLOSED | ACCOUNT_CLOSED | CREATED
+  action          String   @default("DELETE") // DELETE | ANONYMISE | ARCHIVE
+  legalBasis      String?
+  approvedBy      String?  @db.Uuid
+  active          Boolean  @default(true)
+  @@unique([country, dataCategory])
+}
+
+model LegalHold {
+  id          String   @id @default(uuid()) @db.Uuid
+  customerId  String?  @db.Uuid
+  loanId      String?  @db.Uuid
+  reason      String
+  placedBy    String   @db.Uuid
+  placedAt    DateTime @default(now())
+  releasedAt  DateTime?
+  releasedBy  String?  @db.Uuid
+  @@index([customerId])
+}
+
+model CrossBorderTransfer {
+  id           String   @id @default(uuid()) @db.Uuid
+  fromCountry  String   @db.Char(2)
+  toCountry    String   @db.Char(2)
+  dataCategory String
+  recipient    String
+  mechanism    String   // ADEQUACY | SCC | BCR | CONSENT | DEROGATION | OTHER
+  purpose      String
+  vendorId     String?  @db.Uuid
+  approvedBy   String?  @db.Uuid
+  recordedAt   DateTime @default(now())
+}
+
+model DataBreach {
+  id              String       @id @default(uuid()) @db.Uuid
+  reference       String       @unique
+  discoveredAt    DateTime
+  description     String
+  severity        Int          @default(2)
+  categories      String[]
+  recordsAffected Int?
+  countriesAffected String[]
+  status          BreachStatus @default(DETECTED)
+  regulatorDeadlines Json?
+  regulatorNotifiedAt DateTime?
+  individualsNotifiedAt DateTime?
+  rootCause       String?
+  remediation     String?
+  ownerId         String?      @db.Uuid
+  createdAt       DateTime     @default(now())
+  closedAt        DateTime?
+}
+
+// ------------------------------------------------ complaints, governance, reporting ------------------------------------------------
+model Complaint {
+  id             String          @id @default(uuid()) @db.Uuid
+  reference      String          @unique
+  customerId     String          @db.Uuid
+  country        String          @db.Char(2)
+  category       String
+  description    String
+  loanId         String?         @db.Uuid
+  applicationId  String?         @db.Uuid
+  status         ComplaintStatus @default(RECEIVED)
+  ackDueAt       DateTime
+  resolveDueAt   DateTime
+  acknowledgedAt DateTime?
+  investigatorId String?         @db.Uuid
+  resolution     String?
+  redressMinor   BigInt?
+  rootCause      String?
+  vulnerable     Boolean         @default(false)
+  regulatorReferred Boolean      @default(false)
+  createdAt      DateTime        @default(now())
+  closedAt       DateTime?
+  events         ComplaintEvent[]
+  @@index([status, resolveDueAt])
+}
+
+model ComplaintEvent {
+  id          String   @id @default(uuid()) @db.Uuid
+  complaintId String   @db.Uuid
+  actorType   String
+  actorId     String?  @db.Uuid
+  kind        String
+  detail      String?
+  createdAt   DateTime @default(now())
+  complaint   Complaint @relation(fields: [complaintId], references: [id])
+}
+
+model Vendor {
+  id               String   @id @default(uuid()) @db.Uuid
+  name             String
+  service          String
+  riskTier         Int      @default(2)
+  dataAccess       String[]
+  countries        String[]
+  contractRef      String?
+  contractExpiry   DateTime? @db.Date
+  dpaSigned        Boolean  @default(false)
+  certifications   String[]
+  lastDueDiligenceAt DateTime? @db.Date
+  nextReviewDue    DateTime? @db.Date
+  status           String   @default("ACTIVE")
+  ownerId          String?  @db.Uuid
+  createdAt        DateTime @default(now())
+}
+
+model ContinuityTest {
+  id            String   @id @default(uuid()) @db.Uuid
+  kind          String   // BCP_EXERCISE | DR_FAILOVER | BACKUP_RESTORE
+  scenario      String
+  runAt         DateTime
+  rtoTargetMin  Int?
+  rtoActualMin  Int?
+  rpoTargetMin  Int?
+  rpoActualMin  Int?
+  outcome       String
+  findings      String?
+  ownerId       String?  @db.Uuid
+  createdAt     DateTime @default(now())
+}
+
+model StressTestRun {
+  id         String   @id @default(uuid()) @db.Uuid
+  name       String
+  scenario   Json
+  results    Json
+  runBy      String   @db.Uuid
+  createdAt  DateTime @default(now())
+}
+
+model RegulatoryReportRun {
+  id            String   @id @default(uuid()) @db.Uuid
+  definitionKey String
+  country       String?  @db.Char(2)
+  legalEntityId String?  @db.Uuid
+  periodStart   DateTime @db.Date
+  periodEnd     DateTime @db.Date
+  rowCount      Int
+  documentId    String?  @db.Uuid
+  generatedBy   String   @db.Uuid
+  status        String   @default("GENERATED") // GENERATED | REVIEWED | SUBMITTED
+  createdAt     DateTime @default(now())
+}
+
+model OutboxEvent {
+  id            String   @id @default(uuid()) @db.Uuid
+  seq           BigInt   @unique @default(autoincrement())
+  topic         String
+  aggregateType String
+  aggregateId   String
+  payload       Json     // allow-listed, pseudonymised — never sensitive identifiers
+  createdAt     DateTime @default(now())
+  publishedAt   DateTime?
+  attempts      Int      @default(0)
+  @@index([publishedAt, seq])
+}
+
+model SystemSetting {
+  key        String   @id
+  value      Json
+  version    Int      @default(1)
+  updatedBy  String?  @db.Uuid
+  updatedAt  DateTime @updatedAt
+}
