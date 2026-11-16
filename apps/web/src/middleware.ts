@@ -1,9 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-const PREFIX = process.env.NEXT_PUBLIC_COOKIE_PREFIX ?? '';
-const CUSTOMER_COOKIE = `${PREFIX}cust_sid`;
-const STAFF_COOKIE = `${PREFIX}staff_sid`;
+
 const inArea = (path: string, area: string) => path === area || path.startsWith(area + '/');
 
 /**
@@ -16,8 +14,9 @@ const inArea = (path: string, area: string) => path === area || path.startsWith(
  */
 export function middleware(req: NextRequest) {
   const path = req.nextUrl.pathname;
-  const hasCustomer = req.cookies.has(CUSTOMER_COOKIE);
-  const hasStaff = req.cookies.has(STAFF_COOKIE);
+  const hasCookie = (suffix: string) => req.cookies.getAll().some((c) => c.name.endsWith(suffix));
+const hasCustomer = hasCookie('cust_sid');
+const hasStaff = hasCookie('staff_sid');
   const redirect = (to: string, withNext = false) => {
     const url = req.nextUrl.clone();
     url.pathname = to; url.search = '';
