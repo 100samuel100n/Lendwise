@@ -6,17 +6,28 @@ import { QRCodeSVG } from 'qrcode.react';
 import { api, ApiError } from '@lending/api-client';
 import { Alert, Button, ErrorAlert, Field, Input, Spinner } from '@lending/ui';
 import { AuthCard } from '@/components/AuthCard';
+import { GoogleButton } from '@/components/GoogleButton';
 
 type Challenge = { id: string; methods: string[] };
 type Enrol = { token: string; deviceId?: string; uri?: string; secret?: string };
 type Done = { audience: 'CUSTOMER' | 'STAFF'; redirectTo: string };
 
 const METHOD_LABEL: Record<string, string> = { TOTP: 'Authenticator app', PASSKEY: 'Passkey', SMS: 'Text message', BACKUP_CODE: 'Backup code' };
+const GOOGLE_ERRORS: Record<string, string> = {
+  GOOGLE_DISABLED: 'Google sign-in is not available right now.',
+  GOOGLE_STATE: 'That Google sign-in expired or was opened in a different browser. Please try again.',
+  GOOGLE_EMAIL_UNVERIFIED: 'Your Google account’s email address is not verified, so we cannot use it.',
+  GOOGLE_FAILED: 'Google sign-in did not complete. Please try again.',
+  ACCOUNT_DISABLED: 'This account is not active. Contact support.',
+  ACCOUNT_LOCKED: 'This account is temporarily locked. Try again later.',
+  LOGIN_BLOCKED: 'This sign-in was blocked for your protection. Contact your administrator.',
+  RATE_LIMITED: 'Too many attempts. Please wait a few minutes.',
+  access_denied: 'You cancelled the Google sign-in.',
+};
 
 /**
- * THE sign-in page for everyone. The API decides from the account type whether this is a customer or a staff member and tells us
- * where to send them: customers → /portal/dashboard, staff → /admin. A deep link (?next=) is honoured only if it is inside the
- * area that the signed-in role is allowed to use.
+ * THE sign-in page for everyone (customers and staff). Email+password or Google. The API decides from the ACCOUNT TYPE where to send
+ * you: customers → /portal/dashboard, staff → /admin. A deep link (?next=) is honoured only inside the area your role may use.
  */
 function LoginForm() {
   const sp = useSearchParams();
@@ -24,24 +35,35 @@ function LoginForm() {
   const [ch, setCh] = React.useState<Challenge | null>(null); const [method, setMethod] = React.useState('TOTP'); const [code, setCode] = React.useState(''); const [smsSent, setSmsSent] = React.useState(false);
   const [enrol, setEnrol] = React.useState<Enrol | null>(null); const [backup, setBackup] = React.useState<string[] | null>(null); const [done, setDone] = React.useState<Done | null>(null);
   const [err, setErr] = React.useState<ApiError | null>(null); const [busy, setBusy] = React.useState(false);
+  const googleError = sp.get('google_error');
+  const next = sp.get('next');
 
   const go = React.useCallback((d: Done) => {
-    const next = sp.get('next');
     const area = d.audience === 'STAFF' ? '/admin' : '/portal';
     const ok = next && next.startsWith('/') && !next.startsWith('//') && (next === area || next.startsWith(area + '/'));
-    window.location.assign(ok ? next! : d.redirectTo); // full navigation: portals are separate apps behind the same origin
-  }, [sp]);
+    window.location.assign(ok ? next! : d.redirectTo); // full navigation: keeps the session cookie handshake simple
+  }, [next]);
 
   const afterAuth = (r: any) => { const d = { audience: r.audience, redirectTo: r.redirectTo } as Done; if (r.backupCodes) { setBackup(r.backupCodes); setDone(d); } else go(d); };
 
+  /** Shared by password sign-in and the Google return trip: what the server says must happen next. */
+  const handleStep = async (r: any) => {
+    if (r.status === 'OK') return afterAuth(r);
+    if (r.status === 'MFA_REQUIRED') { setCh({ id: r.challengeId, methods: r.methods }); setMethod(r.methods.includes('TOTP') ? 'TOTP' : r.methods.includes('PASSKEY') ? 'PASSKEY' : r.methods[0]); setCode(''); }
+    if (r.status === 'MFA_ENROLLMENT_REQUIRED') { const s = await api('/auth/enrol/start', { body: { enrollmentToken: r.enrollmentToken } }); setEnrol({ token: r.enrollmentToken, deviceId: s.deviceId, uri: s.otpauthUri, secret: s.secret }); setCode(''); }
+  };
+
+  // Returning from Google: the server parked "what happens next" (MFA / enrolment) in a short-lived httpOnly cookie.
+  React.useEffect(() => {
+    if (!sp.get('google')) return;
+    setBusy(true);
+    api('/auth/google/pending').then((r: any) => handleStep(r)).catch((e) => setErr(e as ApiError)).finally(() => setBusy(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const signIn = async (e: React.FormEvent) => {
     e.preventDefault(); setBusy(true); setErr(null);
-    try {
-      const r = await api('/auth/sign-in', { body: { email, password } });
-      if (r.status === 'OK') return afterAuth(r);
-      if (r.status === 'MFA_REQUIRED') { setCh({ id: r.challengeId, methods: r.methods }); setMethod(r.methods.includes('TOTP') ? 'TOTP' : r.methods.includes('PASSKEY') ? 'PASSKEY' : r.methods[0]); setCode(''); }
-      if (r.status === 'MFA_ENROLLMENT_REQUIRED') { const s = await api('/auth/enrol/start', { body: { enrollmentToken: r.enrollmentToken } }); setEnrol({ token: r.enrollmentToken, deviceId: s.deviceId, uri: s.otpauthUri, secret: s.secret }); setCode(''); }
-    } catch (e) { setErr(e as ApiError); } finally { setBusy(false); }
+    try { await handleStep(await api('/auth/sign-in', { body: { email, password } })); } catch (e) { setErr(e as ApiError); } finally { setBusy(false); }
   };
   const verify = async (e?: React.FormEvent) => {
     e?.preventDefault(); setBusy(true); setErr(null);
@@ -76,17 +98,21 @@ function LoginForm() {
       <Button className="w-full" loading={busy} type="submit">{method === 'PASSKEY' ? 'Use passkey' : 'Verify'}</Button>
     </form>);
   return (
-    <form onSubmit={signIn} className="space-y-4"><h1 className="text-xl font-semibold">Sign in</h1>
+    <div className="space-y-4"><h1 className="text-xl font-semibold">Sign in</h1>
       {sp.get('expired') && <Alert tone="info">Your session ended for your security. Please sign in again.</Alert>}
       {sp.get('reset') && <Alert tone="ok">Your password has been updated. Please sign in.</Alert>}
       {sp.get('verified') && <Alert tone="ok">Your email address is confirmed. Please sign in.</Alert>}
-      <ErrorAlert error={err} />
-      {err?.code === 'EMAIL_NOT_VERIFIED' && <p className="text-sm"><Link className="text-brand-700 underline" href={`/verify-email?email=${encodeURIComponent(email)}`}>Enter your confirmation code</Link></p>}
-      <Field label="Email" htmlFor="email"><Input id="email" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
-      <Field label="Password" htmlFor="pw"><Input id="pw" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
-      <Button className="w-full" loading={busy} type="submit">Sign in</Button>
-      <div className="flex justify-between text-sm"><Link className="text-brand-700" href="/forgot-password">Forgot password?</Link><Link className="text-brand-700" href="/register">Create account</Link></div>
-    </form>);
+      {googleError && <Alert tone="bad">{GOOGLE_ERRORS[googleError] ?? 'Google sign-in did not complete. Please try again.'}</Alert>}
+      <GoogleButton next={next} />
+      <form onSubmit={signIn} className="space-y-4">
+        <ErrorAlert error={err} />
+        {err?.code === 'EMAIL_NOT_VERIFIED' && <p className="text-sm"><Link className="text-brand-700 underline" href={`/verify-email?email=${encodeURIComponent(email)}`}>Enter your confirmation code</Link></p>}
+        <Field label="Email" htmlFor="email"><Input id="email" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
+        <Field label="Password" htmlFor="pw"><Input id="pw" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
+        <Button className="w-full" loading={busy} type="submit">Sign in</Button>
+        <div className="flex justify-between text-sm"><Link className="text-brand-700" href="/forgot-password">Forgot password?</Link><Link className="text-brand-700" href="/register">Create account</Link></div>
+      </form>
+    </div>);
 }
 
 export default function LoginPage() {

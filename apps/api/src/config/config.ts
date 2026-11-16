@@ -66,6 +66,9 @@ const Schema = z.object({
   TELNYX_FROM_NUMBER: z.string().optional(),
   TELNYX_MESSAGING_PROFILE_ID: z.string().optional(),
 
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
+
   RP_ID: z.string().default('localhost'),
   RP_NAME: z.string().default('Meridian Credit'),
   /** Origins from which passkeys may be used — with a single URL this is just PUBLIC_WEB_URL */

@@ -152,6 +152,52 @@ export class AuthService {
     return this.mfa.passkeyAuthOptions(JSON.parse(raw).userId, challengeId);
   }
 
+
+    /**
+   * Sign-in whose FIRST factor (proof of the e-mail address) was established by Google. Everything after that matches a password
+   * sign-in: lockout state, risk assessment, mandatory MFA for staff, MFA for customers who enabled it, session issuing.
+   * Only customers can be CREATED this way; staff accounts must already exist (they are provisioned by an administrator or the seed).
+   */
+  async loginWithGoogle(email: string, meta: RequestMeta): Promise<{ result: LoginResult; audience: Audience; created: boolean }> {
+    const ipRl = await this.limiter.hit(`login:ip:${meta.ip}`, 30, 300);
+    if (!ipRl.allowed) throw new DomainError('RATE_LIMITED', 'Too many sign-in attempts. Please wait a few minutes.', 429);
+    let user = await this.prisma.user.findUnique({ where: { email } });
+    let created = false;
+    if (!user) {
+      user = await this.prisma.user.create({ data: { type: 'CUSTOMER', email, status: 'ACTIVE', emailVerifiedAt: new Date(), preferredLanguage: 'en', customerProfile: { create: { kind: 'INDIVIDUAL', preferredLanguage: 'en' } } } });
+      created = true;
+      await this.audit.record({ event: 'CUSTOMER_REGISTERED', actorType: 'CUSTOMER', actorId: user.id, resource: 'user', resourceId: user.id, action: 'CREATE', ip: meta.ip, deviceHash: meta.deviceHash, details: { method: 'google' } });
+    }
+    const audience: Audience = user.type === 'STAFF' ? 'STAFF' : 'CUSTOMER';
+    if (user.lockedUntil && user.lockedUntil > new Date()) throw new DomainError('ACCOUNT_LOCKED', 'Too many failed attempts. Try again later.', 423);
+    if (user.status === 'PENDING') {
+      // Google has just proven the owner controls this address. If somebody else registered it earlier with a password (pre-hijacking),
+      // that password must not survive: remove it, the owner can set a new one via "Forgot password" if they want one.
+      if (audience === 'CUSTOMER') await this.prisma.passwordCredential.deleteMany({ where: { userId: user.id } });
+      user = await this.prisma.user.update({ where: { id: user.id }, data: { status: 'ACTIVE', emailVerifiedAt: new Date() } });
+    }
+    if (user.status !== 'ACTIVE') throw new DomainError('ACCOUNT_DISABLED', 'This account is not active', 403);
+    await this.prisma.user.update({ where: { id: user.id }, data: { failedLoginCount: 0, lockedUntil: null } });
+
+    const risk = await this.assessRisk(user.id, audience, meta);
+    if (audience === 'STAFF' && risk.includes('IMPOSSIBLE_TRAVEL')) {
+      await this.loginEvent(user.id, email, audience, 'BLOCKED', meta, risk);
+      throw new DomainError('LOGIN_BLOCKED', 'This sign-in was blocked for your protection. Contact your administrator.', 403);
+    }
+    const factor = await this.mfa.hasVerifiedFactor(user.id);
+    if (audience === 'STAFF' && !factor) {
+      const token = randomToken(24);
+      await this.redis.set(`mfa:enroll:${token}`, JSON.stringify({ userId: user.id }), 'EX', 900);
+      return { result: { status: 'MFA_ENROLLMENT_REQUIRED', enrollmentToken: token }, audience, created };
+    }
+    if (factor) {
+      const challengeId = randomUUID();
+      await this.redis.set(`mfa:ch:${challengeId}`, JSON.stringify({ userId: user.id, audience, risk, attempts: 0 }), 'EX', 300);
+      return { result: { status: 'MFA_REQUIRED', challengeId, methods: await this.mfa.methods(user.id, !!user.phoneVerifiedAt) }, audience, created };
+    }
+    return { result: await this.issue(user.id, user.type, audience, meta, risk, false, email), audience, created };
+  }
+
   private async issue(userId: string, type: string, audience: Audience, meta: RequestMeta, risk: string[], mfaVerified: boolean, email: string): Promise<LoginResult> {
     const { token, csrf, session } = await this.sessions.create(userId, audience, meta, { mfaVerified, stepUp: mfaVerified ? { method: 'MFA' } : undefined });
     await this.prisma.user.update({ where: { id: userId }, data: { lastLoginAt: new Date() } });
