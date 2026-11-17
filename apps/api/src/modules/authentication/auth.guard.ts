@@ -36,9 +36,16 @@ export class AuthGuard implements CanActivate {
     }
 
     const user = await this.prisma.user.findUnique({ where: { id: s.userId }, include: { staffProfile: { include: { roles: { where: { revokedAt: null } } } }, customerProfile: { select: { id: true } } } });
-    if (!user || user.status !== 'ACTIVE') throw new DomainError('ACCOUNT_DISABLED', 'This account is not active', 403);
-    if (audience === 'STAFF' && (user.type !== 'STAFF' || user.staffProfile?.status !== 'ACTIVE')) throw new DomainError('ACCOUNT_DISABLED', 'This account is not active', 403);
-
+        // A session whose user no longer exists (e.g. the database was reset) is simply an expired session.
+    if (!user) throw new DomainError('SESSION_EXPIRED', 'Your session has expired. Please sign in again.', 401);
+    if (user.status !== 'ACTIVE') throw new DomainError('ACCOUNT_DISABLED', `Your account status is ${user.status}; it must be ACTIVE.`, 403);
+    if (audience === 'STAFF') {
+      // ANY active staff member may enter the console. Roles/levels only decide what they can DO once inside (see permissions below).
+      if (user.type !== 'STAFF') throw new DomainError('NOT_STAFF', 'This account is not a staff account.', 403);
+      if (!user.staffProfile) throw new DomainError('STAFF_PROFILE_MISSING', 'This staff account has no staff profile.', 403);
+      if (user.staffProfile.status !== 'ACTIVE') throw new DomainError('STAFF_INACTIVE', `Your staff profile status is ${user.staffProfile.status}; it must be ACTIVE.`, 403);
+    }
+    
     const roles = (user.staffProfile?.roles.map((r) => r.role) ?? []) as StaffRole[];
     let permissions = this.policy.permissionsFor(roles);
     let staffScope = user.staffProfile ? { countries: user.staffProfile.countries, specialisms: user.staffProfile.specialisms, fullName: user.staffProfile.fullName } : undefined;
