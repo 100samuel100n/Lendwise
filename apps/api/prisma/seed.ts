@@ -10,6 +10,7 @@ import * as argon2 from 'argon2';
 import { createHash, randomBytes } from 'node:crypto';
 import { COUNTRIES, PRODUCT_CATEGORIES, ProductConfig } from '@lending/shared';
 import { DEFAULT_FRAUD_RULES } from '@lending/engine';
+import { buildProfileFields } from './compliance-data';
 
 const prisma = new PrismaClient();
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');
@@ -31,8 +32,15 @@ async function main() {
   if (DEMO && PROD) throw new Error('SEED_DEMO is refused when APP_ENV=production');
   console.log('Seeding compliance matrix (all DRAFT)…');
   for (const c of COUNTRIES) for (const cat of PRODUCT_CATEGORIES) {
-    await prisma.complianceProfile.upsert({ where: { country_region_productCategory: { country: c.code, region: '*', productCategory: cat } }, update: {}, create: { country: c.code, region: '*', productCategory: cat, status: 'DRAFT', aprConvention: c.aprConvention, dayCount: c.defaultDayCount, dsrResponseDays: c.dsrResponseDaysDefault } });
+  const base = { aprConvention: c.aprConvention, dayCount: c.defaultDayCount, dsrResponseDays: c.dsrResponseDaysDefault };
+  const starter = buildProfileFields(c.code, cat as any) as any;
+  const where = { country_region_productCategory: { country: c.code, region: '*', productCategory: cat } };
+  const existing = await prisma.complianceProfile.findUnique({ where });
+  if (!existing) await prisma.complianceProfile.create({ data: { country: c.code, region: '*', productCategory: cat, status: 'DRAFT', ...base, ...(starter ?? {}) } });
+  else if (existing.status === 'DRAFT' && starter && existing.identificationRules == null && existing.collectionsRules == null && existing.rateFeeLimits == null) {
+    await prisma.complianceProfile.update({ where: { id: existing.id }, data: { ...starter } });
   }
+}
 
   await prisma.systemSetting.upsert({ where: { key: 'servicing.reminderDays' }, update: {}, create: { key: 'servicing.reminderDays', value: [3] } });
   await prisma.systemSetting.upsert({ where: { key: 'aml.thresholds' }, update: {}, create: { key: 'aml.thresholds', value: { earlyRepaymentDays: 30, unappliedPctOfPrincipal: 50 } } });
@@ -47,7 +55,7 @@ async function main() {
     }
     const token = randomBytes(32).toString('base64url');
     await prisma.verificationCode.create({ data: { userId: u.id, purpose: 'PASSWORD_RESET', target: email, codeHash: sha(token), expiresAt: new Date(Date.now() + 24 * 3_600_000) } });
-    console.log(`\nBootstrap admin: ${email}\nSet your password (valid 24h): ${process.env.PUBLIC_WEB_URL ?? 'http://localhost:3000'}/reset-password?token=${token}\nYou will be required to enrol an authenticator app at first sign-in.\n`);
+    console.log(`\nBootstrap admin: ${email}\nSet your password (valid 24h): ${process.env.PUBLIC_WEB_URL ?? 'https://lendwise-production-65e8c413.up.railway.app'}/reset-password?token=${token}\nYou will be required to enrol an authenticator app at first sign-in.\n`);
   }
 
   if (!DEMO) { console.log('Seed complete (no demo data).'); return; }

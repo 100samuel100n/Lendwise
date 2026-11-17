@@ -9,7 +9,7 @@ const Schema = z.object({
   PORT: z.coerce.number().default(4000),
   API_PUBLIC_URL: z.string().url().default('http://localhost:4000'),
   /** THE one public URL of the platform. Public site at /, customer portal at /portal, staff console at /admin. */
-  PUBLIC_WEB_URL: z.string().url().default('http://localhost:3000'),
+  PUBLIC_WEB_URL: z.string().url().default('https://lendwise-production-65e8c413.up.railway.app'),
   TRUST_PROXY: z.coerce.number().default(1),
 
   DATABASE_URL: z.string().min(10),
@@ -72,7 +72,7 @@ const Schema = z.object({
   RP_ID: z.string().default('localhost'),
   RP_NAME: z.string().default('Meridian Credit'),
   /** Origins from which passkeys may be used — with a single URL this is just PUBLIC_WEB_URL */
-  WEBAUTHN_ORIGINS: csv.default('http://localhost:3000'),
+  WEBAUTHN_ORIGINS: csv.default('https://lendwise-production-65e8c413.up.railway.app'),
 
   /** Sandbox adapters return SIMULATED results. They are refused in production unless explicitly allowed. */
   /** true ⇒ run background jobs inside the API process (default). Set false when running `node dist/worker.js` as a separate service. */

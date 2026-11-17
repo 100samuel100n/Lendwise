@@ -31,7 +31,7 @@ cd ../.. && npm run db:harden                 # immutability triggers, balanced-
 SEED_DEMO=true BOOTSTRAP_ADMIN_EMAIL=you@example.com npm run db:seed     # prints a one-time admin password-reset link
 npm run dev:api &  npm --prefix apps/api run start:worker &
 ```
-**Open http://localhost:3000 — that is the only URL.** `/` is the public site, `/login` signs everyone in and routes by role (customers → `/portal`, staff → `/admin`). The API listens on 4000 and is proxied behind 3000 (`/api`). In development e-mail and SMS are printed in the API log (`EMAIL_PROVIDER=console`, `SMS_PROVIDER=console`) and files go to local disk.
+**Open https://lendwise-production-65e8c413.up.railway.app — that is the only URL.** `/` is the public site, `/login` signs everyone in and routes by role (customers → `/portal`, staff → `/admin`). The API listens on 4000 and is proxied behind 3000 (`/api`). In development e-mail and SMS are printed in the API log (`EMAIL_PROVIDER=console`, `SMS_PROVIDER=console`) and files go to local disk.
 Sign in with the seed link from the admin e-mail log line (`/reset-password?token=…`); you will be forced to enrol an authenticator app. Expect a short round of compile fixes on first build (see STATUS.md).
 
 ## Safe-by-default behaviours (by design)

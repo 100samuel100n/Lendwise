@@ -28,10 +28,16 @@ export const REQUIRED_FOR_ACTIVATION: { field: string; label: string }[] = [
 export class ComplianceService {
   constructor(private readonly prisma: PrismaService, private readonly audit: AuditService, private readonly outbox: OutboxService) {}
 
-  readiness(p: Record<string, any>): string[] {
-    return REQUIRED_FOR_ACTIVATION.filter((r) => p[r.field] === null || p[r.field] === undefined || p[r.field] === '').map((r) => r.label);
-  }
+    private static readonly STARTER_CHECKED = ['identificationRules', 'creditReportAuthorization', 'dataRetention', 'rateFeeLimits', 'complaintProcess', 'collectionsRules', 'automatedDecisioning', 'cancellationRights'];
 
+  readiness(p: Record<string, any>): string[] {
+    const empty = REQUIRED_FOR_ACTIVATION.filter((r) => p[r.field] === null || p[r.field] === undefined || p[r.field] === '').map((r) => r.label);
+    const unconfirmed = ComplianceService.STARTER_CHECKED
+      .filter((f) => p[f] && typeof p[f] === 'object' && (p[f] as Record<string, unknown>).starter === true)
+      .map((f) => `${f}: starter value not yet confirmed by counsel (review it, then remove "starter": true)`);
+    return [...empty, ...unconfirmed];
+  }
+  
   /** The ONLY gate for "can we lend here?". Region-specific profile wins, then the country-wide ('*') profile. */
   async activeProfile(country: string, region: string | null | undefined, category: string) {
     const candidates = await this.prisma.complianceProfile.findMany({ where: { country, productCategory: category as any, region: { in: [region ?? '*', '*'] }, status: { in: ['ACTIVE', 'RESTRICTED'] } } });
