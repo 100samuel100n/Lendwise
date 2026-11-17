@@ -14,7 +14,7 @@ const Schema = z.object({
 
   DATABASE_URL: z.string().min(10),
   VAULT_DATABASE_URL: z.string().min(10),
-  REDIS_URL: z.string().default('redis://localhost:6379'),
+  REDIS_URL: z.string().default(''),
 
   COOKIE_PREFIX: z.string().default(''),
   COOKIE_DOMAIN: z.string().optional(),

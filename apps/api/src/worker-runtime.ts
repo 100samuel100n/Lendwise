@@ -27,8 +27,10 @@ export async function startWorkers(app: INestApplicationContext): Promise<() => 
   const log = new Logger('Worker');
   const q = app.get(QueueService);
   const conn = () => new Redis(cfg.REDIS_URL, { maxRetriesPerRequest: null });
+  const inMemory = !cfg.REDIS_URL;
   const workers: Worker[] = [];
   const mk = (name: string, handler: (job: { name: string; data: any }) => Promise<unknown>, concurrency = 4) => {
+    if (inMemory) { q.registerHandler(name as any, handler); return undefined as unknown as Worker; }
     const w = new Worker(name, async (job) => { const t = Date.now(); try { const r = await handler(job); log.log(`${name}/${job.name} ok ${Date.now() - t}ms`); return r; } catch (e) { log.error(`${name}/${job.name} failed: ${(e as Error).message}`); throw e; } }, { connection: conn(), concurrency });
     workers.push(w);
     return w;
