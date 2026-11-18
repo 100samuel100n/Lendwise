@@ -36,6 +36,9 @@ export class RegulatoryController {
   @Audience('STAFF') @Permissions('country:read') @Get('admin/compliance-matrix') matrix(@Query('country') country?: string) { return this.svc.marketsMatrix(country); }
   @Audience('STAFF') @Permissions('country:write') @Put('admin/compliance-matrix/:country/:region/:category') @StepUp()
   upsert(@Param('country') c: string, @Param('region') r: string, @Param('category') cat: string, @Body() b: Record<string, any>, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.svc.upsertDraft(a, m, c.toUpperCase(), r, cat, b); }
+  /** One call: save a profile for one category or ALL categories of a country/region, optionally submitting the complete ones for approval. */
+  @Audience('STAFF') @Permissions('country:write') @Put('admin/compliance-matrix/:country/:region') @StepUp()
+  upsertMany(@Param('country') c: string, @Param('region') r: string, @Body() b: { categories: string[] | 'ALL'; data: Record<string, any>; submit?: boolean }, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.svc.upsertMany(a, m, c.toUpperCase(), r, b.categories ?? 'ALL', b.data ?? {}, !!b.submit); }
   @Audience('STAFF') @Permissions('country:write') @Post('admin/compliance-matrix/:id/submit') submit(@Param('id') id: string, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.svc.submit(a, m, id).then(() => ({ ok: true })); }
   @Audience('STAFF') @Permissions('country:approve_activation') @Post('admin/compliance-matrix/:id/activate') @StepUp()
   activate(@Param('id') id: string, @Body() b: { restricted?: boolean }, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.svc.activate(a, m, id, !!b?.restricted); }
