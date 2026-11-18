@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { COUNTRIES, COUNTRY_BY_CODE, PRODUCT_CATEGORIES } from '@lending/shared';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import { AuditService } from '../audit/audit.service';
@@ -35,7 +36,37 @@ export class ComplianceService {
     const unconfirmed = ComplianceService.STARTER_CHECKED
       .filter((f) => p[f] && typeof p[f] === 'object' && (p[f] as Record<string, unknown>).starter === true)
       .map((f) => `${f}: starter value not yet confirmed by counsel (review it, then remove "starter": true)`);
-    return [...empty, ...unconfirmed];
+    const perm = p.lendingPermission as { type?: string; reference?: string } | null;
+    const blankPerm = perm && typeof perm === 'object' && (!perm.type || !perm.reference) && !empty.includes('Lending permission / licence details')
+      ? ['Lending permission / licence details (type and reference are blank)'] : [];
+    return [...empty, ...blankPerm, ...unconfirmed];
+  }
+
+  private static readonly JSON_FIELDS = ['lendingPermission', 'identificationRules', 'creditReportAuthorization', 'dataRetention', 'rateFeeLimits', 'complaintProcess', 'collectionsRules', 'automatedDecisioning', 'cancellationRights'];
+  private static readonly TEXT_FIELDS = ['legalEntityId', 'agreementTemplateKey', 'disclosureTemplateKey', 'aprConvention', 'dayCount', 'legalReviewRef'];
+  private static readonly INT_FIELDS = ['minCustomerAge', 'aprDisplayDecimals', 'dsrResponseDays'];
+
+  /** Turns what the edit form sends ('' / null / date-only strings) into values the database accepts, and reports bad fields as 422s instead of a generic 500. */
+  private async normalise(d: Record<string, any>): Promise<Record<string, any>> {
+    const out: Record<string, any> = { ...d };
+    const bad: { path: string; message: string }[] = [];
+    for (const k of ComplianceService.TEXT_FIELDS) if (k in out && (out[k] === '' || out[k] === null)) out[k] = null;
+    for (const k of ComplianceService.JSON_FIELDS) if (k in out && out[k] === null) out[k] = Prisma.DbNull;
+    for (const k of ComplianceService.INT_FIELDS) {
+      if (!(k in out) || out[k] === null || out[k] === '') { if (k in out) out[k] = null; continue; }
+      const n = Number(out[k]);
+      if (!Number.isInteger(n)) bad.push({ path: k, message: 'Must be a whole number' }); else out[k] = n;
+    }
+    if ('nextReviewDue' in out) {
+      if (!out.nextReviewDue) out.nextReviewDue = null;
+      else { const dt = new Date(String(out.nextReviewDue).length === 10 ? `${out.nextReviewDue}T00:00:00.000Z` : out.nextReviewDue); if (isNaN(dt.getTime())) bad.push({ path: 'nextReviewDue', message: 'Use a date like 2027-03-31' }); else out.nextReviewDue = dt; }
+    }
+    if ('allowedDisbursementRails' in out && !Array.isArray(out.allowedDisbursementRails)) bad.push({ path: 'allowedDisbursementRails', message: 'Must be a list, e.g. ["FASTER_PAYMENTS"]' });
+    if (out.legalEntityId) {
+      if (!/^[0-9a-f-]{36}$/i.test(String(out.legalEntityId)) || !(await this.prisma.legalEntity.findUnique({ where: { id: out.legalEntityId } }))) bad.push({ path: 'legalEntityId', message: 'No such legal entity — add it under "Legal entities & authorisations" and copy its id' });
+    }
+    if (bad.length) throw new DomainError('VALIDATION_FAILED', 'Some fields are invalid', 422, { fields: bad });
+    return out;
   }
   
   /** The ONLY gate for "can we lend here?". Region-specific profile wins, then the country-wide ('*') profile. */
@@ -57,7 +88,7 @@ export class ComplianceService {
     if (!COUNTRY_BY_CODE[country]) throw new DomainError('UNKNOWN_COUNTRY', 'Unknown country', 422);
     if (!(PRODUCT_CATEGORIES as readonly string[]).includes(category)) throw new DomainError('UNKNOWN_CATEGORY', 'Unknown product category', 422);
     const allowed = ['legalEntityId', 'lendingPermission', 'minCustomerAge', 'identificationRules', 'creditReportAuthorization', 'dataRetention', 'rateFeeLimits', 'agreementTemplateKey', 'disclosureTemplateKey', 'complaintProcess', 'collectionsRules', 'automatedDecisioning', 'aprConvention', 'aprDisplayDecimals', 'dayCount', 'dsrResponseDays', 'cancellationRights', 'allowedDisbursementRails', 'legalReviewRef', 'nextReviewDue'];
-    const clean = Object.fromEntries(Object.entries(data).filter(([k]) => allowed.includes(k)));
+    const clean = await this.normalise(Object.fromEntries(Object.entries(data).filter(([k]) => allowed.includes(k))));
     const existing = await this.prisma.complianceProfile.findUnique({ where: { country_region_productCategory: { country, region, productCategory: category as any } } });
     if (existing && ['ACTIVE', 'RESTRICTED'].includes(existing.status)) throw new DomainError('ACTIVE_PROFILE_LOCKED', 'An active profile cannot be edited in place. Disable it, then edit and re-approve (or create the next version).', 409);
     const saved = existing
