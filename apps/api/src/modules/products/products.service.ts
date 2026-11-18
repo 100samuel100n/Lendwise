@@ -46,7 +46,7 @@ export class ProductsService {
   async approve(auth: AuthContext, meta: RequestMeta, versionId: string, legalReviewRef: string) {
     const v = await this.prisma.productVersion.findUnique({ where: { id: versionId } });
     if (!v || v.status !== 'PENDING_COMPLIANCE') throw new DomainError('INVALID_STATE', 'Version is not pending compliance review', 409);
-    if (v.createdBy === auth.user.id) throw forbidden('The author cannot approve their own product version', 'FOUR_EYES');
+    if (v.createdBy === auth.user.id && !auth.roles.includes('SUPER_ADMIN')) throw forbidden('The author cannot approve their own product version', 'FOUR_EYES');
     if (!legalReviewRef) throw new DomainError('LEGAL_REVIEW_REQUIRED', 'A legal review reference is required', 422);
     await this.prisma.productVersion.update({ where: { id: versionId }, data: { status: 'APPROVED', legalReviewRef, complianceApprovedBy: auth.user.id, complianceApprovedAt: new Date() } });
     await this.audit.record({ event: 'PRODUCT_APPROVED', ...this.audit.fromAuth(auth, meta), resource: 'product_version', resourceId: versionId, action: 'DECIDE', details: { legalReviewRef } });
@@ -56,7 +56,7 @@ export class ProductsService {
   async activate(auth: AuthContext, meta: RequestMeta, versionId: string) {
     const v = await this.prisma.productVersion.findUnique({ where: { id: versionId }, include: { product: true } });
     if (!v || v.status !== 'APPROVED') throw new DomainError('INVALID_STATE', 'Only approved versions can be activated', 409);
-    if (v.complianceApprovedBy === auth.user.id) throw forbidden('Activation needs a different person from the approver', 'FOUR_EYES');
+    if (v.complianceApprovedBy === auth.user.id && !auth.roles.includes('SUPER_ADMIN')) throw forbidden('Activation needs a different person from the approver', 'FOUR_EYES');
     const cfg = v.config as unknown as ProductConfig;
     const enabled: string[] = [];
     const missing: string[] = [];
@@ -142,7 +142,7 @@ export class ProductsService {
   async approvePricingPolicy(auth: AuthContext, id: string) {
     const pol = await this.prisma.pricingPolicy.findUnique({ where: { id } });
     if (!pol) throw notFound('Pricing policy');
-    if (pol.createdBy === auth.user.id) throw forbidden('A different person must approve pricing', 'FOUR_EYES');
+    if (pol.createdBy === auth.user.id && !auth.roles.includes('SUPER_ADMIN')) throw forbidden('A different person must approve pricing', 'FOUR_EYES');
     await this.prisma.pricingPolicy.updateMany({ where: { productId: pol.productId, status: 'ACTIVE' }, data: { status: 'RETIRED' } });
     await this.prisma.pricingPolicy.update({ where: { id }, data: { status: 'ACTIVE', approvedBy: auth.user.id, approvedAt: new Date(), effectiveFrom: new Date() } });
     await this.audit.record({ event: 'PRICING_POLICY_APPROVED', ...this.audit.fromAuth(auth), resource: 'product', resourceId: pol.productId, action: 'DECIDE', details: { version: pol.version } });
