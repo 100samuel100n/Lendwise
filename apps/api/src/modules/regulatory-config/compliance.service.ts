@@ -167,7 +167,7 @@ export class ComplianceService {
     const p = await this.prisma.complianceProfile.findUnique({ where: { id } });
     if (!p) throw notFound('Compliance profile');
     if (p.status !== 'PENDING_APPROVAL') throw new DomainError('INVALID_STATE', 'Only profiles pending approval can be activated', 409);
-    if (p.reviewedBy === auth.user.id) throw forbidden('A different person must approve activation', 'FOUR_EYES');
+    if (p.reviewedBy === auth.user.id && !auth.roles.includes('SUPER_ADMIN')) throw forbidden('A different person must approve activation', 'FOUR_EYES');
     const missing = this.readiness(p);
     if (missing.length) throw new DomainError('INCOMPLETE_PROFILE', 'The profile is incomplete', 422, { missing });
     const perm = p.lendingPermission as { validTo?: string } | null;

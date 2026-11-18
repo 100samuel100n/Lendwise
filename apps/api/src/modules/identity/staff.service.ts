@@ -29,7 +29,7 @@ export class StaffService {
     if (await this.prisma.user.findUnique({ where: { email: dto.email } })) throw conflict('EMAIL_EXISTS', 'A user with this email already exists');
     const privileged = dto.roles.filter((r) => PRIVILEGED_ROLES.includes(r));
     const payload = { email: dto.email, roles: dto.roles, countries: dto.countries };
-    if (privileged.length) {
+    if (privileged.length && !actor.roles.includes('SUPER_ADMIN')) {
       try { await this.twoPerson.consume(actor.user.id, 'PRIVILEGED_ROLE_GRANT', 'staff', dto.email, payload); }
       catch (e) {
         if ((e as DomainError).code !== 'TWO_PERSON_REQUIRED') throw e;
@@ -53,7 +53,7 @@ export class StaffService {
     const next = [...new Set([...s.roles.map((r) => r.role), role])];
     const bad = this.policy.validateRoleSet(next);
     if (bad) throw new DomainError('INVALID_ROLE_SET', bad, 422);
-    if (PRIVILEGED_ROLES.includes(role)) {
+    if (PRIVILEGED_ROLES.includes(role) && !actor.roles.includes('SUPER_ADMIN')) {
       const payload = { userId, role };
       try { await this.twoPerson.consume(actor.user.id, 'PRIVILEGED_ROLE_GRANT', 'staff', userId, payload); }
       catch (e) {
