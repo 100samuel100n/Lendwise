@@ -95,12 +95,18 @@ export class ProductsService {
 
   /** Products a customer can actually be offered in this market right now. */
   async availableFor(country: string, region: string | null, category?: string) {
-    const products = await this.prisma.loanProduct.findMany({ where: { status: 'ACTIVE', ...(category ? { category: category as any } : {}), countries: { some: { country, enabled: true, region: { in: [region ?? '*', '*'] } } } }, include: { versions: { where: { status: 'ACTIVE' }, take: 1 } } });
+    // Availability = an ACTIVE product version that lists this country (and state, if it limits states) + an ACTIVE compliance profile.
+    // Derived from the live config, so it no longer depends on when the product was activated relative to the compliance profile.
+    const products = await this.prisma.loanProduct.findMany({ where: { status: 'ACTIVE', ...(category ? { category: category as any } : {}) }, include: { versions: { where: { status: 'ACTIVE' }, take: 1 } } });
     const out: any[] = [];
     for (const p of products) {
-      if (!(await this.compliance.activeProfile(country, region, p.category))) continue;
       const v = p.versions[0];
       if (!v) continue;
+      const cfg0 = v.config as unknown as ProductConfig;
+      if (!cfg0.countries?.includes(country)) continue;
+      const regs = cfg0.regions?.[country];
+      if (regs?.length && (!region || !regs.includes(region))) continue;
+      if (!(await this.compliance.activeProfile(country, region, p.category))) continue;
       const c = v.config as unknown as ProductConfig;
       out.push({ id: p.id, code: p.code, name: p.name, category: p.category, description: c.description, currency: p.currency, minAmountMinor: num(p.minAmountMinor), maxAmountMinor: num(p.maxAmountMinor), minTermPeriods: p.minTermPeriods, maxTermPeriods: p.maxTermPeriods, frequencies: c.allowedFrequencies, secured: p.secured, rateType: c.rateType, representativeRatePct: c.baseRatePct, interestOnlyPeriodsMax: c.interestOnlyPeriodsMax ?? 0, balloonAllowed: c.balloonAllowed, fees: c.fees.map((f) => ({ name: f.name, kind: f.kind, amountMinor: f.amountMinor, pct: f.pct, timing: f.timing })), earlyRepayment: c.earlyRepayment, requiredDocuments: c.requiredDocuments.map((d) => ({ kind: d.kind, reason: d.reason, optional: d.optional })), eligibilitySummary: (c as any).eligibilitySummary });
     }
