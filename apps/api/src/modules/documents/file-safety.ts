@@ -25,6 +25,7 @@ export function pdfActiveContent(buf: Buffer): string[] {
 }
 
 export async function sanitiseImage(buf: Buffer, kind: Detected): Promise<Buffer> {
+  if (!kind) throw new Error('UNSUPPORTED_FILE_TYPE');
   const sharp = (await import('sharp')).default;
   // Re-encode: drops EXIF/XMP/ICC metadata, embedded payloads and malformed trailers. Limits guard against decompression bombs.
   const img = sharp(buf, { limitInputPixels: 60_000_000, failOn: 'error' }).rotate();
@@ -32,6 +33,7 @@ export async function sanitiseImage(buf: Buffer, kind: Detected): Promise<Buffer
   if (!meta.width || !meta.height || meta.width < 200 || meta.height < 200) throw new Error('IMAGE_TOO_SMALL');
   return kind.ext === 'png' ? img.png({ compressionLevel: 9 }).toBuffer() : img.jpeg({ quality: 90, mozjpeg: true }).toBuffer();
 }
+
 
 export type ScanResult = { status: 'CLEAN' | 'INFECTED' | 'ERROR'; detail?: string };
 
