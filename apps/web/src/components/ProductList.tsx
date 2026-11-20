@@ -2,7 +2,8 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { useApi, formatMoney } from '@lending/api-client';
-import { Alert, Badge, Card, Spinner } from '@lending/ui';
+import { Alert } from '@lending/ui';
+import { ArrowRight, Briefcase, Car, CheckCircle2, GraduationCap, Home, Landmark, ShieldCheck, User } from 'lucide-react';
 import { useCountry } from '@/lib/country';
 
 export interface PublicProduct { id: string; code: string; name: string; category: string; description?: string; currency: string; minAmountMinor: number; maxAmountMinor: number; minTermPeriods: number; maxTermPeriods: number; frequencies: string[]; secured: boolean; rateType: string; representativeRatePct: number; interestOnlyPeriodsMax: number; balloonAllowed: boolean; fees: { name: string; kind: string; amountMinor?: number; pct?: number; timing: string }[]; earlyRepayment: { allowed: boolean; feeType: string; pct?: number }; requiredDocuments: { kind: string; reason: string; optional: boolean }[] }
@@ -15,25 +16,54 @@ export function useProducts(category?: string) {
 
 export function NeedCountry() { return <Alert tone="info" title="Choose your country">Loans, rates and requirements differ by country (and in some places by state or province). Select where you live using the selector at the top of the page.</Alert>; }
 
+const THEME: Record<string, { icon: any; band: string; label: string }> = {
+  PERSONAL: { icon: User, band: 'from-brand-600 to-brand-800', label: 'Personal' }, BUSINESS: { icon: Briefcase, band: 'from-ink-700 to-ink-900', label: 'Business' },
+  MORTGAGE: { icon: Home, band: 'from-brand-700 to-ink-900', label: 'Mortgage' }, ASSET_BACKED: { icon: Car, band: 'from-ink-600 to-brand-800', label: 'Asset finance' },
+  EDUCATION: { icon: GraduationCap, band: 'from-brand-500 to-brand-700', label: 'Education' }, INSTITUTIONAL: { icon: Landmark, band: 'from-ink-800 to-accent-600', label: 'High value' },
+};
+const unit = (p: PublicProduct) => (p.frequencies[0] === 'MONTHLY' ? 'months' : 'repayments');
+
+function Skeletons() { return <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{[0, 1, 2].map((i) => <div key={i} className="skeleton h-80" />)}</div>; }
+
 export function ProductCards({ category }: { category?: string }) {
   const { data, loading, country, current } = Object.assign(useProducts(category), { current: useCountry().current });
   if (!country) return <NeedCountry />;
-  if (loading) return <Spinner />;
+  if (loading) return <Skeletons />;
   if (!data?.length) return <Alert tone="warn" title="Not available yet">{current?.name ?? 'This location'} {category ? 'does not yet have this type of loan available' : 'has no loans available yet'}. We only open a market once all regulatory requirements have been completed and approved.</Alert>;
   return (
-    <div className="grid gap-4 md:grid-cols-2">
-      {data.map((p) => (
-        <Card key={p.id} title={<span className="flex items-center gap-2">{p.name}{p.secured && <Badge tone="info">Secured</Badge>}</span>}>
-          <p className="text-sm text-ink-600">{p.description}</p>
-          <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
-            <div><dt className="text-xs text-ink-500">Amount</dt><dd className="font-medium">{formatMoney(p.minAmountMinor, p.currency)} – {formatMoney(p.maxAmountMinor, p.currency)}</dd></div>
-            <div><dt className="text-xs text-ink-500">Term</dt><dd className="font-medium">{p.minTermPeriods} – {p.maxTermPeriods} repayments</dd></div>
-            <div><dt className="text-xs text-ink-500">Representative rate</dt><dd className="font-medium">{p.representativeRatePct.toFixed(2)}% {p.rateType.toLowerCase()}</dd></div>
-            <div><dt className="text-xs text-ink-500">Early repayment</dt><dd className="font-medium">{p.earlyRepayment.allowed ? (p.earlyRepayment.feeType === 'NONE' ? 'Allowed, no fee' : 'Allowed, fee may apply') : 'Not available'}</dd></div>
-          </dl>
-          <div className="mt-4 flex gap-3 text-sm font-medium"><Link className="text-brand-700" href={`/calculator?product=${p.id}`}>Calculate repayments</Link><Link className="text-brand-700" href="/rates-and-fees">Rates & fees</Link></div>
-        </Card>
-      ))}
+    <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+      {data.map((p, i) => {
+        const t = THEME[p.category] ?? THEME.PERSONAL; const Icon = t.icon;
+        return (
+          <article key={p.id} style={{ animationDelay: `${i * 60}ms` }} className="group flex animate-fade-up flex-col overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-ink-100 transition duration-300 hover:-translate-y-1 hover:shadow-premium hover:ring-brand-300">
+            <div className={`relative bg-gradient-to-br ${t.band} p-6 text-white`}>
+              <div className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-white/10 blur-2xl" aria-hidden />
+              <div className="relative flex items-start justify-between"><span className="grid h-11 w-11 place-items-center rounded-xl bg-white/15 ring-1 ring-white/25 backdrop-blur"><Icon className="h-5 w-5" aria-hidden /></span>
+                {p.secured && <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider ring-1 ring-white/25"><ShieldCheck className="h-3 w-3" />Secured</span>}</div>
+              <p className="relative mt-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70">{t.label}</p>
+              <h3 className="relative mt-1 font-display text-2xl font-semibold tracking-tight">{p.name}</h3>
+            </div>
+            <div className="flex flex-1 flex-col p-6">
+              <p className="line-clamp-2 min-h-[2.5rem] text-sm text-ink-600">{p.description}</p>
+              <div className="mt-5 grid grid-cols-2 gap-4 border-y border-ink-100 py-4">
+                <div className="col-span-2"><p className="text-[11px] font-semibold uppercase tracking-wider text-ink-500">Borrow</p><p className="mt-0.5 font-display text-2xl font-semibold tabular-nums tracking-tight text-ink-900">{formatMoney(p.minAmountMinor, p.currency)} <span className="text-ink-400">–</span> {formatMoney(p.maxAmountMinor, p.currency)}</p></div>
+                <div><p className="text-[11px] font-semibold uppercase tracking-wider text-ink-500">Rate from</p><p className="mt-0.5 text-lg font-semibold tabular-nums text-brand-700">{p.representativeRatePct.toFixed(2)}%<span className="ml-1 text-xs font-medium text-ink-500">{p.rateType.toLowerCase()}</span></p></div>
+                <div><p className="text-[11px] font-semibold uppercase tracking-wider text-ink-500">Repay over</p><p className="mt-0.5 text-lg font-semibold tabular-nums text-ink-900">{p.minTermPeriods}–{p.maxTermPeriods}<span className="ml-1 text-xs font-medium text-ink-500">{unit(p)}</span></p></div>
+              </div>
+              <ul className="mt-4 space-y-1.5 text-sm text-ink-700">
+                <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-ok-600" />{p.earlyRepayment.allowed ? (p.earlyRepayment.feeType === 'NONE' ? 'Repay early with no fee' : 'Repay early (fee may apply)') : 'Fixed repayment schedule'}</li>
+                {p.interestOnlyPeriodsMax > 0 && <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-ok-600" />Optional interest-only period</li>}
+                <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-ok-600" />Full cost shown before you accept</li>
+              </ul>
+              <div className="mt-6 flex items-center justify-between gap-3 pt-1">
+                <Link href="/register" className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-brand-500 to-brand-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:from-brand-600 hover:to-brand-800">Apply now<ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" /></Link>
+                <Link className="whitespace-nowrap text-sm font-medium text-brand-700 hover:underline" href={`/calculator?product=${p.id}`}>Calculate</Link>
+              </div>
+              <p className="mt-3 text-[11px] leading-snug text-ink-400">Representative rate. The rate you are offered depends on your circumstances. <Link className="underline" href="/rates-and-fees">Rates & fees</Link></p>
+            </div>
+          </article>
+        );
+      })}
     </div>
   );
 }

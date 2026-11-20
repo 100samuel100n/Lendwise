@@ -18,7 +18,7 @@ export class DocumentController {
   // ---- customer
   @Audience('CUSTOMER') @Post('me/documents') @UseInterceptors(upload)
   async customerUpload(@UploadedFile() file: Express.Multer.File, @Body() b: { kind: string; applicationId?: string; replaces?: string }, @Auth() a: AuthContext, @Meta() m: RequestMeta) {
-    const rl = await this.limiter.hit(`upload:${a.user.id}`, 30, 3600);
+    const rl = await this.limiter.hit(`upload:${a.user.id}`, 150, 3600);
     if (!rl.allowed) throw new DomainError('RATE_LIMITED', 'Too many uploads. Please wait.', 429);
     if (b.applicationId) {
       const app = await this.prisma.application.findFirst({ where: { id: b.applicationId, customerId: a.customerId }, select: { country: true } });

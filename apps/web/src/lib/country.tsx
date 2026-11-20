@@ -19,8 +19,13 @@ export function CountryProvider({ children }: { children: React.ReactNode }) {
   const [availabilityKnown, setKnown] = React.useState(false);
   const [availabilityError, setErrored] = React.useState(false);
   React.useEffect(() => {
-    try { setC(localStorage.getItem('country')); setR(localStorage.getItem('region')); } catch { /* storage unavailable */ }
+    let stored: string | null = null;
+    try { stored = localStorage.getItem('country'); setC(stored); setR(localStorage.getItem('region')); } catch { /* storage unavailable */ }
     let alive = true;
+    // First visit: preselect the visitor's country from their IP (approximate; they can change it, and nothing is saved until they do)
+    if (!stored) api<{ country: string | null; region: string | null }>('/public/geo').then((g) => {
+      const c = BASE.find((x) => x.code === g?.country); if (!alive || !c) return; setC(c.code); if (g.region && c.regions.some((r) => r.code === g.region)) setR(g.region);
+    }).catch(() => undefined);
     api<Partial<CountryInfo>[]>('/public/countries')
       .then((live) => {
         if (!alive || !Array.isArray(live)) return;

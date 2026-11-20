@@ -423,6 +423,7 @@ model Session {
   deviceHash    String?
   userAgent     String?
   ip            String?
+  geo           Json?
   geoCountry    String?
   mfaVerifiedAt DateTime?
   stepUpAt      DateTime?
@@ -442,6 +443,7 @@ model LoginEvent {
   id          String   @id @default(uuid()) @db.Uuid
   userId      String?  @db.Uuid
   emailHash   String
+  geo         Json?
   audience    UserType
   result      String   // SUCCESS | BAD_PASSWORD | LOCKED | MFA_REQUIRED | MFA_FAILED | MFA_SUCCESS | LOGOUT | BLOCKED
   ip          String?
@@ -673,6 +675,7 @@ model BankAccount {
   accountLast4       String
   routingEnc         String?
   bankName           String?
+  notificationEmail  String?
   status             String   @default("PENDING_VERIFICATION") // PENDING_VERIFICATION | VERIFIED | PENDING_APPROVAL | REVOKED
   verifiedVia        String?
   verifiedAt         DateTime?

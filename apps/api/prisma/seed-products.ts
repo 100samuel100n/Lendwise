@@ -55,7 +55,7 @@ interface Tpl {
 }
 const doc = (kind: any, reason: string, when?: any) => ({ kind, reason, optional: false, ...(when ? { when } : {}) });
 const TEMPLATES: Tpl[] = [
-  { category: 'PERSONAL', productType: 'PERSONAL_MEDIUM_TERM', name: 'Personal Loan', description: 'A fixed-rate personal loan with predictable monthly repayments.', consumer: true, minUsd: 1000, maxUsd: 25000, minTerm: 6, maxTerm: 60, rate: (p) => p, feePct: 1, authority: 'UNDERWRITER', dti: 45, hardship: true,
+  { category: 'PERSONAL', productType: 'PERSONAL_MEDIUM_TERM', name: 'Personal Loan', description: 'A fixed-rate personal loan with predictable monthly repayments.', consumer: true, minUsd: 10, maxUsd: 25000, minTerm: 1, maxTerm: 60, rate: (p) => p, feePct: 1, authority: 'UNDERWRITER', dti: 45, hardship: true,
     docs: [doc('BANK_STATEMENT', 'To confirm income and commitments'), doc('PAYSLIP', 'To confirm your income', salaried), doc('TAX_RETURN', 'To confirm self-employed income', selfEmp)] },
   { category: 'BUSINESS', productType: 'BUSINESS_SMALL', name: 'Small Business Loan', description: 'Term financing for established small businesses.', consumer: false, minUsd: 5000, maxUsd: 250000, minTerm: 6, maxTerm: 84, rate: (p) => p - 1, feePct: 1.5, authority: 'BUSINESS_CREDIT', hardship: false,
     docs: [doc('COMPANY_REGISTRATION', 'To verify your business'), doc('BUSINESS_FINANCIALS', 'To assess repayment capacity'), doc('BANK_STATEMENT', 'To review business cash flow'), doc('BENEFICIAL_OWNERSHIP_DECLARATION', 'Required to identify the owners of the business')] },
@@ -82,7 +82,7 @@ function build(cc: string, cur: string, dayCount: ProductConfig['dayCount'], t: 
     allowedFrequencies: ['MONTHLY'], repaymentStructure: t.structure ?? 'INSTALLMENT', interestMethod: 'ANNUITY', rateType: 'FIXED', dayCount, baseRatePct: rate, balloonAllowed: false,
     ...(t.ioMax ? { interestOnlyPeriodsMax: t.ioMax } : {}), secured: !!t.secured, ...(t.secured ? { collateralTypes: t.secured.types, maxLtvPct: t.secured.ltv } : {}),
     fees: [{ code: 'ARR', name: 'Arrangement fee', kind: 'PERCENT_OF_PRINCIPAL', pct: t.feePct, timing: 'UPFRONT_DEDUCTED', taxable: false }],
-    earlyRepayment: { allowed: true, feeType: 'NONE' }, lateFee: { type: 'FIXED', fixedMinor: minorOf(cur, 10), capMinor: minorOf(cur, 10), graceDays: 5 },
+    earlyRepayment: { allowed: true, feeType: 'NONE' }, lateFee: t.category === 'PERSONAL' ? { type: 'PCT_OF_OVERDUE', pct: 5, capMinor: minorOf(cur, 10), graceDays: 5 } : { type: 'FIXED', fixedMinor: minorOf(cur, 10), capMinor: minorOf(cur, 10), graceDays: 5 },
     allocationOrder: ['PENALTY', 'FEE', 'TAX', 'INTEREST', 'PRINCIPAL'],
     affordabilityPolicy: { ...(t.dti ? { maxDtiPct: t.dti } : {}), ...(t.consumer ? { minDisposableAfterLoanMinor: minorOf(cur, 250) } : {}), stressScenarios: [t.category === 'MORTGAGE' ? { name: 'Rate +3 points', rateShockPctPoints: 3 } : { name: 'Income -15%', incomeShockPct: -15 }] },
     approvalAuthority: t.authority, automatedDecisioningAllowed: false,

@@ -5,7 +5,10 @@ import { useRouter } from 'next/navigation';
 import { api, ApiError, formatMoney, useApi } from '@lending/api-client';
 import { APPLICATION_STEPS } from '@lending/shared';
 import { Alert, Badge, Button, Card, Checkbox, ErrorAlert, Field, FormFields, Input, MoneyInput, Select, Spinner, Stepper, StatusBadge, Textarea, useCountryMeta } from '@lending/ui';
+import { Eye, EyeOff, Lock, ShieldCheck } from 'lucide-react';
 import { Markdown } from '@/components/portal/Markdown';
+import { CaptureUpload } from '@/components/portal/CameraCapture';
+import { useMe } from '@/lib/portal/auth';
 import { UploadBox } from '@/components/portal/Upload';
 import { addressFields, complianceFields, employmentFields, expenseFields, personalFields, residencyExtra } from './stepConfigs';
 
@@ -25,14 +28,19 @@ export function Wizard({ id }: { id: string }) {
   const go = (n: number) => { setStep(Math.max(2, Math.min(12, n))); window.scrollTo({ top: 0 }); };
   const saved = (next?: any) => { if (next) app.set(next); go(step + 1); };
   const props = { a, countries, saved, back: () => go(step - 1), reload: app.reload };
+  const done = (a.completedSteps ?? []).length; const pct = Math.min(100, Math.round((done / (APPLICATION_STEPS.length - 1)) * 100));
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div><p className="text-xs uppercase tracking-wide text-ink-500">Application {a.reference}</p><h1 className="text-xl font-semibold">{a.productName} · {formatMoney(a.amountMinor, a.currency)}</h1></div>
-        <Link className="text-sm text-brand-700" href="/portal/applications">Save & exit</Link>
-      </div>
-      <Stepper steps={APPLICATION_STEPS.map((x) => ({ key: x.key, title: x.title }))} current={step} done={a.completedSteps} />
-      <Card title={`Step ${s.n}: ${s.title}`}>
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_330px]">
+      <div className="min-w-0 space-y-6">
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div><p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-700">Application {a.reference}</p><h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-ink-900 sm:text-3xl">{s.title}</h1><p className="mt-1 text-sm text-ink-500">Step {s.n} of {APPLICATION_STEPS.length}{s.n > 1 ? ' · your progress is saved automatically' : ''}</p></div>
+            <Link className="rounded-lg px-3 py-1.5 text-sm font-medium text-brand-700 ring-1 ring-inset ring-brand-200 hover:bg-brand-50" href="/portal/applications">Save & exit</Link>
+          </div>
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-ink-100" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Application progress"><div className="h-full rounded-full bg-gradient-to-r from-brand-500 to-brand-700 transition-all duration-500" style={{ width: `${Math.max(pct, 4)}%` }} /></div>
+        </div>
+        <Stepper steps={APPLICATION_STEPS.map((x) => ({ key: x.key, title: x.title }))} current={step} done={a.completedSteps} />
+        <Card className="!rounded-2xl">
         <Alert tone="info" title="Why we ask">{s.why}</Alert>
         <div className="mt-5">
           {s.key === 'LOAN_SELECTION' && <p className="text-sm">Your loan selection is complete. <button className="text-brand-700 underline" onClick={() => go(2)}>Continue</button></p>}
@@ -49,6 +57,20 @@ export function Wizard({ id }: { id: string }) {
           {s.key === 'SUBMISSION' && <SubmitStep {...props} />}
         </div>
       </Card>
+      </div>
+      <aside className="hidden lg:block"><div className="sticky top-24 space-y-4">
+        <div className="overflow-hidden rounded-2xl bg-gradient-to-br from-ink-900 via-ink-800 to-brand-900 p-6 text-white shadow-xl">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-200">Your request</p>
+          <p className="mt-3 font-display text-4xl font-semibold tabular-nums tracking-tight">{formatMoney(a.amountMinor, a.currency)}</p>
+          <p className="mt-1 text-sm text-ink-200">{a.productName}</p>
+          <dl className="mt-5 space-y-2 border-t border-white/10 pt-4 text-sm">
+            <div className="flex justify-between"><dt className="text-ink-300">Reference</dt><dd className="font-medium">{a.reference}</dd></div>
+            {a.termPeriods ? <div className="flex justify-between"><dt className="text-ink-300">Term</dt><dd className="font-medium">{a.termPeriods} {String(a.frequency ?? 'MONTHLY').toLowerCase().replace('ly', 's')}</dd></div> : null}
+            <div className="flex justify-between"><dt className="text-ink-300">Completed</dt><dd className="font-medium">{pct}%</dd></div>
+          </dl>
+        </div>
+        <div className="rounded-2xl bg-white p-4 text-sm shadow-card ring-1 ring-ink-100"><p className="flex items-center gap-2 font-semibold text-ink-900"><ShieldCheck className="h-4 w-4 text-ok-600" />Your data is protected</p><p className="mt-1 text-xs leading-relaxed text-ink-500">Everything you enter is encrypted. Identity documents and recordings are stored in a separate secure vault and only used to assess your application.</p></div>
+      </div></aside>
     </div>
   );
 }
@@ -63,11 +85,23 @@ function useSave(a: any, key: string, saved: (n?: any) => void) {
 }
 const fieldErrors = (err: ApiError | null) => Object.fromEntries((err?.fields ?? []).map((f) => [f.path, f.message]));
 
+function PhoneBlock() {
+  const { me, reload } = useMe();
+  const [phone, setPhone] = React.useState(''); const [sent, setSent] = React.useState(false); const [code, setCode] = React.useState(''); const [busy, setBusy] = React.useState(false); const [err, setErr] = React.useState<ApiError | null>(null);
+  const run = async (fn: () => Promise<unknown>) => { setBusy(true); setErr(null); try { await fn(); } catch (e) { setErr(e as ApiError); } finally { setBusy(false); } };
+  if (me?.phoneVerified) return <div className="flex items-center gap-2 rounded-xl bg-ok-50 px-4 py-3 text-sm text-ok-700 ring-1 ring-inset ring-ok-600/20"><ShieldCheck className="h-4 w-4" />Your mobile number is verified. We will use it for security codes and important updates.</div>;
+  return (<div className="rounded-xl border border-ink-200 p-4"><p className="text-sm font-semibold text-ink-900">Mobile phone number <span className="text-bad-600">*</span></p><p className="text-xs text-ink-500">We text a 6-digit code to confirm it is yours. Use international format, e.g. +14155550123.</p>
+    <div className="mt-3 space-y-3"><ErrorAlert error={err} />
+      {!sent ? <div className="flex flex-wrap gap-2"><Input className="max-w-xs" type="tel" autoComplete="tel" placeholder="+14155550123" value={phone} onChange={(e) => setPhone(e.target.value.replace(/[^\d+]/g, ''))} /><Button variant="secondary" loading={busy} disabled={!/^\+[1-9]\d{6,14}$/.test(phone)} onClick={() => run(async () => { await api('/security/phone/start', { body: { phone } }); setSent(true); })}>Send code</Button></div>
+        : <div className="flex flex-wrap gap-2"><Input className="max-w-[10rem]" inputMode="numeric" maxLength={6} placeholder="6-digit code" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} /><Button loading={busy} disabled={code.length !== 6} onClick={() => run(async () => { await api('/security/phone/finish', { body: { code } }); await reload(); })}>Verify</Button><Button variant="ghost" onClick={() => { setSent(false); setCode(''); }}>Change number</Button></div>}
+    </div></div>);
+}
 function PersonalStep({ a, countries, saved, back }: any) {
+  const { me } = useMe();
   const [v, setV] = React.useState<Dict>({ preferredLanguage: 'en', ...(a.answers.PERSONAL_PROFILE ?? {}), citizenship: a.answers.PERSONAL_PROFILE?.citizenships?.[0] });
   const { busy, err, save } = useSave(a, 'PERSONAL_PROFILE', saved);
-  return (<><ErrorAlert error={err} /><div className="mt-3"><FormFields fields={personalFields(countries, a.country)} values={v} onChange={setV} errors={fieldErrors(err)} /></div>
-    <Nav back={back} busy={busy} onNext={() => { const { citizenship, ...rest } = v; save({ ...rest, countryOfResidence: a.country, citizenships: citizenship ? [citizenship] : undefined }); }} /></>);
+  return (<><ErrorAlert error={err} /><div className="mt-3 space-y-5"><PhoneBlock /><FormFields fields={personalFields(countries, a.country)} values={v} onChange={setV} errors={fieldErrors(err)} /></div>
+    <Nav back={back} busy={busy} disabled={!me?.phoneVerified} onNext={() => { const { citizenship, ...rest } = v; save({ ...rest, countryOfResidence: a.country, citizenships: citizenship ? [citizenship] : undefined }); }} /></>);
 }
 
 function ResidencyStep({ a, saved, back }: any) {
@@ -80,7 +114,9 @@ function ResidencyStep({ a, saved, back }: any) {
 
 function IdentityStep({ a, saved, back }: any) {
   const req = a.requirements; const prev = a.answers.IDENTITY ?? {};
-  const [v, setV] = React.useState<Dict>({ documentIssuingCountry: a.country, ...prev });
+  const [v, setV] = React.useState<Dict>({ documentIssuingCountry: a.country, idType: req.identifiers?.[0]?.type, ...prev });
+  const [showId, setShowId] = React.useState(false);
+  React.useEffect(() => { if (!showId) return; const t = setTimeout(() => setShowId(false), 20000); return () => clearTimeout(t); }, [showId]); // re-hide automatically
   const [ids, setIds] = React.useState<Dict>({ front: prev.frontDocumentId, back: prev.backDocumentId, selfie: prev.selfieDocumentId });
   const [mrz, setMrz] = React.useState((prev.mrzLines ?? []).join('\n'));
   const [bio, setBio] = React.useState(false);
@@ -101,18 +137,18 @@ function IdentityStep({ a, saved, back }: any) {
       { name: 'documentNumber', label: 'Document number', required: true, maxLength: 24 }, { name: 'documentIssuingCountry', label: 'Issuing country (2-letter code)', required: true, maxLength: 2 },
       { name: 'documentIssueDate', label: 'Issue date', type: 'date' }, { name: 'documentExpiry', label: 'Expiry date', type: 'date', required: true }]} />
     <div className="grid gap-3 md:grid-cols-2">
-      <UploadBox kind="GOVERNMENT_ID_FRONT" label="Document — front" applicationId={a.id} existing={doc('front')} capture="environment" hint="All four corners visible, no glare" onDone={(d) => setIds({ ...ids, front: d.id })} />
-      <UploadBox kind="GOVERNMENT_ID_BACK" label="Document — back (if applicable)" applicationId={a.id} existing={doc('back')} capture="environment" onDone={(d) => setIds({ ...ids, back: d.id })} />
-      {needSelfie && <UploadBox kind="SELFIE_LIVENESS" label="Selfie" applicationId={a.id} existing={doc('selfie')} capture="user" hint="Face clearly visible, good light" onDone={(d) => setIds({ ...ids, selfie: d.id })} />}
+      <CaptureUpload kind="GOVERNMENT_ID_FRONT" mode="document" label="Document — front" applicationId={a.id} existing={doc('front')} hint="All four corners visible, no glare" onDone={(d) => setIds({ ...ids, front: d.id })} />
+      <CaptureUpload kind="GOVERNMENT_ID_BACK" mode="document" label="Document — back (if applicable)" applicationId={a.id} existing={doc('back')} onDone={(d) => setIds({ ...ids, back: d.id })} />
+      {needSelfie && <div className="md:col-span-2"><CaptureUpload kind="SELFIE_LIVENESS" mode="selfie" label="Selfie liveness check" applicationId={a.id} existing={doc('selfie')} hint="A short guided video (about 8 seconds) — face clearly visible, good light" onDone={(d, x) => setIds({ ...ids, selfie: d.id, selfieVideo: x?.videoDocumentId })} /></div>}
     </div>
     {needSelfie && <Checkbox checked={bio} onChange={setBio} label="I consent to my selfie being compared with my identity document to confirm it is me" description="You can withdraw consent later; if withdrawn we will verify you another way." />}
     <details className="rounded-lg bg-ink-50 p-3 text-sm"><summary className="cursor-pointer font-medium">Passport or ID card with a machine-readable zone (optional, speeds up verification)</summary><p className="mt-2 text-xs text-ink-500">Copy the 2 or 3 lines of characters at the bottom of the document exactly as printed.</p><Textarea rows={3} className="mt-2 font-mono text-xs uppercase" value={mrz} onChange={(e) => setMrz(e.target.value)} /></details>
     {req.identifiers.length > 0 && (
-      <div className="rounded-lg border border-ink-200 p-4"><p className="text-sm font-medium">National identifier (if you have one)</p>
+      <div className="rounded-lg border border-ink-200 p-4"><p className="flex items-center gap-2 text-sm font-semibold"><Lock className="h-4 w-4 text-ink-500" />{req.identifiers[0]?.label ?? 'National identifier'} <span className="text-bad-600">*</span><span className="font-normal text-ink-500">(required)</span></p>
         <Alert tone="info">{req.identifiers[0].note ?? 'This is requested only for identity and credit-reporting purposes. It is encrypted and stored in a separate vault; our staff only see a masked value.'}</Alert>
         <div className="mt-3 grid gap-3 sm:grid-cols-2"><Field label="Type"><Select value={v.idType ?? ''} placeholder="Select…" options={req.identifiers.map((i: any) => ({ value: i.type, label: i.label }))} onChange={(e) => setV({ ...v, idType: e.target.value })} /></Field>
-          <Field label="Number"><Input type="password" autoComplete="off" value={v.idValue ?? ''} onChange={(e) => setV({ ...v, idValue: e.target.value })} /></Field></div></div>)}
-    <Nav back={back} busy={busy} disabled={!ids.front || !v.documentType} onNext={submit} /></div>);
+          <Field label="Number"><div className="relative"><Input type={showId ? 'text' : 'password'} autoComplete="off" autoCorrect="off" spellCheck={false} required className="pr-11" value={v.idValue ?? ''} onChange={(e) => setV({ ...v, idValue: e.target.value })} onBlur={() => setShowId(false)} /><button type="button" aria-label={showId ? 'Hide number' : 'Show number'} aria-pressed={showId} onMouseDown={(e) => e.preventDefault()} onClick={() => setShowId(!showId)} className="absolute inset-y-0 right-2 grid w-8 place-items-center rounded-md text-ink-500 hover:bg-ink-100 hover:text-ink-800">{showId ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button></div></Field></div></div>)}
+    <Nav back={back} busy={busy} disabled={!ids.front || !v.documentType || (needSelfie && !ids.selfie) || (req.identifiers.length > 0 && !(v.idType && v.idValue))} onNext={submit} /></div>);
 }
 
 function EmploymentStep({ a, saved, back }: any) {

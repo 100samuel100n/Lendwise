@@ -1,3 +1,4 @@
+import { geoJson } from '../../common/geo';
 import { Inject, Injectable } from '@nestjs/common';
 import * as argon2 from 'argon2';
 import Redis from 'ioredis';
@@ -226,7 +227,7 @@ export class AuthService {
     return flags;
   }
   private loginEvent(userId: string | null, email: string, audience: Audience, result: string, meta: RequestMeta, riskFlags: string[]) {
-    return this.prisma.loginEvent.create({ data: { userId, emailHash: sha(email.toLowerCase()), audience, result, ip: meta.ip, geoCountry: meta.geoCountry, deviceHash: meta.deviceHash, userAgent: meta.userAgent, riskFlags } }).catch(() => undefined);
+    return this.prisma.loginEvent.create({ data: { userId, emailHash: sha(email.toLowerCase()), audience, result, ip: meta.ip, geoCountry: meta.geoCountry, geo: geoJson(meta), deviceHash: meta.deviceHash, userAgent: meta.userAgent, riskFlags } }).catch(() => undefined);
   }
 
   // ------------------------------------------------ enrolment for staff without MFA ------------------------------------------------

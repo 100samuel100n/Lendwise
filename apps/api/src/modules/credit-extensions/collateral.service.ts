@@ -1,3 +1,4 @@
+import { checkCollateralDeclaration } from '@lending/shared';
 import { Injectable } from '@nestjs/common';
 import { COLLATERAL_TYPES } from '@lending/shared';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
@@ -36,6 +37,10 @@ export class CollateralService {
   /** A customer can DECLARE an asset they intend to pledge. It stays PENDING until staff verify evidence and value it. */
   async declare(customerId: string, country: string, d: { type: string; description: string; details?: Record<string, unknown>; insuranceExpiry?: string }) {
     if (!(COLLATERAL_TYPES as readonly string[]).includes(d.type)) throw new DomainError('INVALID_TYPE', 'Unknown asset type', 422);
+    const problems = checkCollateralDeclaration(d.type, d.details as Record<string, any> | undefined);
+    if (problems.length) throw new DomainError('INCOMPLETE_DECLARATION', 'Please complete the asset declaration', 422, { missing: problems });
+    const ev = ((d.details as any)?.evidence ?? []) as { documentId: string }[];
+    if (ev.length) { const mine = await this.prisma.document.count({ where: { id: { in: ev.map((e) => e.documentId) }, ownerCustomerId: customerId } }); if (mine !== new Set(ev.map((e) => e.documentId)).size) throw new DomainError('EVIDENCE_NOT_YOURS', 'One of the uploaded files could not be found', 422); }
     const a = await this.prisma.collateralAsset.create({ data: { type: d.type, description: d.description.slice(0, 300), ownerCustomerId: customerId, country, details: (d.details ?? {}) as any, insuranceExpiry: d.insuranceExpiry ? toDate(d.insuranceExpiry) : null, status: 'PENDING' }, include: this.include });
     await this.audit.record({ event: 'COLLATERAL_DECLARED', actorType: 'CUSTOMER', customerId, resource: 'collateral', resourceId: a.id, action: 'CREATE' });
     return this.view(a);

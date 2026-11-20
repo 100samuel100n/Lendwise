@@ -63,6 +63,8 @@ export class CustomersService {
     const docTok = await this.vault.tokenize({ subjectId: a.customerId, country: a.country, idType: `DOC_${a.documentType}`, value: doc.normalized, purpose: 'identity_verification', actor });
     let idTok: { token: string; mask: string; blindIndex: string } | null = null;
     let checksum = false;
+    const collectable = c.identifiers.filter((i) => i.collectAt === 'IDENTITY_STEP' && !i.restrictedPurpose);
+    if (collectable.length && !a.nationalIdentifier) throw new DomainError('NATIONAL_ID_REQUIRED', `Your ${collectable[0].label} is required to verify your identity`, 422);
     if (a.nationalIdentifier) {
       const def = c.identifiers.find((i) => i.type === a.nationalIdentifier!.type);
       if (!def) throw new DomainError('IDENTIFIER_NOT_APPLICABLE', 'That identifier type is not used in this country', 422);
@@ -101,7 +103,7 @@ export class CustomersService {
   }
 
   // ---------------- bank accounts ----------------
-  async addBankAccount(auth: AuthContext, meta: RequestMeta, customerId: string, a: { holderName: string; country: string; currency: string; accountIdentifier: string; routing?: string; bankName?: string }) {
+  async addBankAccount(auth: AuthContext, meta: RequestMeta, customerId: string, a: { holderName: string; country: string; currency: string; accountIdentifier: string; routing?: string; bankName?: string; email?: string }) {
     const clean = a.accountIdentifier.replace(/\s/g, '').toUpperCase();
     const id = crypto.randomUUID();
     const prof = await this.prisma.customerProfile.findUniqueOrThrow({ where: { id: customerId } });
@@ -111,7 +113,7 @@ export class CustomersService {
     const nameScore = Math.min(v.nameMatchScore, legal ? nameSimilarity(legal, a.holderName) : 1);
     const status = v.verified && nameScore >= 0.85 ? 'VERIFIED' : 'PENDING_VERIFICATION';
     const row = await this.prisma.bankAccount.create({
-      data: { id, customerId, holderName: a.holderName, country: a.country, currency: a.currency, accountEnc: await this.fe.encrypt(clean, `bank|${id}`), accountLast4: clean.slice(-4), routingEnc: a.routing ? await this.fe.encrypt(a.routing, `bankr|${id}`) : null, bankName: a.bankName, status, verifiedVia: v.method, verifiedAt: status === 'VERIFIED' ? new Date() : null, nameMatchScore: nameScore,
+      data: { id, customerId, holderName: a.holderName, country: a.country, currency: a.currency, accountEnc: await this.fe.encrypt(clean, `bank|${id}`), accountLast4: clean.slice(-4), routingEnc: a.routing ? await this.fe.encrypt(a.routing, `bankr|${id}`) : null, bankName: a.bankName, notificationEmail: a.email?.trim().toLowerCase() || null, status, verifiedVia: v.method, verifiedAt: status === 'VERIFIED' ? new Date() : null, nameMatchScore: nameScore,
         // cooling-off after change when the customer already has credit: blocks payouts to a freshly-added account (account-takeover defence)
         cooldownUntil: hasLoans ? new Date(Date.now() + 72 * 3_600_000) : null },
     });
@@ -119,7 +121,7 @@ export class CustomersService {
     if (hasLoans) await this.notify.send({ event: 'SECURITY_ALERT', userId: auth.user.id, vars: { what: 'a new bank account being added' } });
     return this.maskBank(row);
   }
-  maskBank(b: any) { return { id: b.id, holderName: b.holderName, country: b.country, currency: b.currency, last4: b.accountLast4, bankName: b.bankName, status: b.status, cooldownUntil: b.cooldownUntil, verifiedAt: b.verifiedAt }; }
+  maskBank(b: any) { return { id: b.id, notificationEmail: b.notificationEmail ?? null, holderName: b.holderName, country: b.country, currency: b.currency, last4: b.accountLast4, bankName: b.bankName, status: b.status, cooldownUntil: b.cooldownUntil, verifiedAt: b.verifiedAt }; }
   async listBankAccounts(customerId: string) {
     return (await this.prisma.bankAccount.findMany({ where: { customerId, NOT: { status: 'REVOKED' } }, orderBy: { createdAt: 'desc' } })).map((b) => this.maskBank(b));
   }

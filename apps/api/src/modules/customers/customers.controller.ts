@@ -6,7 +6,7 @@ import { DomainError, z$ } from '../../common/http';
 import { CustomersService } from './customers.service';
 import type { AuthContext, RequestMeta } from '../../common/types';
 
-const BankSchema = z.object({ holderName: z.string().min(2).max(120), country: z.string().length(2), currency: z.string().length(3), accountIdentifier: z.string().min(5).max(40), routing: z.string().max(20).optional(), bankName: z.string().max(100).optional() });
+const BankSchema = z.object({ holderName: z.string().min(2).max(120), country: z.string().length(2), currency: z.string().length(3), accountIdentifier: z.string().min(5).max(40), routing: z.string().max(20).optional(), bankName: z.string().max(100).optional(), email: z.string().email().max(160).optional() });
 const BusinessSchema = z.object({ legalName: z.string().min(2).max(200), tradingName: z.string().max(200).optional(), registrationNumber: z.string().min(2).max(40), country: z.string().length(2), region: z.string().max(8).optional(), legalForm: z.string().max(60).optional(), incorporationDate: z.string().optional(), industry: z.string().max(100).optional(), address: z.any().optional() });
 const MemberSchema = z.object({ email: z.string().email(), role: z.enum(['DIRECTOR', 'BENEFICIAL_OWNER', 'AUTHORISED_REPRESENTATIVE', 'COMPANY_SECRETARY', 'ACCOUNTANT']), ownershipPct: z.number().min(0).max(100).optional(), isControlPerson: z.boolean().optional() });
 

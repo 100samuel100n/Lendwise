@@ -36,7 +36,7 @@ export const configureClient = (a: Audience) => { AUDIENCE_DEFAULT = a; };
 
 export async function api<T = any>(path: string, opts: RequestOpts = {}): Promise<T> {
   const aud = opts.audience ?? AUDIENCE_DEFAULT;
-  const headers: Record<string, string> = { Accept: 'application/json', 'x-device-id': deviceId() };
+  const headers: Record<string, string> = { Accept: 'application/json', 'x-device-id': deviceId(), ...clientHints() };
   const method = opts.method ?? (opts.body || opts.form ? 'POST' : 'GET');
   if (method !== 'GET') headers['x-csrf-token'] = cookie(`${prefix}${aud === 'STAFF' ? 'staff' : 'cust'}_csrf`) ?? '';
   let body: BodyInit | undefined;
@@ -99,3 +99,8 @@ export const fmtDate = (d?: string | Date | null, locale?: string) => (d ? new I
 export const fmtDateTime = (d?: string | Date | null, locale?: string) => (d ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(d)) : '—');
 
 export const idempotencyKey = () => crypto.randomUUID();
+
+/** Browser-reported timezone and language, sent with every request so the server can compare them with the IP location. */
+function clientHints(): Record<string, string> {
+  try { return { 'x-client-tz': Intl.DateTimeFormat().resolvedOptions().timeZone ?? '', 'x-client-lang': navigator.language ?? '' }; } catch { return {}; }
+}

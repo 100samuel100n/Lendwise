@@ -20,6 +20,9 @@ export interface RequestMeta {
   userAgent: string | null;
   deviceHash: string | null;
   geoCountry: string | null;
+  geo?: import('./geo').GeoInfo | null;
+  clientTimezone?: string | null;
+  clientLanguage?: string | null;
   requestId: string;
 }
 

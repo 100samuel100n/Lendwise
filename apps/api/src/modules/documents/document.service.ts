@@ -24,13 +24,17 @@ export class DocumentService {
     if (!(DOCUMENT_KINDS as readonly string[]).includes(a.kind)) throw new DomainError('INVALID_KIND', 'Unknown document type', 422);
     if (a.file.size > this.cfg.MAX_UPLOAD_MB * 1024 * 1024) throw new DomainError('FILE_TOO_LARGE', `Files must be under ${this.cfg.MAX_UPLOAD_MB} MB`, 413);
     const kind = sniff(a.file.buffer);
-    if (!kind) throw new DomainError('UNSUPPORTED_FILE', 'Only PDF, JPEG and PNG files are accepted', 415);
+    if (kind && a.kind === 'SELFIE_LIVENESS_VIDEO' && !kind.mime.startsWith('video/')) throw new DomainError('UNSUPPORTED_FILE', 'The liveness check must be a video recording', 415);
+    if (!kind) throw new DomainError('UNSUPPORTED_FILE', 'Only PDF, JPEG, PNG (and selfie video) files are accepted', 415);
     let body = a.file.buffer;
     let sanitised = false;
     try {
       if (kind.ext === 'pdf') {
         const active = pdfActiveContent(body);
         if (active.length) throw new DomainError('ACTIVE_CONTENT', 'This PDF contains scripts or embedded content and cannot be accepted. Please upload a flattened/printed copy.', 422);
+      } else if (kind.mime.startsWith('video/')) {
+        if (a.kind !== 'SELFIE_LIVENESS_VIDEO') throw new DomainError('UNSUPPORTED_FILE', 'Video is only accepted for the selfie liveness check', 415);
+        // video is not re-encoded; it is still virus-scanned and envelope-encrypted like every other document
       } else { body = await sanitiseImage(body, kind); sanitised = true; }
     } catch (e) {
       if (e instanceof DomainError) throw e;

@@ -13,6 +13,8 @@ export class RegulatoryController {
   constructor(private readonly svc: ComplianceService, private readonly prisma: PrismaService, private readonly audit: AuditService, private readonly agreements: AgreementsService) {}
 
   // ---------------- public (customer-facing) ----------------
+  /** Where the visitor appears to be (for defaulting the country picker). Approximate; never used for compliance decisions. */
+  @Public() @Get('public/geo') geo(@Meta() m: RequestMeta) { return { country: m.geo?.country ?? m.geoCountry ?? null, region: m.geo?.regionCode ?? null, city: m.geo?.city ?? null, timezone: m.geo?.timezone ?? null }; }
   @Public() @Get('public/countries') availability() { return this.svc.publicAvailability(); }
   @Public() @Get('public/countries/:code')
   async country(@Param('code') code: string) {

@@ -1,3 +1,4 @@
+import { geoJson } from '../../common/geo';
 import { Inject, Injectable } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import type { Response } from 'express';
@@ -34,7 +35,7 @@ export class SessionService {
     const now = Date.now();
     const s = await this.prisma.session.create({
       data: {
-        userId, audience, tokenHash: sha(token), csrfHash: sha(csrf), deviceHash: meta.deviceHash, userAgent: meta.userAgent, ip: meta.ip, geoCountry: meta.geoCountry,
+        userId, audience, tokenHash: sha(token), csrfHash: sha(csrf), deviceHash: meta.deviceHash, userAgent: meta.userAgent, ip: meta.ip, geoCountry: meta.geoCountry, geo: geoJson(meta),
         mfaVerifiedAt: opts.mfaVerified ? new Date() : null, stepUpAt: opts.mfaVerified ? new Date() : null, stepUpMethod: opts.stepUp?.method ?? null, breakGlass: !!opts.breakGlass,
         idleExpiresAt: new Date(now + idleMs), expiresAt: new Date(now + absMs),
       },

@@ -6,3 +6,4 @@ export * from './permissions';
 export * from './steps';
 export * from './contracts';
 export * from './util';
+export * from './collateralForms';
