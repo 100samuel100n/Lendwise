@@ -19,3 +19,10 @@ h3, h4 { @apply tracking-tight; }
 .prose-legal p { @apply mt-2 text-sm leading-6 text-ink-700; }
 .prose-legal ul { @apply mt-2 list-disc pl-5 text-sm text-ink-700; }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+
+/* document scanner: "turn it over" illustration */
+.flip-scene { perspective: 900px; }
+.flip-card { transform-style: preserve-3d; animation: flip-card 2.6s ease-in-out infinite alternate; }
+.backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.rotate-y-180 { transform: rotateY(180deg); }
+@keyframes flip-card { 0%, 20% { transform: rotateY(0deg); } 80%, 100% { transform: rotateY(180deg); } }

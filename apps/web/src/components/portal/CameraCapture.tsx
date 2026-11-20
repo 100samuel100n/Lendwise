@@ -40,7 +40,7 @@ export function CaptureUpload({ kind, label, hint, mode = 'photo', applicationId
   const id = uploadId ?? `cap-${kind}`;
   const fileRef = React.useRef<HTMLInputElement>(null); const videoRef = React.useRef<HTMLVideoElement>(null); const streamRef = React.useRef<MediaStream | null>(null);
   const [open, setOpen] = React.useState(false); const [busy, setBusy] = React.useState(false); const [err, setErr] = React.useState<ApiError | null>(null); const [camErr, setCamErr] = React.useState<string | null>(null);
-  const [tip, setTip] = React.useState<string | null>(null); const [auto, setAuto] = React.useState(mode === 'document');
+  const [tip, setTip] = React.useState<string | null>(null); const [auto, setAuto] = React.useState(false); // generic documents: manual capture (the identity scanner has real document detection)
   const [shot, setShot] = React.useState<{ blob: Blob; url: string } | null>(null); const [clip, setClip] = React.useState<{ blob: Blob; url: string; type: string } | null>(null);
   const [prompt, setPrompt] = React.useState<string | null>(null); const [recording, setRecording] = React.useState(false);
   const facing = mode === 'selfie' ? 'user' : 'environment';

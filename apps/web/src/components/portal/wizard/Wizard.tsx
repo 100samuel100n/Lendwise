@@ -7,7 +7,9 @@ import { APPLICATION_STEPS } from '@lending/shared';
 import { Alert, Badge, Button, Card, Checkbox, ErrorAlert, Field, FormFields, Input, MoneyInput, Select, Spinner, Stepper, StatusBadge, Textarea, useCountryMeta } from '@lending/ui';
 import { Eye, EyeOff, Lock, ShieldCheck } from 'lucide-react';
 import { Markdown } from '@/components/portal/Markdown';
-import { CaptureUpload } from '@/components/portal/CameraCapture';
+import { DocumentScanner } from '@/components/portal/capture/DocumentScanner';
+import { LivenessScanner } from '@/components/portal/capture/LivenessScanner';
+import { specFor } from '@/lib/capture/documentDetect';
 import { useMe } from '@/lib/portal/auth';
 import { UploadBox } from '@/components/portal/Upload';
 import { addressFields, complianceFields, employmentFields, expenseFields, personalFields, residencyExtra } from './stepConfigs';
@@ -90,13 +92,12 @@ function PhoneBlock() {
   const [phone, setPhone] = React.useState(''); const [sent, setSent] = React.useState(false); const [code, setCode] = React.useState(''); const [busy, setBusy] = React.useState(false); const [err, setErr] = React.useState<ApiError | null>(null);
   const run = async (fn: () => Promise<unknown>) => { setBusy(true); setErr(null); try { await fn(); } catch (e) { setErr(e as ApiError); } finally { setBusy(false); } };
   if (me?.phoneVerified) return <div className="flex items-center gap-2 rounded-xl bg-ok-50 px-4 py-3 text-sm text-ok-700 ring-1 ring-inset ring-ok-600/20"><ShieldCheck className="h-4 w-4" />Your mobile number is verified. We will use it for security codes and important updates.</div>;
-  return (<div className="rounded-xl border border-ink-200 p-4"><p className="text-sm font-semibold text-ink-900">Mobile phone number <span className="font-normal text-ink-400">(optional)</span></p><p className="text-xs text-ink-500">We text a 6-digit code to confirm it is yours. Use international format, e.g. +14155550123.</p>
+  return (<div className="rounded-xl border border-ink-200 p-4"><p className="text-sm font-semibold text-ink-900">Mobile phone number <span className="text-bad-600">*</span></p><p className="text-xs text-ink-500">We text a 6-digit code to confirm it is yours. Use international format, e.g. +14155550123.</p>
     <div className="mt-3 space-y-3"><ErrorAlert error={err} />
       {!sent ? <div className="flex flex-wrap gap-2"><Input className="max-w-xs" type="tel" autoComplete="tel" placeholder="+14155550123" value={phone} onChange={(e) => setPhone(e.target.value.replace(/[^\d+]/g, ''))} /><Button variant="secondary" loading={busy} disabled={!/^\+[1-9]\d{6,14}$/.test(phone)} onClick={() => run(async () => { await api('/security/phone/start', { body: { phone } }); setSent(true); })}>Send code</Button></div>
         : <div className="flex flex-wrap gap-2"><Input className="max-w-[10rem]" inputMode="numeric" maxLength={6} placeholder="6-digit code" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} /><Button loading={busy} disabled={code.length !== 6} onClick={() => run(async () => { await api('/security/phone/finish', { body: { code } }); await reload(); })}>Verify</Button><Button variant="ghost" onClick={() => { setSent(false); setCode(''); }}>Change number</Button></div>}
     </div></div>);
 }
-
 function PersonalStep({ a, countries, saved, back }: any) {
   const { me } = useMe();
   const [v, setV] = React.useState<Dict>({ preferredLanguage: 'en', ...(a.answers.PERSONAL_PROFILE ?? {}), citizenship: a.answers.PERSONAL_PROFILE?.citizenships?.[0] });
@@ -137,10 +138,9 @@ function IdentityStep({ a, saved, back }: any) {
       { name: 'documentType', label: 'Document type', type: 'select', required: true, options: req.acceptedIdDocuments.map((d: string) => ({ value: d, label: d.replace(/_/g, ' ').toLowerCase() })) },
       { name: 'documentNumber', label: 'Document number', required: true, maxLength: 24 }, { name: 'documentIssuingCountry', label: 'Issuing country (2-letter code)', required: true, maxLength: 2 },
       { name: 'documentIssueDate', label: 'Issue date', type: 'date' }, { name: 'documentExpiry', label: 'Expiry date', type: 'date', required: true }]} />
-    <div className="grid gap-3 md:grid-cols-2">
-      <CaptureUpload kind="GOVERNMENT_ID_FRONT" mode="document" label="Document — front" applicationId={a.id} existing={doc('front')} hint="All four corners visible, no glare" onDone={(d) => setIds({ ...ids, front: d.id })} />
-      <CaptureUpload kind="GOVERNMENT_ID_BACK" mode="document" label="Document — back (if applicable)" applicationId={a.id} existing={doc('back')} onDone={(d) => setIds({ ...ids, back: d.id })} />
-      {needSelfie && <div className="md:col-span-2"><CaptureUpload kind="SELFIE_LIVENESS" mode="selfie" label="Selfie liveness check" applicationId={a.id} existing={doc('selfie')} hint="A short guided video (about 8 seconds) — face clearly visible, good light" onDone={(d, x) => setIds({ ...ids, selfie: d.id, selfieVideo: x?.videoDocumentId })} /></div>}
+    <div className="space-y-3">
+      <DocumentScanner documentType={v.documentType} applicationId={a.id} front={doc('front')} back={doc('back')} onComplete={(r) => setIds({ ...ids, ...(r.front ? { front: r.front.id } : {}), ...(r.back ? { back: r.back.id } : {}) })} />
+      {needSelfie && <LivenessScanner applicationId={a.id} existing={doc('selfie')} onComplete={(d, x) => setIds({ ...ids, selfie: d.id, selfieVideo: x.videoDocumentId })} />}
     </div>
     {needSelfie && <Checkbox checked={bio} onChange={setBio} label="I consent to my selfie being compared with my identity document to confirm it is me" description="You can withdraw consent later; if withdrawn we will verify you another way." />}
     <details className="rounded-lg bg-ink-50 p-3 text-sm"><summary className="cursor-pointer font-medium">Passport or ID card with a machine-readable zone (optional, speeds up verification)</summary><p className="mt-2 text-xs text-ink-500">Copy the 2 or 3 lines of characters at the bottom of the document exactly as printed.</p><Textarea rows={3} className="mt-2 font-mono text-xs uppercase" value={mrz} onChange={(e) => setMrz(e.target.value)} /></details>
@@ -149,7 +149,7 @@ function IdentityStep({ a, saved, back }: any) {
         <Alert tone="info">{req.identifiers[0].note ?? 'This is requested only for identity and credit-reporting purposes. It is encrypted and stored in a separate vault; our staff only see a masked value.'}</Alert>
         <div className="mt-3 grid gap-3 sm:grid-cols-2"><Field label="Type"><Select value={v.idType ?? ''} placeholder="Select…" options={req.identifiers.map((i: any) => ({ value: i.type, label: i.label }))} onChange={(e) => setV({ ...v, idType: e.target.value })} /></Field>
           <Field label="Number"><div className="relative"><Input type={showId ? 'text' : 'password'} autoComplete="off" autoCorrect="off" spellCheck={false} required className="pr-11" value={v.idValue ?? ''} onChange={(e) => setV({ ...v, idValue: e.target.value })} onBlur={() => setShowId(false)} /><button type="button" aria-label={showId ? 'Hide number' : 'Show number'} aria-pressed={showId} onMouseDown={(e) => e.preventDefault()} onClick={() => setShowId(!showId)} className="absolute inset-y-0 right-2 grid w-8 place-items-center rounded-md text-ink-500 hover:bg-ink-100 hover:text-ink-800">{showId ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button></div></Field></div></div>)}
-    <Nav back={back} busy={busy} disabled={!ids.front || !v.documentType || (needSelfie && !ids.selfie) || (req.identifiers.length > 0 && !(v.idType && v.idValue))} onNext={submit} /></div>);
+    <Nav back={back} busy={busy} disabled={!ids.front || !v.documentType || (specFor(v.documentType).sides === 2 && !ids.back) || (needSelfie && !ids.selfie) || (req.identifiers.length > 0 && !(v.idType && v.idValue))} onNext={submit} /></div>);
 }
 
 function EmploymentStep({ a, saved, back }: any) {
