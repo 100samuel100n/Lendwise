@@ -1,6 +1,7 @@
 import { Socket } from 'node:net';
 
-export type Detected = { mime: 'application/pdf' | 'image/jpeg' | 'image/png'; ext: 'pdf' | 'jpg' | 'png' };
+export type Detected = { mime: 'application/pdf' | 'image/jpeg' | 'image/png' | 'video/webm' | 'video/mp4'; ext: 'pdf' | 'jpg' | 'png' | 'webm' | 'mp4' } | null
+
 
 /** Content-type is decided from the file's MAGIC BYTES, never from the client-supplied name or MIME header. */
 export function sniff(buf: Buffer): Detected | null {
