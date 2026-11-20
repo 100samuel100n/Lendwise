@@ -103,7 +103,7 @@ function PersonalStep({ a, countries, saved, back }: any) {
   const [v, setV] = React.useState<Dict>({ preferredLanguage: 'en', ...(a.answers.PERSONAL_PROFILE ?? {}), citizenship: a.answers.PERSONAL_PROFILE?.citizenships?.[0] });
   const { busy, err, save } = useSave(a, 'PERSONAL_PROFILE', saved);
   return (<><ErrorAlert error={err} /><div className="mt-3 space-y-5"><PhoneBlock /><FormFields fields={personalFields(countries, a.country)} values={v} onChange={setV} errors={fieldErrors(err)} /></div>
-    <Nav back={back} busy={busy} disabled={!me?.phoneVerified} onNext={() => { const { citizenship, ...rest } = v; save({ ...rest, countryOfResidence: a.country, citizenships: citizenship ? [citizenship] : undefined }); }} /></>);
+    <Nav back={back} busy={busy}  onNext={() => { const { citizenship, ...rest } = v; save({ ...rest, countryOfResidence: a.country, citizenships: citizenship ? [citizenship] : undefined }); }} /></>);
 }
 
 function ResidencyStep({ a, saved, back }: any) {
