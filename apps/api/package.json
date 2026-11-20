@@ -2,7 +2,7 @@
   "name": "@lending/api",
   "version": "1.0.0",
   "private": true,
-  "description": "Lending platform API \u2014 NestJS modular monolith (identity, applications, underwriting, servicing, ledger, collections, compliance, privacy, audit).",
+  "description": "Lending platform API — NestJS modular monolith (identity, applications, underwriting, servicing, ledger, collections, compliance, privacy, audit).",
   "scripts": {
     "build": "prisma generate && prisma generate --schema prisma/vault/schema.prisma && nest build",
     "start": "node dist/main.js",
@@ -40,6 +40,7 @@
     "handlebars": "^4.7.8",
     "helmet": "^7.1.0",
     "ioredis": "^5.4.1",
+    "maxmind": "^5.1.0",
     "otplib": "^12.0.1",
     "pdfkit": "^0.15.0",
     "pino": "^9.3.2",
