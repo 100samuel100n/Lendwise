@@ -13,7 +13,7 @@ export function useCamera(active: boolean, facing: 'user' | 'environment') {
   }, []);
   const videoRef = React.useCallback((el: HTMLVideoElement | null) => { elRef.current = el; if (el && streamRef.current) bind(el); }, [bind]);
   const getVideo = React.useCallback(() => elRef.current, []);
-  const stop = React.useCallback(() => { streamRef.current?.getTracks().forEach((t) => t.stop()); streamRef.current = null; setReady(false); setTorch({ supported: false, on: false }); }, []);
+  const stop = React.useCallback(() => { streamRef.current?.getTracks().forEach((t) => t.stop()); streamRef.current = null; setReady(false); setTorchState({ supported: false, on: false }); }, []);
 
   React.useEffect(() => {
     if (!active) { stop(); return; }
@@ -26,7 +26,7 @@ export function useCamera(active: boolean, facing: 'user' | 'environment') {
         streamRef.current = s; const track = s.getVideoTracks()[0]; const caps: any = track.getCapabilities?.() ?? {};
         try { if (Array.isArray(caps.focusMode) && caps.focusMode.includes('continuous')) await track.applyConstraints({ advanced: [{ focusMode: 'continuous' } as any] }); } catch { /* optional */ }
         if (elRef.current) bind(elRef.current);
-        setTorch({ supported: !!caps.torch, on: false }); setReady(true);
+        setTorchState({ supported: !!caps.torch, on: false }); setReady(true);
       } catch (e) { setError((e as DOMException).name === 'NotAllowedError' ? 'Camera access was blocked. Allow it in your browser settings, or upload photos instead.' : 'No usable camera was found. Please upload photos instead.'); }
     })();
     return () => { cancelled = true; stop(); };
