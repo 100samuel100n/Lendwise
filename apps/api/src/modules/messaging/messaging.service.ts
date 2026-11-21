@@ -29,16 +29,30 @@ export class MessagingService {
     await this.rt.toRole('CUSTOMER_SUPPORT', 'message_received', { threadId });
     return m;
   }
-  inbox(auth: AuthContext, mine: boolean) {
+  /** Who a thread belongs to — staff must always see which customer (and which application) they are talking to. */
+  private async withCustomer<T extends { customerId: string; applicationId: string | null }>(threads: T[]) {
+    const cids = [...new Set(threads.map((t) => t.customerId))]; const aids = [...new Set(threads.map((t) => t.applicationId).filter(Boolean) as string[])];
+    const [custs, apps] = await Promise.all([
+      this.prisma.customerProfile.findMany({ where: { id: { in: cids } }, select: { id: true, legalFirstName: true, legalLastName: true, countryOfResidence: true, identityStatus: true, user: { select: { email: true } } } }),
+      aids.length ? this.prisma.application.findMany({ where: { id: { in: aids } }, select: { id: true, reference: true, status: true } }) : Promise.resolve([] as { id: string; reference: string; status: string }[]),
+    ]);
+    const cm = new Map(custs.map((c) => [c.id, { id: c.id, name: `${c.legalFirstName ?? ''} ${c.legalLastName ?? ''}`.trim() || 'Unnamed customer', email: c.user.email.replace(/^(.{2}).*(@.*)$/, '$1•••$2'), country: c.countryOfResidence, identityStatus: c.identityStatus }]));
+    const am = new Map(apps.map((a) => [a.id, a]));
+    return threads.map((t) => ({ ...t, customer: cm.get(t.customerId) ?? null, application: t.applicationId ? am.get(t.applicationId) ?? null : null }));
+  }
+  async inbox(auth: AuthContext, mine: boolean) {
     this.policy.assert(auth, 'support:read');
-    return this.prisma.messageThread.findMany({ where: { status: 'OPEN', ...(mine ? { assignedToId: auth.user.id } : {}) }, orderBy: { updatedAt: 'asc' }, include: { messages: { orderBy: { createdAt: 'desc' }, take: 1 } }, take: 100 });
+    const rows = await this.prisma.messageThread.findMany({ where: { status: 'OPEN', ...(mine ? { assignedToId: auth.user.id } : {}) }, orderBy: { updatedAt: 'asc' }, include: { messages: { orderBy: { createdAt: 'desc' }, take: 1 } }, take: 100 });
+    return this.withCustomer(rows);
   }
   async staffThread(auth: AuthContext, id: string) {
     this.policy.assert(auth, 'support:read');
     const t = await this.prisma.messageThread.findUnique({ where: { id }, include: { messages: { orderBy: { createdAt: 'asc' } } } });
     if (!t) throw notFound('Conversation');
     await this.audit.record({ event: 'MESSAGE_THREAD_VIEWED', ...this.audit.fromAuth(auth), customerId: t.customerId, resource: 'message_thread', resourceId: id, action: 'VIEW' });
-    return t;
+    const [full] = await this.withCustomer([t]);
+    const waiver = t.applicationId ? await this.prisma.applicationAnswer.findUnique({ where: { applicationId_stepKey: { applicationId: t.applicationId, stepKey: 'IDENTITY_WAIVER' } } }) : null;
+    return { ...full, identityWaiver: (waiver?.data as any) ?? null };
   }
   async staffReply(auth: AuthContext, id: string, body: string) {
     this.policy.assert(auth, 'support:message');

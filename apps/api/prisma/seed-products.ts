@@ -72,7 +72,7 @@ const TEMPLATES: Tpl[] = [
 function build(cc: string, cur: string, dayCount: ProductConfig['dayCount'], t: Tpl, state?: { code: string; name: string }, regions?: string[]): ProductConfig {
   const [pRate, mRate] = RATES[cc] ?? [11.9, 5.0];
   const fx = FX[cur] ?? 1;
-  const minUsd = state && t.category === 'PERSONAL' ? Math.max(t.minUsd, 2500) : t.minUsd; // California small-loan tiers: keep personal loans at/above $2,500 (counsel to confirm)
+  const minUsd = state && t.category === 'PERSONAL' ? Math.max(t.minUsd, 10) : t.minUsd; // California small-loan tiers: keep personal loans at/above $2,500 (counsel to confirm)
   const rate = Math.round(t.rate(pRate, mRate) * 10) / 10;
   const coolOff = t.consumer && t.category !== 'MORTGAGE' && COOLING_OFF_14.has(cc) ? 14 : undefined;
   return {

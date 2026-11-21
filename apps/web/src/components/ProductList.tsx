@@ -29,7 +29,7 @@ export function ProductCards({ category }: { category?: string }) {
   const { data, loading, country, current } = Object.assign(useProducts(category), { current: useCountry().current });
   if (!country) return <NeedCountry />;
   if (loading) return <Skeletons />;
-  if (!data?.length) return <Alert tone="warn" title="Not available yet">{current?.name ?? 'This location'} {category ? 'does not yet have this type of loan available' : 'has no loans available yet'}. We only open a market once all regulatory requirements have been completed and approved.</Alert>;
+  if (!data?.length) return <div className="rounded-3xl bg-gradient-to-br from-white to-ink-50 p-8 text-center shadow-card ring-1 ring-ink-100"><span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-ink-900 text-white"><Landmark className="h-5 w-5" /></span><h3 className="mt-4 font-display text-xl font-semibold text-ink-900">{current?.available ? 'No loans match this location yet' : 'Not available yet'}</h3><p className="mx-auto mt-1 max-w-md text-sm text-ink-600">{current?.name ?? 'This location'} {category ? 'does not yet have this type of loan open' : current?.available ? 'has loans open in other states or loan types — try choosing a different state, or view all loan types.' : 'is not open for lending yet'}. We only open a market once all regulatory requirements have been completed and approved.</p><Link href="/countries" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:underline">See where we lend<ArrowRight className="h-4 w-4" /></Link></div>;
   return (
     <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
       {data.map((p, i) => {
@@ -59,7 +59,7 @@ export function ProductCards({ category }: { category?: string }) {
                 <Link href="/register" className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-brand-500 to-brand-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:from-brand-600 hover:to-brand-800">Apply now<ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" /></Link>
                 <Link className="whitespace-nowrap text-sm font-medium text-brand-700 hover:underline" href={`/calculator?product=${p.id}`}>Calculate</Link>
               </div>
-              <p className="mt-3 text-[11px] leading-snug text-ink-400">Representative rate. The rate you are offered depends on your circumstances. <Link className="underline" href="/rates-and-fees">Rates & fees</Link></p>
+              {(p as any).regionsLimitedTo && <p className="mt-3 rounded-lg bg-brand-50 px-3 py-2 text-xs text-brand-800">Available in selected states only — choose your state in the selector to confirm.</p>}<p className="mt-3 text-[11px] leading-snug text-ink-400">Representative rate. The rate you are offered depends on your circumstances. <Link className="underline" href="/rates-and-fees">Rates & fees</Link></p>
             </div>
           </article>
         );

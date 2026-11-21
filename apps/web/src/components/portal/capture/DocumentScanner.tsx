@@ -6,7 +6,7 @@ import { Camera, CheckCircle2, Loader2, RefreshCw, RotateCw, ScanLine, Zap } fro
 import { detectDocument, guideRect, MESSAGES, MIN_SHARPNESS, sharpness, specFor, type DetectCode, type Detection, type Rect } from '@/lib/capture/documentDetect';
 import { useCamera } from '@/lib/capture/useCamera';
 import { CaptureUpload } from '@/components/portal/CameraCapture';
-import { ProgressBar, ScannerOverlay, ShutterFlash, Stage, StatusChip } from './ScannerUi';
+import { CaptureCard, ProgressBar, ScannerOverlay, ShutterFlash, Stage, StatusChip } from './ScannerUi';
 
 /**
  * Guided identity-document scanner.
@@ -24,20 +24,20 @@ const stable = (h: Rect[], AW: number) => {
   const dev = (a: number[]) => Math.max(...a) - Math.min(...a); return dev(cx) < 0.02 * AW && dev(cy) < 0.02 * AW && dev(w) < 0.03 * AW;
 };
 
-export function DocumentScanner({ documentType, applicationId, front, back, onComplete }: { documentType?: string; applicationId?: string; front?: DocRef | null; back?: DocRef | null; onComplete: (r: { front?: { id: string }; back?: { id: string } }) => void }) {
+export function DocumentScanner({ documentType, applicationId, front, back, onComplete, heading, uploadPrefix = 'up-id' }: { documentType?: string; applicationId?: string; front?: DocRef | null; back?: DocRef | null; onComplete: (r: { front?: { id: string }; back?: { id: string } }) => void; heading?: string; uploadPrefix?: string }) {
   const spec = specFor(documentType); const [open, setOpen] = React.useState(false);
+  const complete = !!front && (spec.sides === 1 || !!back);
   return (
-    <div className="rounded-2xl border border-ink-200 bg-white p-5 shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-start gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700"><ScanLine className="h-5 w-5" /></span>
-          <div><p className="font-semibold text-ink-900">Scan your {documentType ? spec.label : 'identity document'}</p>
-            <p className="mt-0.5 max-w-md text-xs leading-relaxed text-ink-500">{documentType ? `We guide you through it: ${spec.sides === 2 ? 'front, then back' : 'the photo page'}. The photo is taken automatically once your document is sharp and centred.` : 'Choose your document type above first.'}</p>
-            <div className="mt-2 flex flex-wrap gap-2 text-xs">{front && <span className="inline-flex items-center gap-1 text-ok-700"><CheckCircle2 className="h-3.5 w-3.5" />{spec.sides === 2 ? 'Front' : 'Photo page'} captured <StatusBadge status={front.status} /></span>}{spec.sides === 2 && back && <span className="inline-flex items-center gap-1 text-ok-700"><CheckCircle2 className="h-3.5 w-3.5" />Back captured</span>}</div></div></div>
-        <Button disabled={!documentType} onClick={() => setOpen(true)}><Camera className="h-4 w-4" />{front ? 'Scan again' : 'Start scan'}</Button>
-      </div>
-      <details className="mt-3 text-sm"><summary className="cursor-pointer text-xs font-medium text-ink-500 hover:text-ink-800">Camera not working? Upload photos instead</summary>
-        <div className="mt-3 grid gap-3 md:grid-cols-2"><CaptureUpload uploadId="up-id-front" kind="GOVERNMENT_ID_FRONT" mode="photo" label={spec.sides === 2 ? 'Front' : 'Photo page'} applicationId={applicationId} existing={front} onDone={(d) => onComplete({ front: d })} />
-          {spec.sides === 2 && <CaptureUpload uploadId="up-id-back" kind="GOVERNMENT_ID_BACK" mode="photo" label="Back" applicationId={applicationId} existing={back} onDone={(d) => onComplete({ back: d })} />}</div></details>
+    <div>
+      <CaptureCard icon={<ScanLine className="h-6 w-6" />} done={complete}
+        title={heading ?? `Scan your ${documentType ? spec.label : 'identity document'}`}
+        description={documentType ? `Guided capture: ${spec.sides === 2 ? 'front, then back' : 'the photo page'}. The photo is taken automatically once your document is sharp, flat and centred.` : 'Choose the document type first, then start the scan.'}
+        doneLabel={<>{front && <span className="inline-flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" />{spec.sides === 2 ? 'Front' : 'Photo page'} captured <StatusBadge status={front.status} /></span>}{spec.sides === 2 && back && <span className="inline-flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" />Back captured</span>}</>}
+        action={<Button disabled={!documentType} onClick={() => setOpen(true)} variant={complete ? 'secondary' : 'primary'}><Camera className="h-4 w-4" />{front ? 'Scan again' : 'Start scan'}</Button>}>
+        <details className="mt-4 border-t border-ink-100 pt-3 text-sm"><summary className="cursor-pointer text-xs font-medium text-ink-500 hover:text-ink-800">Camera not working? Upload photos instead</summary>
+          <div className="mt-3 grid gap-3 md:grid-cols-2"><CaptureUpload uploadId={`${uploadPrefix}-front`} kind="GOVERNMENT_ID_FRONT" mode="photo" label={spec.sides === 2 ? 'Front' : 'Photo page'} applicationId={applicationId} existing={front} onDone={(d) => onComplete({ front: d })} />
+            {spec.sides === 2 && <CaptureUpload uploadId={`${uploadPrefix}-back`} kind="GOVERNMENT_ID_BACK" mode="photo" label="Back" applicationId={applicationId} existing={back} onDone={(d) => onComplete({ back: d })} />}</div></details>
+      </CaptureCard>
       {open && documentType && <ScannerSession documentType={documentType} applicationId={applicationId} front={front} back={back} onClose={() => setOpen(false)} onComplete={(r) => { onComplete(r); setOpen(false); }} />}
     </div>
   );
@@ -105,9 +105,9 @@ function ScannerSession({ documentType, applicationId, front, back, onClose, onC
   const shot = side === 'front' ? frontShot : backShot;
 
   return (
-    <ScannerOverlay title={title} subtitle={phase === 'flip' ? undefined : 'Place it on a flat, dark surface with good light'} onClose={onClose} steps={steps}
+    <ScannerOverlay eyebrow="Document check" title={title} subtitle={phase === 'flip' ? undefined : 'Place it on a flat, dark surface in good light. We capture it automatically when it is sharp.'} onClose={onClose} steps={steps}
       footer={(phase === 'front' || phase === 'back') ? <><div className="flex items-center gap-2">{cam.torch.supported && <button type="button" onClick={() => cam.setTorch(!cam.torch.on)} className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium ring-1 ring-inset transition ${cam.torch.on ? 'bg-amber-400 text-ink-900 ring-amber-300' : 'bg-white/10 text-white ring-white/20 hover:bg-white/20'}`}><Zap className="h-4 w-4" />Light</button>}</div>
-        {manual && <button type="button" onClick={() => takeShot(live?.det.rect ?? null, live?.k ?? 1)} className="rounded-full bg-white/10 px-4 py-2 text-sm font-medium text-white ring-1 ring-inset ring-white/25 hover:bg-white/20">Having trouble? Capture now</button>}</> : undefined}>
+        {manual && <button type="button" onClick={() => takeShot(live?.det.rect ?? null, live?.k ?? 1)} className="rounded-full bg-white/[0.08] px-4 py-2 text-sm font-medium text-white ring-1 ring-inset ring-white/25 backdrop-blur hover:bg-white/20">Having trouble? Capture now</button>}</> : undefined}>
       <ErrorAlert error={err} />
       {cam.error ? <div className="max-w-md rounded-2xl bg-white/10 p-6 text-center text-sm">{cam.error}<div className="mt-4"><Button variant="secondary" onClick={onClose}>Close</Button></div></div>
         : (phase === 'front' || phase === 'back') ? (
@@ -127,7 +127,7 @@ function ScannerSession({ documentType, applicationId, front, back, onClose, onC
               <div className="absolute inset-0 rotate-y-180 overflow-hidden rounded-2xl bg-gradient-to-br from-ink-700 to-ink-900 shadow-premium backface-hidden ring-1 ring-white/20"><div className="mt-6 h-9 bg-black/70" /><div className="mx-4 mt-5 space-y-2"><div className="h-2 w-3/4 rounded bg-white/25" /><div className="h-2 w-1/2 rounded bg-white/25" /><div className="h-2 w-2/3 rounded bg-white/25" /></div></div></div></div>
             <div><p className="flex items-center justify-center gap-2 font-display text-2xl font-semibold"><RotateCw className="h-5 w-5 text-emerald-300" />Turn your {spec.label} over</p><p className="mt-1 text-sm text-ink-300">Front captured ✓ — now show us the back. Keep it flat and inside the frame.</p></div>
             <Button onClick={() => go('back')}>I’m ready</Button></div>)
-        : phase === 'uploading' ? <div className="flex flex-col items-center gap-3 py-10 text-center"><Loader2 className="h-8 w-8 animate-spin text-emerald-300" /><p className="font-medium">Securely uploading your document…</p><p className="text-sm text-ink-300">It is encrypted and virus-checked before it is stored.</p></div>
+        : phase === 'uploading' ? <div className="flex flex-col items-center gap-4 rounded-3xl bg-white/[0.05] px-10 py-12 text-center ring-1 ring-inset ring-white/10 backdrop-blur"><span className="grid h-14 w-14 place-items-center rounded-2xl bg-emerald-400/15 ring-1 ring-inset ring-emerald-300/30"><Loader2 className="h-7 w-7 animate-spin text-emerald-300" /></span><div><p className="font-display text-xl font-semibold">Securely uploading your document</p><p className="mt-1 text-sm text-ink-300">It is virus-checked and encrypted before it is stored.</p></div></div>
         : (
           <div className="flex w-full flex-col items-center gap-4">
             <Stage size={shot ? { w: 16, h: 10 } : cam.size}><img src={shot?.url} alt={`Captured ${side}`} className="absolute inset-0 h-full w-full object-contain" /></Stage>

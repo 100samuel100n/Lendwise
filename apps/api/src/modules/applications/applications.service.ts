@@ -17,6 +17,8 @@ import type { AuthContext, RequestMeta } from '../../common/types';
 import { documentRequirements } from './requirements';
 
 const ORDER = APPLICATION_STEPS.map((s) => s.key) as string[];
+const ID_PRIMARY_TYPES = ['NATIONAL_ID_CARD', 'STATE_ID', 'PROVINCIAL_ID', 'RESIDENCE_PERMIT'] as const;
+const ID_SECOND_TYPES = ['DRIVING_LICENCE', 'PASSPORT'] as const;
 
 @Injectable()
 export class ApplicationsService {
@@ -36,6 +38,9 @@ export class ApplicationsService {
   async create(auth: AuthContext, meta: RequestMeta, d: any) {
     const { versionId, cfg, product } = await this.products.activeConfig(d.productId);
     if (!cfg.countries.includes(d.country)) throw new DomainError('NOT_AVAILABLE', 'This loan is not available in your country', 422);
+    const regs = cfg.regions?.[d.country];
+    if (regs?.length && !d.region) throw new DomainError('REGION_REQUIRED', 'Please choose your state or province for this loan', 422);
+    if (regs?.length && !regs.includes(d.region)) throw new DomainError('NOT_AVAILABLE', 'This loan is not available in your state or province', 422);
     const profile = await this.compliance.activeProfile(d.country, d.region ?? null, product.category);
     if (!profile) throw new DomainError('MARKET_UNAVAILABLE', 'We are not currently accepting applications for this loan in your area', 422);
     if (d.currency !== cfg.currency) throw new DomainError('CURRENCY_MISMATCH', 'Currency does not match the product', 422);
@@ -86,10 +91,11 @@ export class ApplicationsService {
     const facts = { employment: { status: emp.status, selfEmployed: ['SELF_EMPLOYED', 'BUSINESS_OWNER'].includes(emp.status) }, amountMinor: num(app.amountMinor), country: app.country, region: app.region, category: app.product.category, applicantType: answers.LOAN_SELECTION?.applicantType ?? 'INDIVIDUAL' };
     const idRules = ((profile?.identificationRules ?? {}) as any);
     const c = COUNTRY_BY_CODE[app.country];
-    const consents = ['IDENTITY_VERIFICATION', 'CREDIT_REPORT_ACCESS', ...(idRules.requireSelfie ? ['BIOMETRIC_LIVENESS'] : []), ...(((profile?.automatedDecisioning as any)?.allowed) ? ['AUTOMATED_DECISIONING'] : []), 'ELECTRONIC_COMMUNICATIONS'];
+    const consents = ['IDENTITY_VERIFICATION', 'CREDIT_REPORT_ACCESS', 'BIOMETRIC_LIVENESS', ...(((profile?.automatedDecisioning as any)?.allowed) ? ['AUTOMATED_DECISIONING'] : []), 'ELECTRONIC_COMMUNICATIONS'];
     return {
       documents: documentRequirements(cfg, facts, idRules), acceptedIdDocuments: c.idDocuments,
       identifiers: c.identifiers.filter((i) => i.collectAt === 'IDENTITY_STEP' && (!i.restrictedPurpose || (idRules.permittedRestrictedIdentifiers ?? []).includes(i.type))).map((i) => ({ type: i.type, label: i.label, note: i.note })),
+      idPairRule: { primary: ID_PRIMARY_TYPES.filter((t) => (c.idDocuments as string[]).includes(t)), second: ID_SECOND_TYPES.filter((t) => (c.idDocuments as string[]).includes(t)) }, identityWaiver: (app.answers.find((x) => x.stepKey === 'IDENTITY_WAIVER')?.data as any) ?? null,
       consents, minAge: profile?.minCustomerAge ?? 18, regionLabel: c.regionLabel, regions: c.regions, aprName: c.aprName,
       automatedDecisioning: (profile?.automatedDecisioning as any) ?? null, humanReviewRight: !!((profile?.automatedDecisioning as any)?.humanReviewRight),
     };
@@ -130,9 +136,28 @@ export class ApplicationsService {
         break;
       }
       case 'IDENTITY': {
+        // 1) the facial check is mandatory and only valid after explicit biometric consent
+        const consent = await this.prisma.consentRecord.findFirst({ where: { id: d.biometricConsentId, customerId: cid, purpose: 'BIOMETRIC_LIVENESS', granted: true, withdrawnAt: null } });
+        if (!consent) throw new DomainError('BIOMETRIC_CONSENT_REQUIRED', 'Please consent to the facial check before continuing. It cannot be skipped.', 422);
+        const selfie = await this.prisma.document.findFirst({ where: { id: d.selfieDocumentId, ownerCustomerId: cid, kind: 'SELFIE_LIVENESS', deletedAt: null } });
+        if (!selfie) throw new DomainError('FACE_CHECK_REQUIRED', 'Please complete the facial check before continuing. It cannot be skipped.', 422);
+        // 2) two documents: ID + (driving licence | passport) — unless an admin has allowed this application to proceed with one
+        const waiver = app.answers.find((x) => x.stepKey === 'IDENTITY_WAIVER')?.data as { status?: string } | undefined;
+        const waived = waiver?.status === 'GRANTED';
+        if (d.secondDocument) {
+          const pair = this.checkDocumentPair(app.country, d.documentType, d.secondDocument.documentType);
+          if (pair) throw new DomainError('DOCUMENT_PAIR_INVALID', pair, 422);
+        } else if (!waived) throw new DomainError('SECOND_DOCUMENT_REQUIRED', 'Please provide a second identity document (ID plus driving licence, or ID plus passport). If you cannot, tell us and an administrator can let you continue with what you have.', 422);
+        const owned = await this.prisma.document.count({ where: { id: { in: [d.frontDocumentId, d.backDocumentId, d.secondDocument?.frontDocumentId, d.secondDocument?.backDocumentId].filter(Boolean) as string[] }, ownerCustomerId: cid, deletedAt: null } });
+        if (owned !== [d.frontDocumentId, d.backDocumentId, d.secondDocument?.frontDocumentId, d.secondDocument?.backDocumentId].filter(Boolean).length) throw new DomainError('DOCUMENT_NOT_FOUND', 'One of the document images could not be found. Please scan it again.', 422);
         const r = await this.customers.recordIdentity(auth, meta, { customerId: cid, applicationId: id, country: app.country, region: app.region, category: app.product.category, documentType: d.documentType, documentNumber: d.documentNumber, issuingCountry: d.documentIssuingCountry, expiryDate: d.documentExpiry, issueDate: d.documentIssueDate, nationalIdentifier: d.nationalIdentifier });
         await this.fraud.fingerprint(id, r.identifierBlindIndex).catch(() => undefined);
-        stored = { documentType: d.documentType, documentIssuingCountry: d.documentIssuingCountry, documentExpiry: d.documentExpiry, frontDocumentId: d.frontDocumentId, backDocumentId: d.backDocumentId, selfieDocumentId: d.selfieDocumentId, mrzLines: d.mrzLines, identityRecordId: r.record.id, documentNumberMask: r.record.documentNumberMask, identifierType: r.record.identifierType, identifierMask: r.record.identifierMask, biometricConsentId: d.biometricConsentId };
+        let second: any = null;
+        if (d.secondDocument) {
+          const r2 = await this.customers.recordIdentity(auth, meta, { customerId: cid, applicationId: id, country: app.country, region: app.region, category: app.product.category, documentType: d.secondDocument.documentType, documentNumber: d.secondDocument.documentNumber, issuingCountry: d.secondDocument.documentIssuingCountry, expiryDate: d.secondDocument.documentExpiry, issueDate: d.secondDocument.documentIssueDate, secondary: true });
+          second = { documentType: d.secondDocument.documentType, documentIssuingCountry: d.secondDocument.documentIssuingCountry, documentExpiry: d.secondDocument.documentExpiry, frontDocumentId: d.secondDocument.frontDocumentId, backDocumentId: d.secondDocument.backDocumentId, identityRecordId: r2.record.id, documentNumberMask: r2.record.documentNumberMask };
+        }
+        stored = { documentType: d.documentType, documentIssuingCountry: d.documentIssuingCountry, documentExpiry: d.documentExpiry, frontDocumentId: d.frontDocumentId, backDocumentId: d.backDocumentId, selfieDocumentId: d.selfieDocumentId, mrzLines: d.mrzLines, identityRecordId: r.record.id, documentNumberMask: r.record.documentNumberMask, identifierType: r.record.identifierType, identifierMask: r.record.identifierMask, biometricConsentId: d.biometricConsentId, secondDocument: second, singleDocumentWaived: !second && waived };
         break;
       }
       case 'EMPLOYMENT': {
@@ -187,6 +212,46 @@ export class ApplicationsService {
     ]);
     await this.audit.record({ event: 'APPLICATION_STEP_SAVED', ...this.audit.fromAuth(auth, meta), customerId: cid, resource: 'application', resourceId: id, action: 'UPDATE', details: { step: stepKey } });
     return this.view(auth, id);
+  }
+
+  /** ID + (driving licence | passport). Where a country accepts no ID-type document at all (e.g. UK), passport + driving licence is accepted. Returns a message when the pair is not acceptable. */
+  private checkDocumentPair(country: string, first: string, second: string): string | null {
+    if (first === second) return 'Please provide two DIFFERENT documents.';
+    const accepted = (COUNTRY_BY_CODE[country]?.idDocuments ?? []) as string[];
+    if (!accepted.includes(second)) return 'That second document type is not accepted in this country.';
+    const hasIdType = ID_PRIMARY_TYPES.some((t) => accepted.includes(t));
+    const ok = hasIdType ? ID_PRIMARY_TYPES.includes(first as any) && ID_SECOND_TYPES.includes(second as any) : ID_SECOND_TYPES.includes(first as any) && ID_SECOND_TYPES.includes(second as any);
+    return ok ? null : hasIdType ? 'Use your ID card as the main document, plus a driving licence or a passport as the second.' : 'Use a passport and a driving licence.';
+  }
+
+  /** The customer says they cannot provide a second document. Opens a secure message to the team and flags the application for an administrator. */
+  async requestIdentityWaiver(auth: AuthContext, meta: RequestMeta, id: string, reason: string) {
+    const app = await this.own(auth, id);
+    if (app.status !== 'DRAFT') throw new DomainError('NOT_EDITABLE', 'This application can no longer be edited', 409);
+    const text = (reason ?? '').trim();
+    if (text.length < 10) throw new DomainError('REASON_REQUIRED', 'Please tell us briefly why you cannot provide a second document', 422);
+    const existing = app.answers.find((x) => x.stepKey === 'IDENTITY_WAIVER')?.data as { status?: string } | undefined;
+    if (existing?.status === 'GRANTED') return { status: 'GRANTED' };
+    const thread = await this.prisma.messageThread.create({ data: { customerId: auth.customerId!, applicationId: id, subject: `Identity: unable to provide a second document (${app.reference})`, messages: { create: { senderType: 'CUSTOMER', senderId: auth.user.id, body: text.slice(0, 2000) } } } });
+    const data = { status: 'REQUESTED', reason: text.slice(0, 500), requestedAt: new Date().toISOString(), threadId: thread.id };
+    await this.prisma.applicationAnswer.upsert({ where: { applicationId_stepKey: { applicationId: id, stepKey: 'IDENTITY_WAIVER' } }, update: { data, version: { increment: 1 } }, create: { applicationId: id, stepKey: 'IDENTITY_WAIVER', data } });
+    await this.audit.record({ event: 'IDENTITY_WAIVER_REQUESTED', ...this.audit.fromAuth(auth, meta), customerId: auth.customerId, resource: 'application', resourceId: id, action: 'UPDATE' });
+    return { status: 'REQUESTED', threadId: thread.id };
+  }
+
+  /** Admin decision: let the customer continue with a single identity document (still with the mandatory facial check). */
+  async decideIdentityWaiver(auth: AuthContext, meta: RequestMeta, id: string, grant: boolean, note?: string) {
+    const app = await this.prisma.application.findUnique({ where: { id }, include: { answers: true } });
+    if (!app) throw notFound('Application');
+    const prev = (app.answers.find((x) => x.stepKey === 'IDENTITY_WAIVER')?.data ?? {}) as Record<string, any>;
+    const data = { ...prev, status: grant ? 'GRANTED' : 'DECLINED', decidedBy: auth.user.id, decidedAt: new Date().toISOString(), note: note?.slice(0, 300) };
+    await this.prisma.applicationAnswer.upsert({ where: { applicationId_stepKey: { applicationId: id, stepKey: 'IDENTITY_WAIVER' } }, update: { data, version: { increment: 1 } }, create: { applicationId: id, stepKey: 'IDENTITY_WAIVER', data } });
+    const body = grant ? 'Thank you for letting us know. You can now continue your application with the identity document you have. The facial check is still required.' : 'We could not waive the second identity document. Please provide a driving licence or passport alongside your ID, or reply here if you need help.';
+    if (prev.threadId) await this.prisma.message.create({ data: { threadId: prev.threadId, senderType: 'STAFF', senderId: auth.user.id, body } });
+    const cust = await this.prisma.customerProfile.findUnique({ where: { id: app.customerId } });
+    if (cust) await this.notify.send({ event: 'SECURE_MESSAGE', userId: cust.userId }).catch(() => undefined);
+    await this.audit.record({ event: grant ? 'IDENTITY_WAIVER_GRANTED' : 'IDENTITY_WAIVER_DECLINED', ...this.audit.fromAuth(auth, meta), customerId: app.customerId, resource: 'application', resourceId: id, action: 'DECIDE', details: { note } });
+    return { status: data.status };
   }
 
   /** Step 7: documents are uploaded via /me/documents; this marks the step complete only when all mandatory documents exist and are clean. */

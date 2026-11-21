@@ -40,6 +40,9 @@ export class ProductsController {
   activate(@Param('id') id: string, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.svc.activate(a, m, id); }
   @Audience('STAFF') @Permissions('product:approve') @Post('admin/products/:id/status') @StepUp()
   status(@Param('id') id: string, @Body() b: { status: 'SUSPENDED' | 'RETIRED'; reason: string }, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.svc.setStatus(a, m, id, b.status, b.reason).then(() => ({ ok: true })); }
+  /** One step for super admins: take every configured product for an open market live (submit → approve → activate). */
+  @Audience('STAFF') @Permissions('product:approve') @Post('admin/products/publish-market') @StepUp()
+  publishMarket(@Body() b: { country: string; category?: string; legalReviewRef: string }, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.svc.publishForMarket(a, m, String(b.country ?? '').toUpperCase(), b.category, b.legalReviewRef); }
   @Audience('STAFF') @Permissions('product:write') @Post('admin/products/:id/pricing-policies')
   pricing(@Param('id') id: string, @Body() b: { tiers: unknown[] }, @Auth() a: AuthContext) { return this.svc.createPricingPolicy(a, id, b.tiers); }
   @Audience('STAFF') @Permissions('product:approve') @Post('admin/pricing-policies/:id/approve') @StepUp()

@@ -17,6 +17,7 @@ export class ApplicationsController {
   @Audience('CUSTOMER') @Post('me/applications') create(@Body(z$(LoanSelectionSchema)) b: any, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.svc.create(a, m, b); }
   @Audience('CUSTOMER') @Get('me/applications/:id') get(@Param('id') id: string, @Auth() a: AuthContext) { return this.svc.view(a, id); }
   @Audience('CUSTOMER') @Put('me/applications/:id/steps/:step') step(@Param('id') id: string, @Param('step') step: string, @Body() b: any, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.svc.saveStep(a, m, id, step.toUpperCase(), b); }
+  @Audience('CUSTOMER') @Post('me/applications/:id/identity-waiver') waiverRequest(@Param('id') id: string, @Body() b: { reason: string }, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.svc.requestIdentityWaiver(a, m, id, b?.reason ?? ''); }
   @Audience('CUSTOMER') @Post('me/applications/:id/documents/complete') docsDone(@Param('id') id: string, @Auth() a: AuthContext) { return this.svc.completeDocuments(a, id); }
   @Audience('CUSTOMER') @Post('me/applications/:id/disclosures/:type') disclose(@Param('id') id: string, @Param('type') type: string, @Auth() a: AuthContext) { return this.svc.presentDisclosure(a, id, type.toUpperCase() as any); }
   @Audience('CUSTOMER') @Post('me/applications/:id/submit') submit(@Param('id') id: string, @Body(z$(SubmissionSchema.extend({}))) b: { agreementSignatureId: string }, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.svc.submit(a, m, id, b.agreementSignatureId); }
@@ -43,6 +44,9 @@ export class ApplicationsController {
     const [rows, total] = await Promise.all([this.prisma.application.findMany({ where, orderBy: { createdAt: 'desc' }, take: p.take, skip: p.skip, include: { product: { select: { name: true, category: true } }, customer: { select: { legalFirstName: true, legalLastName: true } } } }), this.prisma.application.count({ where })]);
     return { total, rows: rows.map((r) => ({ id: r.id, reference: r.reference, status: r.status, country: r.country, product: r.product.name, category: r.product.category, amountMinor: num(r.amountMinor), currency: r.currency, applicant: `${r.customer.legalFirstName ?? ''} ${r.customer.legalLastName ?? ''}`.trim(), assignedToId: r.assignedToId, submittedAt: r.submittedAt, flags: a.permissions.has('aml:read') ? r.riskFlags : r.riskFlags.filter((f) => !f.startsWith('SCREENING') && f !== 'PEP_DECLARED') })) };
   }
+  /** Let a customer proceed with a single identity document (the facial check stays mandatory). */
+  @Audience('STAFF') @Permissions('verification:decide') @Post('admin/applications/:id/identity-waiver')
+  waiverDecide(@Param('id') id: string, @Body() b: { grant: boolean; note?: string }, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.svc.decideIdentityWaiver(a, m, id, !!b?.grant, b?.note); }
   @Audience('STAFF') @Permissions('application:conditional_offer') @Post('admin/applications/:id/conditions/:code/satisfy')
   satisfy(@Param('id') id: string, @Param('code') code: string, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.orig.satisfyCondition(a, m, id, code); }
 }

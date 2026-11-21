@@ -52,7 +52,7 @@ export class CustomersService {
    * The ONLY place national identifiers enter the system. Collected at the identity step, format/checksum validated,
    * immediately tokenised into the separate vault DB, never stored/logged in clear anywhere else.
    */
-  async recordIdentity(auth: AuthContext | null, meta: RequestMeta, a: { customerId: string; applicationId?: string; country: string; category: string; region?: string | null; documentType: string; documentNumber: string; issuingCountry: string; expiryDate: string; issueDate?: string; nationalIdentifier?: { type: string; value: string } }) {
+  async recordIdentity(auth: AuthContext | null, meta: RequestMeta, a: { customerId: string; applicationId?: string; country: string; category: string; region?: string | null; documentType: string; documentNumber: string; issuingCountry: string; expiryDate: string; issueDate?: string; nationalIdentifier?: { type: string; value: string }; secondary?: boolean }) {
     const c = COUNTRY_BY_CODE[a.country];
     if (!c) throw new DomainError('UNKNOWN_COUNTRY', 'Unknown country', 422);
     if (!c.idDocuments.includes(a.documentType as any)) throw new DomainError('DOCUMENT_NOT_ACCEPTED', `This document type is not accepted in ${c.name}`, 422);
@@ -64,7 +64,7 @@ export class CustomersService {
     let idTok: { token: string; mask: string; blindIndex: string } | null = null;
     let checksum = false;
     const collectable = c.identifiers.filter((i) => i.collectAt === 'IDENTITY_STEP' && !i.restrictedPurpose);
-    if (collectable.length && !a.nationalIdentifier) throw new DomainError('NATIONAL_ID_REQUIRED', `Your ${collectable[0].label} is required to verify your identity`, 422);
+    if (collectable.length && !a.nationalIdentifier && !a.secondary) throw new DomainError('NATIONAL_ID_REQUIRED', `Your ${collectable[0].label} is required to verify your identity`, 422);
     if (a.nationalIdentifier) {
       const def = c.identifiers.find((i) => i.type === a.nationalIdentifier!.type);
       if (!def) throw new DomainError('IDENTIFIER_NOT_APPLICABLE', 'That identifier type is not used in this country', 422);
@@ -153,15 +153,15 @@ export class CustomersService {
   }
 
   // ---------------- staff-facing ----------------
-  async search(auth: AuthContext, q: string, take: number) {
+  /** Customer list. With no search text it lists the newest customers (so the page is useful on arrival); with text it searches email, surname, application reference and loan number. */
+  async search(auth: AuthContext, q: string, take: number, skip = 0) {
     this.policy.assert(auth, 'customer:read');
     const term = q.trim();
-    if (term.length < 3) return [];
-    const rows = await this.prisma.customerProfile.findMany({
-      where: { OR: [{ user: { email: { contains: term, mode: 'insensitive' } } }, { legalLastName: { contains: term, mode: 'insensitive' } }, { applications: { some: { reference: { contains: term, mode: 'insensitive' } } } }, { loans: { some: { loanNumber: { contains: term, mode: 'insensitive' } } } }] },
-      include: { user: { select: { email: true } } }, take,
-    });
-    return rows.map((r) => ({ id: r.id, name: `${r.legalFirstName ?? ''} ${r.legalLastName ?? ''}`.trim(), email: this.maskEmail(r.user.email), country: r.countryOfResidence, identityStatus: r.identityStatus, vulnerable: r.vulnerable }));
+    const where = term
+      ? { OR: [{ user: { email: { contains: term, mode: 'insensitive' as const } } }, { legalLastName: { contains: term, mode: 'insensitive' as const } }, { legalFirstName: { contains: term, mode: 'insensitive' as const } }, { applications: { some: { reference: { contains: term, mode: 'insensitive' as const } } } }, { loans: { some: { loanNumber: { contains: term, mode: 'insensitive' as const } } } }] }
+      : {};
+    const rows = await this.prisma.customerProfile.findMany({ where, include: { user: { select: { email: true, createdAt: true } }, _count: { select: { applications: true, loans: true } } }, orderBy: { createdAt: 'desc' }, take, skip });
+    return rows.map((r) => ({ id: r.id, name: `${r.legalFirstName ?? ''} ${r.legalLastName ?? ''}`.trim(), email: this.maskEmail(r.user.email), country: r.countryOfResidence, identityStatus: r.identityStatus, vulnerable: r.vulnerable, createdAt: r.createdAt, applications: r._count.applications, loans: r._count.loans }));
   }
   private maskEmail(e: string) { return e.replace(/^(.{2}).*(@.*)$/, '$1•••$2'); }
 

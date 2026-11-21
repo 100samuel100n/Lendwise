@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { createHmac, randomUUID } from 'node:crypto';
 import { DOCUMENT_KINDS, HIGHEST_PROTECTION_DOCUMENTS, RESTRICTED_DOCUMENTS } from '@lending/shared';
 import { CONFIG, AppConfig } from '../../config/config';
@@ -17,12 +17,18 @@ export const classify = (kind: string): Cls => ((HIGHEST_PROTECTION_DOCUMENTS as
 
 @Injectable()
 export class DocumentService {
+  private readonly log = new Logger('DocumentService');
   constructor(private readonly prisma: PrismaService, private readonly storage: ObjectStorage, private readonly fe: FieldEncryption, private readonly audit: AuditService, private readonly policy: PolicyService, @Inject(CONFIG) private readonly cfg: AppConfig) {}
 
   async upload(auth: AuthContext, meta: RequestMeta, a: { file: Express.Multer.File | undefined; kind: string; ownerCustomerId: string; applicationId?: string; loanId?: string; country: string; replaces?: string }) {
     if (!a.file) throw new DomainError('NO_FILE', 'Please choose a file', 422);
     if (!(DOCUMENT_KINDS as readonly string[]).includes(a.kind)) throw new DomainError('INVALID_KIND', 'Unknown document type', 422);
     if (a.file.size > this.cfg.MAX_UPLOAD_MB * 1024 * 1024) throw new DomainError('FILE_TOO_LARGE', `Files must be under ${this.cfg.MAX_UPLOAD_MB} MB`, 413);
+    if (a.kind === 'SELFIE_LIVENESS' || a.kind === 'SELFIE_LIVENESS_VIDEO') {
+      // the facial check is only ever recorded after explicit biometric consent
+      const consented = await this.prisma.consentRecord.findFirst({ where: { customerId: a.ownerCustomerId, purpose: 'BIOMETRIC_LIVENESS', granted: true, withdrawnAt: null } });
+      if (!consented) throw new DomainError('BIOMETRIC_CONSENT_REQUIRED', 'Please consent to the facial check before recording it', 422);
+    }
     const kind = sniff(a.file.buffer);
     if (kind && a.kind === 'SELFIE_LIVENESS_VIDEO' && !kind.mime.startsWith('video/')) throw new DomainError('UNSUPPORTED_FILE', 'The liveness check must be a video recording', 415);
     if (!kind) throw new DomainError('UNSUPPORTED_FILE', 'Only PDF, JPEG, PNG (and selfie video) files are accepted', 415);
@@ -46,6 +52,7 @@ export class DocumentService {
       await this.audit.record({ event: 'DOCUMENT_QUARANTINED', ...this.audit.fromAuth(auth, meta), customerId: a.ownerCustomerId, resource: 'document', action: 'UPLOAD', result: 'DENIED', details: { signature: scan.detail } });
       throw new DomainError('MALWARE_DETECTED', 'This file was blocked by our security checks', 422);
     }
+    if (scan.status === 'ERROR') this.log.error(`Malware scanner unreachable or failed (${this.cfg.CLAMAV_HOST}:${this.cfg.CLAMAV_PORT}): ${scan.detail ?? 'no detail'}. Uploads are ${this.cfg.MALWARE_SCAN_REQUIRED ? 'BLOCKED' : 'accepted UNSCANNED'} until ClamAV is reachable.`);
     if (scan.status === 'ERROR' && this.cfg.MALWARE_SCAN_REQUIRED) throw new DomainError('SCAN_UNAVAILABLE', 'We cannot safely process uploads right now. Please try again shortly.', 503);
 
     const cls = classify(a.kind);

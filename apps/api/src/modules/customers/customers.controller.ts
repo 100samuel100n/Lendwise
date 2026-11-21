@@ -30,7 +30,7 @@ export class CustomersController {
   member(@Param('id') id: string, @Body(z$(MemberSchema)) b: z.infer<typeof MemberSchema>, @Auth() a: AuthContext) { return this.svc.addBusinessMember(a, id, b); }
 
   // ---------------- staff ----------------
-  @Audience('STAFF') @Permissions('customer:read') @Get('admin/customers') search(@Query('q') q: string, @Auth() a: AuthContext) { return this.svc.search(a, q ?? '', 25); }
+  @Audience('STAFF') @Permissions('customer:read') @Get('admin/customers') search(@Query('q') q: string, @Query('skip') skip: string, @Auth() a: AuthContext) { return this.svc.search(a, q ?? '', 25, Math.max(0, Number(skip) || 0)); }
   @Audience('STAFF') @Permissions('customer:read') @Get('admin/customers/:id') view(@Param('id') id: string, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.svc.staffView(a, m, id); }
   @Audience('STAFF') @Permissions('identifier:reveal') @Post('admin/customers/:id/identity/:recordId/reveal') @StepUp(120)
   reveal(@Param('id') id: string, @Param('recordId') rid: string, @Body(z$(RevealSchema)) b: { reason: string; note: string }, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.svc.revealIdentifier(a, m, id, rid, b.reason, b.note); }

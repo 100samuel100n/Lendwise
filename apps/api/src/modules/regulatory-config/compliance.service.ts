@@ -134,6 +134,12 @@ export class ComplianceService {
     return p;
   }
 
+  /** Same gate, used when no state/province has been chosen yet: the market counts as open if ANY region of the country has an active, unexpired profile for the category. */
+  async anyActiveProfile(country: string, category: string) {
+    const rows = await this.prisma.complianceProfile.findMany({ where: { country, productCategory: category as any, status: { in: ['ACTIVE', 'RESTRICTED'] } } });
+    return rows.find((p) => { const perm = p.lendingPermission as { validTo?: string } | null; return !(perm?.validTo && new Date(perm.validTo) < new Date()); }) ?? null;
+  }
+
   async marketsMatrix(country?: string) {
     const rows = await this.prisma.complianceProfile.findMany({ where: country ? { country } : {}, orderBy: [{ country: 'asc' }, { region: 'asc' }, { productCategory: 'asc' }] });
     return rows.map((r) => ({ ...r, missingForActivation: r.status === 'ACTIVE' ? [] : this.readiness(r) }));
@@ -162,12 +168,12 @@ export class ComplianceService {
     await this.audit.record({ event: 'COMPLIANCE_PROFILE_SUBMITTED', ...this.audit.fromAuth(auth, meta), resource: 'compliance_profile', resourceId: id, action: 'UPDATE' });
   }
 
-  /** Activation needs a DIFFERENT approver than the reviewer/submitter (four-eyes) and a complete profile. */
+  /** Activation needs a DIFFERENT approver than the reviewer/submitter (four-eyes) and a complete profile — except a SUPER_ADMIN, who may both prepare and activate. */
   async activate(auth: AuthContext, meta: RequestMeta, id: string, restricted = false) {
     const p = await this.prisma.complianceProfile.findUnique({ where: { id } });
     if (!p) throw notFound('Compliance profile');
     if (p.status !== 'PENDING_APPROVAL') throw new DomainError('INVALID_STATE', 'Only profiles pending approval can be activated', 409);
-    if (p.reviewedBy === auth.user.id) throw forbidden('A different person must approve activation', 'FOUR_EYES');
+    if (p.reviewedBy === auth.user.id && !auth.roles.includes('SUPER_ADMIN')) throw forbidden('A different person must approve activation', 'FOUR_EYES');
     const missing = this.readiness(p);
     if (missing.length) throw new DomainError('INCOMPLETE_PROFILE', 'The profile is incomplete', 422, { missing });
     const perm = p.lendingPermission as { validTo?: string } | null;

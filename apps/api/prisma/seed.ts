@@ -46,12 +46,18 @@ async function main() {
   await prisma.systemSetting.upsert({ where: { key: 'aml.thresholds' }, update: {}, create: { key: 'aml.thresholds', value: { earlyRepaymentDays: 30, unappliedPctOfPrincipal: 50 } } });
   await prisma.systemSetting.upsert({ where: { key: 'disbursement.highValueThresholds' }, update: {}, create: { key: 'disbursement.highValueThresholds', value: {} } });
 
-  if (process.env.BOOTSTRAP_ADMIN_EMAIL) {
-    const email = process.env.BOOTSTRAP_ADMIN_EMAIL.toLowerCase();
-    let u = await prisma.user.findUnique({ where: { email } });
+  // One or several bootstrap super admins: BOOTSTRAP_ADMIN_EMAIL=a@x.com,b@y.com  (safe to re-run: existing accounts are kept and topped up)
+  const bootstrapEmails = [...new Set((process.env.BOOTSTRAP_ADMIN_EMAIL ?? '').split(/[,;\s]+/).map((e) => e.trim().toLowerCase()).filter(Boolean))];
+  for (const email of bootstrapEmails) {
+    let u = await prisma.user.findUnique({ where: { email }, include: { staffProfile: { include: { roles: { where: { revokedAt: null } } } } } });
+    if (u && u.type !== 'STAFF') { console.warn(`Skipping ${email}: it already belongs to a CUSTOMER account. Use another email, or convert it from Admin → Access management once you can sign in.`); continue; }
     if (!u) {
       const h = await argon2.hash(randomBytes(32).toString('hex'), { type: argon2.argon2id });
-      u = await prisma.user.create({ data: { type: 'STAFF', email, status: 'ACTIVE', emailVerifiedAt: new Date(), mfaRequired: true, password: { create: { hash: h, history: [h] } }, staffProfile: { create: { fullName: 'Bootstrap Administrator', countries: ['*'], roles: { create: [{ role: 'SUPER_ADMIN', grantedBy: '00000000-0000-0000-0000-000000000000' }] } } } } });
+      u = await prisma.user.create({ data: { type: 'STAFF', email, status: 'ACTIVE', emailVerifiedAt: new Date(), mfaRequired: true, password: { create: { hash: h, history: [h] } }, staffProfile: { create: { fullName: 'Bootstrap Administrator', countries: ['*'], roles: { create: [{ role: 'SUPER_ADMIN', grantedBy: '00000000-0000-0000-0000-000000000000' }] } } } }, include: { staffProfile: { include: { roles: { where: { revokedAt: null } } } } } });
+    } else {
+      if (!u.staffProfile) await prisma.staffProfile.create({ data: { userId: u.id, fullName: 'Bootstrap Administrator', countries: ['*'] } });
+      if (!u.staffProfile?.roles.some((r) => r.role === 'SUPER_ADMIN')) await prisma.staffRoleAssignment.create({ data: { userId: u.id, role: 'SUPER_ADMIN', grantedBy: '00000000-0000-0000-0000-000000000000' } });
+      await prisma.user.update({ where: { id: u.id }, data: { status: 'ACTIVE', mfaRequired: true } });
     }
     const token = randomBytes(32).toString('base64url');
     await prisma.verificationCode.create({ data: { userId: u.id, purpose: 'PASSWORD_RESET', target: email, codeHash: sha(token), expiresAt: new Date(Date.now() + 24 * 3_600_000) } });

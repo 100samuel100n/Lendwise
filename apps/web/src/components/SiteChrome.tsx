@@ -22,9 +22,9 @@ export function CountrySelector({ compact }: { compact?: boolean }) {
         {groups.map((g) => <optgroup key={g} label={g}>{countries.filter((c) => c.group === g).map((c) => <option key={c.code} value={c.code}>{c.name}{availabilityKnown && !c.available ? ' (not yet available)' : ''}</option>)}</optgroup>)}
       </select>
       {availabilityError && !compact && <span className="text-xs text-warn-700" role="status">Live availability could not be loaded.</span>}
-      {!compact && current && current.regions.length > 0 && current.regionsAvailable.length > 0 && (
+      {current && current.regions.length > 0 && current.regionsAvailable.length > 0 && (
         <select aria-label={current.regionLabel} value={region ?? ''} onChange={(e) => setRegion(e.target.value || null)} className="rounded-lg border-0 bg-white py-1.5 pl-2 pr-8 text-sm text-ink-900 ring-1 ring-inset ring-ink-300">
-          <option value="">{current.regionLabel}</option>{current.regions.map((r) => <option key={r.code} value={r.code}>{r.name}</option>)}
+          <option value="">Whole country</option>{current.regions.map((r) => <option key={r.code} value={r.code}>{r.name}</option>)}
         </select>
       )}
     </div>

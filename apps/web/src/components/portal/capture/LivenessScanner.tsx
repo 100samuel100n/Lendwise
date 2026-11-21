@@ -5,7 +5,7 @@ import { Button, ErrorAlert, StatusBadge } from '@lending/ui';
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, Eye, Loader2, RefreshCw, ScanFace, Smile, Sun, User } from 'lucide-react';
 import { blendMap, CHALLENGE_TEXT, ChallengeTracker, faceQuality, metricsFromFace, pickChallenges, QUALITY_TEXT, type Challenge, type Quality } from '@/lib/capture/liveness';
 import { useCamera } from '@/lib/capture/useCamera';
-import { ProgressBar, ScannerOverlay, ShutterFlash, Stage, StatusChip } from './ScannerUi';
+import { CaptureCard, ProgressBar, ScannerOverlay, ShutterFlash, Stage, StatusChip } from './ScannerUi';
 
 /**
  * Selfie liveness check. With the face model installed it is ACTIVE: random head-turn / blink / smile challenges are verified live from facial landmarks.
@@ -35,17 +35,16 @@ function loadLandmarker(): Promise<any> {
 const mimeFor = () => ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'].find((m) => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(m));
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export function LivenessScanner({ applicationId, existing, onComplete }: { applicationId?: string; existing?: DocRef | null; onComplete: (doc: { id: string }, extra: { videoDocumentId?: string }) => void }) {
+export function LivenessScanner({ applicationId, existing, onComplete, consented = true }: { applicationId?: string; existing?: DocRef | null; onComplete: (doc: { id: string }, extra: { videoDocumentId?: string }) => void; consented?: boolean }) {
   const [open, setOpen] = React.useState(false);
   return (
-    <div className="rounded-2xl border border-ink-200 bg-white p-5 shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-start gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700"><ScanFace className="h-5 w-5" /></span>
-          <div><p className="font-semibold text-ink-900">Selfie liveness check</p><p className="mt-0.5 max-w-md text-xs leading-relaxed text-ink-500">A short guided check (about 15 seconds) to confirm it’s really you. You’ll be asked to turn your head and make a simple expression. The recording is kept as part of your verification record.</p>
-            {existing && <p className="mt-2 inline-flex items-center gap-1 text-xs text-ok-700"><CheckCircle2 className="h-3.5 w-3.5" />Completed <StatusBadge status={existing.status} /></p>}</div></div>
-        <Button onClick={() => setOpen(true)}><ScanFace className="h-4 w-4" />{existing ? 'Redo check' : 'Start check'}</Button>
-      </div>
-      {open && <LivenessSession applicationId={applicationId} existing={existing} onClose={() => setOpen(false)} onComplete={(d, x) => { onComplete(d, x); setOpen(false); }} />}
+    <div>
+      <CaptureCard icon={<ScanFace className="h-6 w-6" />} done={!!existing} tone={consented ? 'brand' : 'locked'}
+        title="Facial check"
+        description={consented ? 'A short guided check (about 15 seconds) that confirms it is really you. You will turn your head and make a simple expression. The recording is kept as part of your verification record.' : 'Give your consent above to unlock the facial check. It is required to continue and cannot be skipped.'}
+        doneLabel={<span className="inline-flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" />Completed <StatusBadge status={existing?.status} /></span>}
+        action={<Button disabled={!consented} onClick={() => setOpen(true)} variant={existing ? 'secondary' : 'primary'}><ScanFace className="h-4 w-4" />{existing ? 'Redo check' : 'Start check'}</Button>} />
+      {open && consented && <LivenessSession applicationId={applicationId} existing={existing} onClose={() => setOpen(false)} onComplete={(d, x) => { onComplete(d, x); setOpen(false); }} />}
     </div>
   );
 }
@@ -135,20 +134,20 @@ function LivenessSession({ applicationId, existing, onClose, onComplete }: { app
   const steps = challenges.map((c, i) => ({ label: `${i + 1}`, state: (phase === 'challenge' && i === idx ? 'current' : phase === 'confirm' || phase === 'uploading' || (phase === 'challenge' && i < idx) ? 'done' : 'todo') as 'current' | 'done' | 'todo' }));
 
   return (
-    <ScannerOverlay title="Selfie liveness check" subtitle={phase === 'intro' ? undefined : basic && phase !== 'confirm' ? 'Basic mode — a reviewer will check your recording' : undefined} onClose={onClose} steps={phase === 'challenge' || phase === 'confirm' ? steps : undefined}>
+    <ScannerOverlay eyebrow="Facial check" title="Let’s confirm it’s you" subtitle={phase === 'intro' ? 'It takes about 15 seconds. Nothing is shared until you confirm the recording.' : basic && phase !== 'confirm' ? 'Basic mode — a reviewer will check your recording' : undefined} onClose={onClose} steps={phase === 'challenge' || phase === 'confirm' ? steps : undefined}>
       <ErrorAlert error={err} />
       {phase === 'intro' ? (
-        <div className="w-full max-w-lg rounded-3xl bg-white/5 p-6 ring-1 ring-white/10">
-          <p className="font-display text-2xl font-semibold">Before you start</p>
-          <ul className="mt-4 space-y-3 text-sm text-ink-100">{[[Sun, 'Face a light source — avoid strong light behind you'], [User, 'Remove sunglasses, hats and masks; keep your face fully in view'], [ScanFace, 'Do it alone, with your face centred in the oval'], [Eye, 'Follow 2–3 quick instructions, like turning your head or blinking']].map(([I, t]: any) => <li key={t} className="flex items-start gap-3"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white/10"><I className="h-4 w-4" /></span><span className="pt-1">{t}</span></li>)}</ul>
-          <Button className="mt-6 w-full" onClick={begin}>I’m ready</Button></div>
+        <div className="w-full max-w-lg rounded-3xl bg-white/[0.06] p-7 ring-1 ring-inset ring-white/15 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl">
+          <p className="font-display text-2xl font-semibold">Before you start</p><p className="mt-1 text-sm text-ink-300">Four quick things for a smooth check.</p>
+          <ul className="mt-4 space-y-3 text-sm text-ink-100">{[[Sun, 'Face a light source — avoid strong light behind you'], [User, 'Remove sunglasses, hats and masks; keep your face fully in view'], [ScanFace, 'Do it alone, with your face centred in the oval'], [Eye, 'Follow 2–3 quick instructions, like turning your head or blinking']].map(([I, t]: any) => <li key={t} className="flex items-start gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-brand-400/30 to-brand-700/30 ring-1 ring-inset ring-white/15"><I className="h-4 w-4 text-brand-100" /></span><span className="pt-1">{t}</span></li>)}</ul>
+          <Button size="lg" className="mt-7 w-full" onClick={begin}>I’m ready — start</Button></div>
       ) : phase === 'failed' ? (
-        <div className="max-w-md rounded-3xl bg-white/5 p-6 text-center ring-1 ring-white/10"><p className="font-display text-2xl font-semibold">Let’s try that again</p><p className="mt-2 text-sm text-ink-200">{failMsg}</p>{attemptsRef.current >= 3 && <p className="mt-2 text-xs text-amber-300">Still having trouble? Try better lighting, or contact support from Messages.</p>}<div className="mt-5 flex justify-center gap-3"><Button variant="secondary" onClick={onClose}>Close</Button><Button onClick={retry}><RefreshCw className="h-4 w-4" />Try again</Button></div></div>
+        <div className="max-w-md rounded-3xl bg-white/[0.06] p-7 text-center ring-1 ring-inset ring-white/15 backdrop-blur-xl"><p className="font-display text-2xl font-semibold">Let’s try that again</p><p className="mt-2 text-sm text-ink-200">{failMsg}</p>{attemptsRef.current >= 3 && <p className="mt-2 text-xs text-amber-300">Still having trouble? Try better lighting, or contact support from Messages.</p>}<div className="mt-5 flex justify-center gap-3"><Button variant="secondary" onClick={onClose}>Close</Button><Button onClick={retry}><RefreshCw className="h-4 w-4" />Try again</Button></div></div>
       ) : phase === 'confirm' && clip ? (
         <div className="flex w-full flex-col items-center gap-4"><Stage size={{ w: 4, h: 3 }}><video src={clip.url} controls playsInline className="absolute inset-0 h-full w-full -scale-x-100 object-cover" /></Stage>
           <p className="max-w-md text-center text-sm text-ink-200">Your face should be clear and well lit throughout. We keep this recording as part of your identity verification.</p>
           <div className="flex gap-3"><Button variant="secondary" onClick={retry}><RefreshCw className="h-4 w-4" />Redo</Button><Button onClick={upload}><CheckCircle2 className="h-4 w-4" />Use this recording</Button></div></div>
-      ) : phase === 'uploading' ? <div className="flex flex-col items-center gap-3 py-10 text-center"><Loader2 className="h-8 w-8 animate-spin text-emerald-300" /><p className="font-medium">Securely uploading…</p></div>
+      ) : phase === 'uploading' ? <div className="flex flex-col items-center gap-4 rounded-3xl bg-white/[0.05] px-10 py-12 text-center ring-1 ring-inset ring-white/10 backdrop-blur"><span className="grid h-14 w-14 place-items-center rounded-2xl bg-emerald-400/15 ring-1 ring-inset ring-emerald-300/30"><Loader2 className="h-7 w-7 animate-spin text-emerald-300" /></span><div><p className="font-display text-xl font-semibold">Securely uploading</p><p className="mt-1 text-sm text-ink-300">Your recording is encrypted before it is stored.</p></div></div>
       : cam.error ? <div className="max-w-md rounded-2xl bg-white/10 p-6 text-center text-sm">{cam.error}<div className="mt-4"><Button variant="secondary" onClick={onClose}>Close</Button></div></div>
       : (
         <Stage size={cam.size}>

@@ -26,7 +26,7 @@ export class StaffService {
   async create(actor: AuthContext, dto: z.infer<typeof StaffCreateSchema>, meta: RequestMeta) {
     const bad = this.policy.validateRoleSet(dto.roles);
     if (bad) throw new DomainError('INVALID_ROLE_SET', bad, 422);
-    if (await this.prisma.user.findUnique({ where: { email: dto.email } })) throw conflict('EMAIL_EXISTS', 'A user with this email already exists');
+    const existing = await this.prisma.user.findUnique({ where: { email: dto.email }, include: { staffProfile: { include: { roles: { where: { revokedAt: null } } } } } });
     const privileged = dto.roles.filter((r) => PRIVILEGED_ROLES.includes(r));
     const payload = { email: dto.email, roles: dto.roles, countries: dto.countries };
     if (privileged.length && !actor.roles.includes('SUPER_ADMIN')) {
@@ -37,6 +37,7 @@ export class StaffService {
         return { pendingApproval: true, approvalRequestId: r.id };
       }
     }
+    if (existing) return this.assignToExisting(actor, existing, dto, meta);
     const hash = await argon2.hash(randomToken(32), { type: argon2.argon2id });
     const user = await this.prisma.user.create({
       data: { type: 'STAFF', email: dto.email, status: 'ACTIVE', emailVerifiedAt: new Date(), mfaRequired: true, country: dto.countries[0] === '*' ? null : dto.countries[0], password: { create: { hash, history: [hash] } },
@@ -45,6 +46,40 @@ export class StaffService {
     await this.audit.record({ event: 'STAFF_CREATED', ...this.audit.fromAuth(actor, meta), resource: 'staff', resourceId: user.id, action: 'CREATE', details: { roles: dto.roles, countries: dto.countries } });
     await this.auth.requestReset(dto.email); // sets initial password via emailed link
     return { id: user.id, pendingApproval: false };
+  }
+
+  /**
+   * "Set a role for this email" when the email already has an account:
+   *  - existing staff member  → the roles are ADDED (and an offboarded account is re-activated);
+   *  - existing customer      → the account becomes a staff account (refused if they have loans or submitted applications, so customer records are never orphaned).
+   * Either way MFA is (re)required and every current session is revoked so the new access takes effect cleanly.
+   */
+  private async assignToExisting(actor: AuthContext, existing: any, dto: z.infer<typeof StaffCreateSchema>, meta: RequestMeta) {
+    let converted = false;
+    if (existing.type !== 'STAFF') {
+      const cust = await this.prisma.customerProfile.findUnique({ where: { userId: existing.id }, select: { id: true } });
+      if (cust) {
+        const [loans, apps] = await Promise.all([this.prisma.loan.count({ where: { customerId: cust.id } }), this.prisma.application.count({ where: { customerId: cust.id, status: { notIn: ['DRAFT', 'WITHDRAWN', 'EXPIRED'] } } })]);
+        if (loans || apps) throw conflict('CUSTOMER_HAS_ACTIVITY', 'This email belongs to a customer who has loans or submitted applications. Use a different email for the staff account.');
+      }
+      converted = true;
+    }
+    const current: string[] = existing.staffProfile?.roles?.map((r: any) => r.role) ?? [];
+    const next = [...new Set([...current, ...dto.roles])];
+    const bad = this.policy.validateRoleSet(next);
+    if (bad) throw new DomainError('INVALID_ROLE_SET', bad, 422);
+    const added = dto.roles.filter((r) => !current.includes(r));
+    await this.prisma.$transaction(async (tx) => {
+      if (converted) await tx.user.update({ where: { id: existing.id }, data: { type: 'STAFF', status: 'ACTIVE', mfaRequired: true, emailVerifiedAt: existing.emailVerifiedAt ?? new Date() } });
+      else await tx.user.update({ where: { id: existing.id }, data: { status: 'ACTIVE', mfaRequired: true } });
+      if (existing.staffProfile) await tx.staffProfile.update({ where: { userId: existing.id }, data: { status: 'ACTIVE', employmentEndedAt: null, countries: dto.countries, fullName: dto.fullName || existing.staffProfile.fullName, ...(dto.department ? { department: dto.department } : {}) } });
+      else await tx.staffProfile.create({ data: { userId: existing.id, fullName: dto.fullName, department: dto.department, managerId: dto.managerId, countries: dto.countries, specialisms: dto.specialisms ?? [] } });
+      if (added.length) await tx.staffRoleAssignment.createMany({ data: added.map((role) => ({ userId: existing.id, role, grantedBy: actor.user.id })) });
+    });
+    await this.sessions.revokeAll(existing.id, 'ROLE_CHANGED');
+    await this.audit.record({ event: converted ? 'STAFF_CONVERTED_FROM_CUSTOMER' : 'STAFF_ROLE_GRANTED', ...this.audit.fromAuth(actor, meta), resource: 'staff', resourceId: existing.id, action: 'UPDATE', details: { roles: added, countries: dto.countries, converted } });
+    if (converted) await this.auth.requestReset(dto.email).catch(() => undefined);
+    return { id: existing.id, pendingApproval: false, existing: true, converted, rolesAdded: added };
   }
 
   async grantRole(actor: AuthContext, userId: string, role: string, meta: RequestMeta) {

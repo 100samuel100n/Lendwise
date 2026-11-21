@@ -73,7 +73,8 @@ export class ProductsService {
     await this.prisma.$transaction([
       this.prisma.productVersion.update({ where: { id: versionId }, data: { status: 'ACTIVE', activatedBy: auth.user.id, activatedAt: new Date() } }),
       this.prisma.productVersion.updateMany({ where: { productId: v.productId, status: 'ACTIVE', id: { not: versionId } }, data: { status: 'RETIRED' } }),
-      this.prisma.loanProduct.update({ where: { id: v.productId }, data: { status: 'ACTIVE', activeVersionId: versionId } }),
+      // keep the product row (used by lists/reports) in step with the version that is now live — editing terms creates a NEW version, so the row would otherwise keep the first version's amounts
+      this.prisma.loanProduct.update({ where: { id: v.productId }, data: { status: 'ACTIVE', activeVersionId: versionId, name: cfg.name, minAmountMinor: BigInt(cfg.minAmountMinor), maxAmountMinor: BigInt(cfg.maxAmountMinor), minTermPeriods: cfg.minTermPeriods, maxTermPeriods: cfg.maxTermPeriods, secured: cfg.secured } }),
     ]);
     await this.audit.record({ event: 'PRODUCT_ACTIVATED', ...this.audit.fromAuth(auth, meta), resource: 'product', resourceId: v.productId, action: 'DECIDE', details: { version: v.version, enabled, missing } });
     return { enabled, missing };
@@ -93,24 +94,54 @@ export class ProductsService {
     return p;
   }
 
-  /** Products a customer can actually be offered in this market right now. */
+  /**
+   * Products a customer can actually be offered in this market right now.
+   * Availability = an ACTIVE product version that lists this country (and state, if it limits states) + an ACTIVE compliance profile.
+   * Amounts, terms and rates are read from the LIVE VERSION's config (never the product row), so an edited minimum (e.g. $10) shows up as soon as that version is active.
+   * With no state/province chosen yet, a product still shows when ANY part of the country is open for it; `regionsLimitedTo` tells the UI where it applies.
+   */
   async availableFor(country: string, region: string | null, category?: string) {
-    // Availability = an ACTIVE product version that lists this country (and state, if it limits states) + an ACTIVE compliance profile.
-    // Derived from the live config, so it no longer depends on when the product was activated relative to the compliance profile.
     const products = await this.prisma.loanProduct.findMany({ where: { status: 'ACTIVE', ...(category ? { category: category as any } : {}) }, include: { versions: { where: { status: 'ACTIVE' }, take: 1 } } });
     const out: any[] = [];
     for (const p of products) {
       const v = p.versions[0];
       if (!v) continue;
-      const cfg0 = v.config as unknown as ProductConfig;
-      if (!cfg0.countries?.includes(country)) continue;
-      const regs = cfg0.regions?.[country];
-      if (regs?.length && (!region || !regs.includes(region))) continue;
-      if (!(await this.compliance.activeProfile(country, region, p.category))) continue;
       const c = v.config as unknown as ProductConfig;
-      out.push({ id: p.id, code: p.code, name: p.name, category: p.category, description: c.description, currency: p.currency, minAmountMinor: num(p.minAmountMinor), maxAmountMinor: num(p.maxAmountMinor), minTermPeriods: p.minTermPeriods, maxTermPeriods: p.maxTermPeriods, frequencies: c.allowedFrequencies, secured: p.secured, rateType: c.rateType, representativeRatePct: c.baseRatePct, interestOnlyPeriodsMax: c.interestOnlyPeriodsMax ?? 0, balloonAllowed: c.balloonAllowed, fees: c.fees.map((f) => ({ name: f.name, kind: f.kind, amountMinor: f.amountMinor, pct: f.pct, timing: f.timing })), earlyRepayment: c.earlyRepayment, requiredDocuments: c.requiredDocuments.map((d) => ({ kind: d.kind, reason: d.reason, optional: d.optional })), eligibilitySummary: (c as any).eligibilitySummary });
+      if (!c.countries?.includes(country)) continue;
+      const regs = c.regions?.[country];
+      if (region && regs?.length && !regs.includes(region)) continue;
+      const profile = region ? await this.compliance.activeProfile(country, region, p.category) : await this.compliance.anyActiveProfile(country, p.category);
+      if (!profile) continue;
+      out.push({ id: p.id, code: p.code, name: c.name ?? p.name, category: p.category, description: c.description, currency: c.currency ?? p.currency, minAmountMinor: c.minAmountMinor, maxAmountMinor: c.maxAmountMinor, minTermPeriods: c.minTermPeriods, maxTermPeriods: c.maxTermPeriods, frequencies: c.allowedFrequencies, secured: c.secured, rateType: c.rateType, representativeRatePct: c.baseRatePct, interestOnlyPeriodsMax: c.interestOnlyPeriodsMax ?? 0, balloonAllowed: c.balloonAllowed, fees: c.fees.map((f) => ({ name: f.name, kind: f.kind, amountMinor: f.amountMinor, pct: f.pct, timing: f.timing })), earlyRepayment: c.earlyRepayment, requiredDocuments: c.requiredDocuments.map((d) => ({ kind: d.kind, reason: d.reason, optional: d.optional })), eligibilitySummary: (c as any).eligibilitySummary, regionsLimitedTo: !region && regs?.length ? regs : undefined });
     }
     return out;
+  }
+
+  /**
+   * SUPER_ADMIN convenience: once a market is open, take every product configured for it from draft → submitted → approved → ACTIVE in one go,
+   * so it appears on the website without walking each product through the steps by hand. Needs a legal-review reference (recorded on every approval).
+   */
+  async publishForMarket(auth: AuthContext, meta: RequestMeta, country: string, category: string | undefined, legalReviewRef: string) {
+    if (!auth.roles.includes('SUPER_ADMIN')) throw forbidden('Only a super admin can publish products in one step', 'SUPER_ADMIN_ONLY');
+    if (!COUNTRY_BY_CODE[country]) throw new DomainError('UNKNOWN_COUNTRY', 'Unknown country', 422);
+    if (!legalReviewRef || legalReviewRef.trim().length < 3) throw new DomainError('LEGAL_REVIEW_REQUIRED', 'A legal review reference is required', 422);
+    const products = await this.prisma.loanProduct.findMany({ where: { status: { in: ['DRAFT', 'PENDING_COMPLIANCE', 'APPROVED', 'ACTIVE'] as any }, ...(category ? { category: category as any } : {}) }, include: { versions: { orderBy: { version: 'desc' }, take: 1 } } });
+    const result = { published: [] as string[], alreadyLive: [] as string[], skipped: [] as { code: string; reason: string }[] };
+    for (const p of products) {
+      const v = p.versions[0];
+      if (!v) continue;
+      const cfg = v.config as unknown as ProductConfig;
+      if (!cfg.countries?.includes(country)) continue;
+      if (p.status === 'ACTIVE' && v.status === 'ACTIVE') { result.alreadyLive.push(p.code); continue; }
+      if (!(await this.compliance.anyActiveProfile(country, p.category))) { result.skipped.push({ code: p.code, reason: 'No active compliance profile for this category yet' }); continue; }
+      try {
+        if (v.status === 'DRAFT') await this.submit(auth, meta, v.id);
+        if (['DRAFT', 'PENDING_COMPLIANCE'].includes(v.status)) await this.approve(auth, meta, v.id, legalReviewRef.trim());
+        await this.activate(auth, meta, v.id);
+        result.published.push(p.code);
+      } catch (e) { result.skipped.push({ code: p.code, reason: (e as Error).message }); }
+    }
+    return result;
   }
 
   async activeConfig(productId: string): Promise<{ versionId: string; cfg: ProductConfig; product: { id: string; code: string; category: string; currency: string } }> {
@@ -152,7 +183,9 @@ export class ProductsService {
   async illustrate(a: { productId: string; amountMinor: number; termPeriods: number; frequency: string; region?: string; interestOnlyPeriods?: number; firstDueDate?: string }, country: string) {
     const { cfg, product } = await this.activeConfig(a.productId);
     if (!cfg.countries.includes(country)) throw new DomainError('NOT_AVAILABLE', 'This product is not available in your country', 422);
-    const profile = await this.compliance.activeProfile(country, a.region ?? null, product.category);
+    const regs = cfg.regions?.[country];
+    if (a.region && regs?.length && !regs.includes(a.region)) throw new DomainError('NOT_AVAILABLE', 'This product is not available in your state or province', 422);
+    const profile = a.region ? await this.compliance.activeProfile(country, a.region, product.category) : await this.compliance.anyActiveProfile(country, product.category);
     if (!profile) throw new DomainError('NOT_AVAILABLE', 'This product is not currently available in your area', 422);
     if (a.amountMinor < cfg.minAmountMinor || a.amountMinor > cfg.maxAmountMinor) throw new DomainError('AMOUNT_OUT_OF_RANGE', 'Amount is outside the range for this product', 422);
     if (a.termPeriods < cfg.minTermPeriods || a.termPeriods > cfg.maxTermPeriods) throw new DomainError('TERM_OUT_OF_RANGE', 'Term is outside the range for this product', 422);

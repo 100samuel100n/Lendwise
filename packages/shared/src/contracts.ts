@@ -63,14 +63,27 @@ export const ResidencySchema = z.object({
   address: addressSchema, residentSince: iso, tenure: z.enum(['OWNER', 'MORTGAGED', 'RENTING', 'LIVING_WITH_FAMILY', 'OTHER']).optional(),
   previousAddress: addressSchema.optional(), proofDocumentIds: z.array(z.string().uuid()).max(5).optional(),
 });
-export const IdentitySchema = z.object({
-  documentType: z.enum(['PASSPORT', 'NATIONAL_ID_CARD', 'DRIVING_LICENCE', 'RESIDENCE_PERMIT', 'STATE_ID', 'PROVINCIAL_ID']),
+const ID_DOC_TYPES = ['PASSPORT', 'NATIONAL_ID_CARD', 'DRIVING_LICENCE', 'RESIDENCE_PERMIT', 'STATE_ID', 'PROVINCIAL_ID'] as const;
+const IdDocumentSchema = z.object({
+  documentType: z.enum(ID_DOC_TYPES),
   documentNumber: z.string().min(4).max(24), documentIssuingCountry: country, documentExpiry: iso, documentIssueDate: iso.optional(),
-  frontDocumentId: z.string().uuid(), backDocumentId: z.string().uuid().optional(), selfieDocumentId: z.string().uuid().optional(),
+  frontDocumentId: z.string().uuid(), backDocumentId: z.string().uuid().optional(),
+});
+/**
+ * Identity step.
+ *  - TWO documents: a primary ID (national / state / provincial ID) plus a driving licence or passport. A second document may be waived per application by an admin (see identity-waiver endpoints).
+ *  - The facial check is ALWAYS required, and only after the customer has given biometric consent (biometricConsentId must be a granted BIOMETRIC_LIVENESS consent).
+ */
+export const IdentitySchema = z.object({
+  documentType: z.enum(ID_DOC_TYPES),
+  documentNumber: z.string().min(4).max(24), documentIssuingCountry: country, documentExpiry: iso, documentIssueDate: iso.optional(),
+  frontDocumentId: z.string().uuid(), backDocumentId: z.string().uuid().optional(),
+  secondDocument: IdDocumentSchema.optional(),
+  selfieDocumentId: z.string().uuid({ message: 'The facial check is required' }),
+  biometricConsentId: z.string().uuid({ message: 'Consent to the facial check is required' }),
   /** Sensitive national identifier — accepted ONLY on this step, tokenised into the vault immediately */
   nationalIdentifier: z.object({ type: z.string().max(30), value: z.string().min(4).max(30) }).optional(),
   mrzLines: z.array(z.string()).min(2).max(3).optional(),
-  biometricConsentId: z.string().uuid().optional(),
 });
 export const EmploymentSchema = z.object({
   status: z.enum(EMPLOYMENT_STATUSES), employmentType: z.enum(['FULL_TIME', 'PART_TIME', 'CONTRACT', 'TEMPORARY', 'ZERO_HOURS', 'OTHER']).optional(),

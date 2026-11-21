@@ -28,9 +28,10 @@ export class VerificationService {
   async startIdentity(applicationId: string): Promise<{ caseId: string; status: string; confidence: number }> {
     const app = await this.prisma.application.findUniqueOrThrow({ where: { id: applicationId }, include: { customer: { include: { user: true } }, product: true } });
     const cust = app.customer;
-    const idRec = await this.prisma.identityRecord.findFirst({ where: { customerId: cust.id }, orderBy: { createdAt: 'desc' } });
     const answers = await this.prisma.applicationAnswer.findMany({ where: { applicationId, stepKey: { in: ['IDENTITY'] } } });
     const idAnswer = (answers[0]?.data ?? {}) as any;
+    // the PRIMARY document is the one saved on the identity step (a second document creates its own record, which must not be mistaken for it)
+    const idRec = (idAnswer.identityRecordId ? await this.prisma.identityRecord.findUnique({ where: { id: idAnswer.identityRecordId } }) : null) ?? (await this.prisma.identityRecord.findFirst({ where: { customerId: cust.id }, orderBy: { createdAt: 'desc' } }));
     const profile = await this.compliance.activeProfile(app.country, app.region, app.product.category);
     return this.runIdentity(app, cust, idRec, idAnswer, profile);
   }
@@ -38,7 +39,7 @@ export class VerificationService {
   private async runIdentity(app: any, cust: any, idRec: any, idAnswer: any, profile: any) {
     const c = COUNTRY_BY_CODE[app.country];
     const rules = (profile?.identificationRules ?? {}) as { requireAuthoritativeSource?: boolean; minValidityDays?: number; minNameSimilarity?: number; requireLiveness?: boolean };
-    const vcase = await this.prisma.verificationCase.create({ data: { reference: referenceCode('VER'), customerId: cust.id, applicationId: app.id, type: 'IDENTITY', country: app.country, status: 'PENDING', source: 'DOCUMENT_INSPECTION', evidenceDocumentIds: [idAnswer.frontDocumentId, idAnswer.backDocumentId, idAnswer.selfieDocumentId].filter(Boolean) } });
+    const vcase = await this.prisma.verificationCase.create({ data: { reference: referenceCode('VER'), customerId: cust.id, applicationId: app.id, type: 'IDENTITY', country: app.country, status: 'PENDING', source: 'DOCUMENT_INSPECTION', evidenceDocumentIds: [idAnswer.frontDocumentId, idAnswer.backDocumentId, idAnswer.secondDocument?.frontDocumentId, idAnswer.secondDocument?.backDocumentId, idAnswer.selfieDocumentId].filter(Boolean) } });
     await this.ev(vcase.id, 'CASE_OPENED', 'SYSTEM', null);
 
     // ---- 1. document inspection (uses MRZ when provided; otherwise forces manual review because no extraction is available)
@@ -77,7 +78,7 @@ export class VerificationService {
     let source: 'AUTHORITATIVE_SOURCE' | 'DOCUMENT_INSPECTION' = 'DOCUMENT_INSPECTION';
     if (conf.blockers.length && (authoritative === 'NO_MATCH' || inspection.result === 'FAIL')) status = 'REQUIRES_MANUAL_REVIEW'; // never auto-reject on identity — a human decides
     else if (authoritative === 'MATCH' && inspection.result === 'PASS' && extractionDone && conf.level === 'HIGH' && liveness !== 'REVIEW') { status = 'VERIFIED'; source = 'AUTHORITATIVE_SOURCE'; }
-    const upd = await this.prisma.verificationCase.update({ where: { id: vcase.id }, data: { status, source, identityConfidence: conf.score, evidence: { inspection: inspection.result, authoritative, authRef, extractionDone, liveness, requireAuthoritative: !!rules.requireAuthoritativeSource } as any, decidedAt: status === 'VERIFIED' ? new Date() : null, expiresAt: status === 'VERIFIED' ? new Date(Date.now() + 365 * 86_400_000) : null } });
+    const upd = await this.prisma.verificationCase.update({ where: { id: vcase.id }, data: { status, source, identityConfidence: conf.score, evidence: { inspection: inspection.result, authoritative, authRef, extractionDone, liveness, secondDocument: idAnswer.secondDocument?.documentType ?? null, singleDocumentWaived: !!idAnswer.singleDocumentWaived, requireAuthoritative: !!rules.requireAuthoritativeSource } as any, decidedAt: status === 'VERIFIED' ? new Date() : null, expiresAt: status === 'VERIFIED' ? new Date(Date.now() + 365 * 86_400_000) : null } });
     await this.prisma.customerProfile.update({ where: { id: cust.id }, data: { identityStatus: status } });
     await this.ev(vcase.id, 'OUTCOME', 'SYSTEM', null, { status, confidence: conf });
     await this.audit.record({ event: 'IDENTITY_VERIFICATION_RUN', actorType: 'SYSTEM', customerId: cust.id, resource: 'verification_case', resourceId: vcase.id, action: 'DECIDE', details: { status, confidence: conf.score, authoritative } });

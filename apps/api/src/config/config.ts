@@ -93,7 +93,8 @@ const Schema = z.object({
   SUPPORT_EMAIL: z.string().default('support@example.test'),
   DPO_EMAIL: z.string().default('privacy@example.test'),
   REPORTING_DATABASE_URL: z.string().optional(),
-  BOOTSTRAP_ADMIN_EMAIL: z.string().email().optional(),
+  /** One or MORE super-admin emails, separated by commas: BOOTSTRAP_ADMIN_EMAIL=a@x.com,b@y.com */
+  BOOTSTRAP_ADMIN_EMAIL: z.string().optional().refine((v) => !v || v.split(/[,;\s]+/).filter(Boolean).every((e) => z.string().email().safeParse(e).success), 'Every entry must be a valid email address; separate several with commas'),
 });
 
 export type AppConfig = z.infer<typeof Schema>;
