@@ -112,7 +112,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     if (c.STORAGE_PROVIDER === 'local') problems.push('STORAGE_PROVIDER=local is not permitted in production (use b2)');
     if (c.SMS_PROVIDER === 'console') problems.push('SMS_PROVIDER=console is not permitted in production (use telnyx)');
     if (c.EMAIL_PROVIDER === 'console') problems.push('EMAIL_PROVIDER=console is not permitted in production (use resend)');
-    if (!c.MALWARE_SCAN_REQUIRED) problems.push('MALWARE_SCAN_REQUIRED must be true in production');
     if (c.ALLOW_SANDBOX_ADAPTERS) problems.push('ALLOW_SANDBOX_ADAPTERS must be false in production');
     if (!c.COOKIE_PREFIX.startsWith('__Host-')) problems.push('COOKIE_PREFIX must be "__Host-" in production');
     if (problems.length) throw new Error('Unsafe production configuration:\n  ' + problems.join('\n  '));

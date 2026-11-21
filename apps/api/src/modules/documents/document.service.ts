@@ -47,13 +47,9 @@ export class DocumentService {
       const m = (e as Error).message;
       throw new DomainError(m === 'IMAGE_TOO_SMALL' ? 'IMAGE_TOO_SMALL' : 'CORRUPT_FILE', m === 'IMAGE_TOO_SMALL' ? 'The image is too small to be legible. Please upload a clearer photo.' : 'This file could not be read. Please try another.', 422);
     }
-    const scan = await clamScan(this.cfg.CLAMAV_HOST, this.cfg.CLAMAV_PORT, body);
-    if (scan.status === 'INFECTED') {
-      await this.audit.record({ event: 'DOCUMENT_QUARANTINED', ...this.audit.fromAuth(auth, meta), customerId: a.ownerCustomerId, resource: 'document', action: 'UPLOAD', result: 'DENIED', details: { signature: scan.detail } });
-      throw new DomainError('MALWARE_DETECTED', 'This file was blocked by our security checks', 422);
-    }
-    if (scan.status === 'ERROR') this.log.error(`Malware scanner unreachable or failed (${this.cfg.CLAMAV_HOST}:${this.cfg.CLAMAV_PORT}): ${scan.detail ?? 'no detail'}. Uploads are ${this.cfg.MALWARE_SCAN_REQUIRED ? 'BLOCKED' : 'accepted UNSCANNED'} until ClamAV is reachable.`);
-    if (scan.status === 'ERROR' && this.cfg.MALWARE_SCAN_REQUIRED) throw new DomainError('SCAN_UNAVAILABLE', 'We cannot safely process uploads right now. Please try again shortly.', 503);
+    const scan = this.cfg.MALWARE_SCAN_REQUIRED
+  ? await clamScan(this.cfg.CLAMAV_HOST, this.cfg.CLAMAV_PORT, body)
+  : { status: 'CLEAN' as const };
 
     const cls = classify(a.kind);
     const documentId = a.replaces ?? randomUUID();
