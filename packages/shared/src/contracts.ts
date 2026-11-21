@@ -118,10 +118,20 @@ export const ComplianceChecksSchema = z.object({
 export const ReviewSchema = z.object({ confirmedAccurate: z.literal(true) });
 export const SubmissionSchema = z.object({ agreementSignatureId: z.string().uuid() });
 
+/** The asset(s) the customer is offering as security. Assets are declared in the collateral registry; the step records which ones back this application. */
+export const CollateralStepSchema = z.object({ assetIds: z.array(z.string().uuid()).min(1, 'Add at least one asset').max(10) });
+
+/** Is an asset needed? Always for secured products; otherwise when the amount is above the product's threshold. */
+export function collateralRequirement(cfg: { secured?: boolean; collateralThresholdMinor?: number | null }, amountMinor: number): { required: boolean; reason: 'SECURED_PRODUCT' | 'ABOVE_THRESHOLD' | null } {
+  if (cfg.secured) return { required: true, reason: 'SECURED_PRODUCT' };
+  if (cfg.collateralThresholdMinor && amountMinor > cfg.collateralThresholdMinor) return { required: true, reason: 'ABOVE_THRESHOLD' };
+  return { required: false, reason: null };
+}
+
 export const STEP_SCHEMAS = {
   LOAN_SELECTION: LoanSelectionSchema, PERSONAL_PROFILE: PersonalProfileSchema, RESIDENCY: ResidencySchema, IDENTITY: IdentitySchema,
   EMPLOYMENT: EmploymentSchema, FINANCIAL_PROFILE: FinancialProfileSchema, CREDIT_AUTHORIZATION: CreditAuthorizationSchema,
-  COMPLIANCE_CHECKS: ComplianceChecksSchema, REVIEW: ReviewSchema,
+  COLLATERAL: CollateralStepSchema, COMPLIANCE_CHECKS: ComplianceChecksSchema, REVIEW: ReviewSchema,
 } as const;
 
 // ---------- Products ----------
@@ -138,6 +148,8 @@ export const ProductConfigSchema = z.object({
   baseRatePct: z.number().min(0).max(1000), rateSpreadPct: z.number().min(-100).max(1000).optional(), referenceRate: z.string().max(30).optional(),
   interestOnlyPeriodsMax: z.number().int().min(0).optional(), balloonAllowed: z.boolean().default(false),
   secured: z.boolean(), collateralTypes: z.array(z.string()).optional(), maxLtvPct: z.number().min(0).max(200).optional(),
+  /** Unsecured loans ABOVE this amount (minor units) also need an asset declared. Leave empty for no threshold. */
+  collateralThresholdMinor: minor.optional(),
   fees: z.array(z.object({ code: z.string(), name: z.string(), kind: z.enum(['FIXED', 'PERCENT_OF_PRINCIPAL', 'RECURRING_PER_INSTALLMENT']), amountMinor: minor.optional(), pct: z.number().min(0).max(100).optional(), timing: z.enum(['UPFRONT_DEDUCTED', 'UPFRONT_PAID', 'FINANCED', 'RECURRING']), taxable: z.boolean().default(false) })).default([]),
   taxRatePct: z.number().min(0).max(100).optional(),
   earlyRepayment: z.object({ allowed: z.boolean(), feeType: z.enum(['NONE', 'PCT_OF_PREPAID', 'FIXED']), pct: z.number().optional(), fixedMinor: minor.optional(), capMinor: minor.optional(), windowMonths: z.number().int().optional() }),

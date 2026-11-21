@@ -103,6 +103,7 @@ export function ProductEditor({ open, onClose, initial, productId, onSaved }: { 
           </div>
           <div><p className="mb-1 text-sm font-medium text-ink-800">Repayment frequencies</p><div className="flex flex-wrap gap-x-5 gap-y-2">{REPAYMENT_FREQUENCIES.map((f) => <label key={f} className="flex items-center gap-2 text-sm"><input type="checkbox" className="h-4 w-4 rounded border-ink-300 text-brand-600" checked={cfg.allowedFrequencies?.includes(f) ?? false} onChange={() => toggleFreq(f)} />{h(f)}</label>)}</div></div>
           <div className="grid gap-4 md:grid-cols-2"><Checkbox label="Balloon payment allowed" checked={!!cfg.balloonAllowed} onChange={(v) => set({ balloonAllowed: v })} /><Checkbox label="Secured by collateral" checked={!!cfg.secured} onChange={(v) => set({ secured: v })} /></div>
+          {!cfg.secured && <Field label={`Ask for an asset above this amount (${cur})`} hint="Unsecured loans larger than this get an extra application step where the customer declares an asset. Leave empty for no threshold."><MoneyInput key={'thr' + cur} currency={cur} value={cfg.collateralThresholdMinor} onChange={(v) => set({ collateralThresholdMinor: v || undefined })} /></Field>}
           {cfg.secured && <Field label="Maximum loan-to-value (%)"><Input type="number" min={0} max={200} value={cfg.maxLtvPct ?? ''} onChange={(e) => set({ maxLtvPct: num(e.target.value) })} /></Field>}
         </>}
 

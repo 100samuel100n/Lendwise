@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { createHash } from 'node:crypto';
-import { APPLICATION_STEPS, COUNTRY_BY_CODE, STEP_SCHEMAS, ProductConfig } from '@lending/shared';
+import { APPLICATION_STEPS, COUNTRY_BY_CODE, STEP_SCHEMAS, ProductConfig, collateralRequirement } from '@lending/shared';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { OutboxService } from '../audit/outbox.service';
@@ -94,6 +94,7 @@ export class ApplicationsService {
       documents: documentRequirements(cfg, facts, idRules), acceptedIdDocuments: c.idDocuments,
       identifiers: c.identifiers.filter((i) => i.collectAt === 'IDENTITY_STEP' && (!i.restrictedPurpose || (idRules.permittedRestrictedIdentifiers ?? []).includes(i.type))).map((i) => ({ type: i.type, label: i.label, note: i.note })),
       idPairRule: { primary: ID_PRIMARY_TYPES.filter((t) => (c.idDocuments as string[]).includes(t)), second: ID_SECOND_TYPES.filter((t) => (c.idDocuments as string[]).includes(t)) }, identityWaiver: (app.answers.find((x) => x.stepKey === 'IDENTITY_WAIVER')?.data as any) ?? null,
+      collateral: { ...collateralRequirement(cfg, num(app.amountMinor)), types: (cfg.collateralTypes ?? []) as string[], maxLtvPct: cfg.maxLtvPct ?? null, thresholdMinor: cfg.collateralThresholdMinor ?? null },
       consents, minAge: profile?.minCustomerAge ?? 18, regionLabel: c.regionLabel, regions: c.regions, aprName: c.aprName,
       automatedDecisioning: (profile?.automatedDecisioning as any) ?? null, humanReviewRight: !!((profile?.automatedDecisioning as any)?.humanReviewRight),
     };
@@ -105,7 +106,10 @@ export class ApplicationsService {
     if (app.status !== 'DRAFT') throw new DomainError('NOT_EDITABLE', 'This application can no longer be edited', 409);
     const idx = ORDER.indexOf(stepKey);
     if (idx < 1) throw new DomainError('UNKNOWN_STEP', 'Unknown step', 422);
-    for (const prior of ORDER.slice(0, idx)) if (!app.completedSteps.includes(prior) && prior !== 'LOAN_SELECTION') {
+    const cfg = await this.products.configByVersion(app.productVersionId);
+    const coll = collateralRequirement(cfg, num(app.amountMinor)); // the asset step only exists for secured loans / loans above the product's threshold
+    const applicable = (k: string) => k !== 'COLLATERAL' || coll.required;
+    for (const prior of ORDER.slice(0, idx).filter(applicable)) if (!app.completedSteps.includes(prior) && prior !== 'LOAN_SELECTION') {
       if (['AGREEMENT', 'SUBMISSION'].includes(stepKey)) break;
       throw new DomainError('STEP_ORDER', `Please complete "${APPLICATION_STEPS.find((s) => s.key === prior)!.title}" first`, 422);
     }
@@ -194,13 +198,23 @@ export class ApplicationsService {
         stored = { consentIds: d.consentIds, disclosureId: disc.id, acknowledgedAt: d.acknowledgedAt };
         break;
       }
+      case 'COLLATERAL': {
+        if (!coll.required) throw new DomainError('NOT_REQUIRED', 'This loan does not need an asset', 422);
+        const ids = [...new Set<string>(d.assetIds)];
+        const rows = await this.prisma.collateralAsset.findMany({ where: { id: { in: ids }, ownerCustomerId: cid, status: { in: ['PENDING', 'ACTIVE'] } }, select: { id: true, type: true } });
+        if (rows.length !== ids.length) throw new DomainError('ASSET_NOT_FOUND', 'One of the selected assets could not be found. Please declare it again.', 422);
+        const allowed = (cfg.collateralTypes ?? []) as string[];
+        if (allowed.length && rows.some((r) => !allowed.includes(r.type))) throw new DomainError('ASSET_TYPE_NOT_ACCEPTED', 'One of the assets is not a type this loan accepts', 422);
+        stored = { assetIds: ids };
+        break;
+      }
       case 'COMPLIANCE_CHECKS': {
         if (!d.actingOnOwnBehalf) throw new DomainError('THIRD_PARTY_APPLICATION', 'Applications on behalf of someone else cannot be accepted online', 422);
         if (d.pepDeclaration !== 'NO') await this.prisma.application.update({ where: { id }, data: { riskFlags: { push: 'PEP_DECLARED' } } });
         break;
       }
       case 'REVIEW': {
-        const required = ORDER.slice(0, ORDER.indexOf('REVIEW')).filter((k) => k !== 'DOCUMENTS');
+        const required = ORDER.slice(0, ORDER.indexOf('REVIEW')).filter((k) => k !== 'DOCUMENTS' && applicable(k));
         const miss = required.filter((k) => !app.completedSteps.includes(k) && k !== 'LOAN_SELECTION');
         if (miss.length) throw new DomainError('STEPS_INCOMPLETE', 'Some steps are not complete', 422, { missing: miss });
         break;
@@ -280,7 +294,8 @@ export class ApplicationsService {
   async submit(auth: AuthContext, meta: RequestMeta, id: string, signatureId: string) {
     const app = await this.own(auth, id);
     if (app.status !== 'DRAFT') throw new DomainError('NOT_EDITABLE', 'This application has already been submitted', 409);
-    const need = ORDER.filter((k) => !['SUBMISSION', 'AGREEMENT'].includes(k));
+    const needColl = collateralRequirement(await this.products.configByVersion(app.productVersionId), num(app.amountMinor)).required;
+    const need = ORDER.filter((k) => !['SUBMISSION', 'AGREEMENT'].includes(k) && (k !== 'COLLATERAL' || needColl));
     const miss = need.filter((k) => !app.completedSteps.includes(k));
     if (miss.length) throw new DomainError('STEPS_INCOMPLETE', 'Some steps are not complete', 422, { missing: miss });
     const sig = await this.prisma.agreementSignature.findFirst({ where: { id: signatureId, signerUserId: auth.user.id, document: { applicationId: id, customerId: auth.customerId } }, include: { document: true } });

@@ -22,7 +22,7 @@ export class CollateralService {
   private view(a: any) {
     const v = a.valuations?.[0];
     return {
-      id: a.id, type: a.type, description: a.description, country: a.country, status: a.status, registryRef: a.registryRef, insuranceExpiry: a.insuranceExpiry?.toISOString().slice(0, 10) ?? null, createdAt: a.createdAt,
+      id: a.id, type: a.type, description: a.description, country: a.country, status: a.status, declaredValue: Number((a.details as any)?.estimatedValue) > 0 ? Number((a.details as any).estimatedValue) : null, registryRef: a.registryRef, insuranceExpiry: a.insuranceExpiry?.toISOString().slice(0, 10) ?? null, createdAt: a.createdAt,
       latestValuation: v ? { valueMinor: num(v.valueMinor), currency: v.currency, method: v.method, valuer: v.valuer, valuationDate: v.valuationDate.toISOString().slice(0, 10), nextDue: v.nextDue?.toISOString().slice(0, 10) ?? null } : null,
       liens: (a.liens ?? []).map((l: any) => ({ id: l.id, loanId: l.loanId, applicationId: l.applicationId, rank: l.rank, maxAdvanceMinor: l.maxAdvanceMinor === null ? null : num(l.maxAdvanceMinor), ltvAtOriginationPct: l.ltvAtOriginationPct === null ? null : dec(l.ltvAtOriginationPct), registeredAt: l.registeredAt, registryRef: l.registryRef, releasedAt: l.releasedAt })),
     };
@@ -50,8 +50,10 @@ export class CollateralService {
   async list(auth: AuthContext, q: { customerId?: string; applicationId?: string; loanId?: string; status?: string }) {
     this.policy.assert(auth, 'collateral:read');
     const scope = auth.staff?.countries.includes('*') ? {} : { country: { in: auth.staff?.countries ?? [] } };
+    // assets the customer declared in the application's Security step count as linked even before a lien is attached
+    const declared = q.applicationId ? (((await this.prisma.applicationAnswer.findUnique({ where: { applicationId_stepKey: { applicationId: q.applicationId, stepKey: 'COLLATERAL' } } }))?.data as any)?.assetIds ?? []) as string[] : [];
     const rows = await this.prisma.collateralAsset.findMany({
-      where: { ...scope, ...(q.status ? { status: q.status as any } : {}), ...(q.customerId ? { ownerCustomerId: q.customerId } : {}), ...(q.applicationId || q.loanId ? { liens: { some: { ...(q.applicationId ? { applicationId: q.applicationId } : {}), ...(q.loanId ? { loanId: q.loanId } : {}) } } } : {}) },
+      where: { ...scope, ...(q.status ? { status: q.status as any } : {}), ...(q.customerId ? { ownerCustomerId: q.customerId } : {}), ...(q.applicationId || q.loanId ? { OR: [{ liens: { some: { ...(q.applicationId ? { applicationId: q.applicationId } : {}), ...(q.loanId ? { loanId: q.loanId } : {}) } } }, ...(declared.length ? [{ id: { in: declared } }] : [])] } : {}) },
       include: this.include, orderBy: { createdAt: 'desc' }, take: 100,
     });
     return rows.map((a) => this.view(a));

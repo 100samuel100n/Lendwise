@@ -2,10 +2,11 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { api, ApiError, formatMoney, useApi } from '@lending/api-client';
+import { api, ApiError, formatMoney, toMinor, useApi } from '@lending/api-client';
 import { APPLICATION_STEPS } from '@lending/shared';
 import { Alert, Badge, Button, Card, Checkbox, ErrorAlert, Field, FormFields, Input, MoneyInput, Select, Spinner, Stepper, StatusBadge, Textarea, useCountryMeta } from '@lending/ui';
-import { Eye, EyeOff, Fingerprint, LifeBuoy, Lock, ShieldCheck } from 'lucide-react';
+import { Eye, EyeOff, Fingerprint, Gem, LifeBuoy, Lock, Plus, ShieldCheck } from 'lucide-react';
+import { CollateralDeclare } from '@/components/portal/CollateralDeclare';
 import { Markdown } from '@/components/portal/Markdown';
 import { DocumentScanner } from '@/components/portal/capture/DocumentScanner';
 import { LivenessScanner } from '@/components/portal/capture/LivenessScanner';
@@ -22,26 +23,30 @@ export function Wizard({ id }: { id: string }) {
   const meta = { data: useCountryMeta() };
   const [step, setStep] = React.useState<number | null>(null);
   const a = app.data;
-  React.useEffect(() => { if (a && step === null) setStep(Math.min(a.currentStep ?? 2, 12)); }, [a, step]);
+  // the Security / asset step only exists for secured loans and loans above the product's threshold; otherwise it is skipped everywhere
+  const needAsset = !!a?.requirements?.collateral?.required; const LAST = APPLICATION_STEPS.length;
+  const hop = (n: number, dir: 1 | -1) => (APPLICATION_STEPS[n - 1]?.key === 'COLLATERAL' && !needAsset ? n + dir : n);
+  React.useEffect(() => { if (a && step === null) setStep(hop(Math.min(a.currentStep ?? 2, LAST), 1)); }, [a, step]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!a || step === null) return <Spinner />;
   if (a.status !== 'DRAFT') return <Submitted a={a} />;
   const s = APPLICATION_STEPS[step - 1];
+  const visible = APPLICATION_STEPS.filter((x) => x.key !== 'COLLATERAL' || needAsset); const shownN = visible.findIndex((x) => x.key === s.key) + 1;
   const countries = (meta.data ?? []).map((c) => ({ value: c.code, label: c.name }));
-  const go = (n: number) => { setStep(Math.max(2, Math.min(12, n))); window.scrollTo({ top: 0 }); };
-  const saved = (next?: any) => { if (next) app.set(next); go(step + 1); };
-  const props = { a, countries, saved, back: () => go(step - 1), reload: app.reload };
-  const done = (a.completedSteps ?? []).length; const pct = Math.min(100, Math.round((done / (APPLICATION_STEPS.length - 1)) * 100));
+  const go = (n: number, dir: 1 | -1 = 1) => { setStep(Math.max(2, Math.min(LAST, hop(n, dir)))); window.scrollTo({ top: 0 }); };
+  const saved = (next?: any) => { if (next) app.set(next); go(step + 1, 1); };
+  const props = { a, countries, saved, back: () => go(step - 1, -1), reload: app.reload };
+  const done = (a.completedSteps ?? []).filter((k: string) => k !== 'COLLATERAL' || needAsset).length; const pct = Math.min(100, Math.round((done / (visible.length - 1)) * 100));
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_330px]">
       <div className="min-w-0 space-y-6">
         <div className="space-y-3">
           <div className="flex flex-wrap items-end justify-between gap-3">
-            <div><p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-700">Application {a.reference}</p><h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-ink-900 sm:text-3xl">{s.title}</h1><p className="mt-1 text-sm text-ink-500">Step {s.n} of {APPLICATION_STEPS.length}{s.n > 1 ? ' · your progress is saved automatically' : ''}</p></div>
+            <div><p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-700">Application {a.reference}</p><h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-ink-900 sm:text-3xl">{s.title}</h1><p className="mt-1 text-sm text-ink-500">Step {shownN} of {visible.length}{s.n > 1 ? ' · your progress is saved automatically' : ''}</p></div>
             <Link className="rounded-lg px-3 py-1.5 text-sm font-medium text-brand-700 ring-1 ring-inset ring-brand-200 hover:bg-brand-50" href="/portal/applications">Save & exit</Link>
           </div>
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-ink-100" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Application progress"><div className="h-full rounded-full bg-gradient-to-r from-brand-500 to-brand-700 transition-all duration-500" style={{ width: `${Math.max(pct, 4)}%` }} /></div>
         </div>
-        <Stepper steps={APPLICATION_STEPS.map((x) => ({ key: x.key, title: x.title }))} current={step} done={a.completedSteps} />
+        <Stepper steps={visible.map((x) => ({ key: x.key, title: x.title }))} current={shownN} done={a.completedSteps} />
         <Card className="!rounded-2xl">
         <Alert tone="info" title="Why we ask">{s.why}</Alert>
         <div className="mt-5">
@@ -52,6 +57,7 @@ export function Wizard({ id }: { id: string }) {
           {s.key === 'EMPLOYMENT' && <EmploymentStep {...props} />}
           {s.key === 'FINANCIAL_PROFILE' && <FinancialStep {...props} />}
           {s.key === 'DOCUMENTS' && <DocumentsStep {...props} />}
+          {s.key === 'COLLATERAL' && <CollateralStep {...props} />}
           {s.key === 'CREDIT_AUTHORIZATION' && <CreditAuthStep {...props} />}
           {s.key === 'COMPLIANCE_CHECKS' && <ComplianceStep {...props} />}
           {s.key === 'REVIEW' && <ReviewStep {...props} />}
@@ -297,6 +303,37 @@ function CreditAuthStep({ a, saved, back }: any) {
     <Nav back={back} busy={busy} disabled={!read || !required.every((p: string) => checked[p])} onNext={submit} nextLabel="I agree — continue" /></>);
 }
 
+/** Security step: shown for secured loans and for loans above the product's asset threshold. Declares the asset(s) backing this application; staff verify and value them after submission. */
+function CollateralStep({ a, saved, back }: any) {
+  const info = a.requirements.collateral ?? {}; const allowed: string[] = info.types ?? [];
+  const q = useApi<any[]>('/me/collateral'); const { busy, err, save } = useSave(a, 'COLLATERAL', saved);
+  const [sel, setSel] = React.useState<string[]>(a.answers.COLLATERAL?.assetIds ?? []); const [adding, setAdding] = React.useState(false);
+  const pretty = (t: string) => t.replace(/_/g, ' ').toLowerCase().replace(/^\w/, (c) => c.toUpperCase());
+  const usable = (q.data ?? []).filter((x: any) => ['PENDING', 'ACTIVE'].includes(x.status) && (!allowed.length || allowed.includes(x.type)));
+  const worth = (x: any) => (x.latestValuation ? x.latestValuation.valueMinor : x.declaredValue ? toMinor(x.declaredValue, a.currency) : 0);
+  const total = usable.filter((x: any) => sel.includes(x.id)).reduce((t: number, x: any) => t + worth(x), 0);
+  const ltv = total > 0 ? (a.amountMinor / total) * 100 : null; const max = info.maxLtvPct as number | null; const over = ltv !== null && !!max && ltv > max;
+  const toggle = (id: string) => setSel((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
+  if (adding) return <CollateralDeclare allowedTypes={allowed} onCancel={() => setAdding(false)} onDone={(asset: any) => { setAdding(false); q.reload(); if (asset?.id) setSel((c) => [...new Set([...c, asset.id])]); }} />;
+  return (<div className="space-y-5"><ErrorAlert error={err} />
+    <Alert tone="info" title={info.reason === 'SECURED_PRODUCT' ? 'This loan is secured' : 'An asset is needed for this amount'}>
+      {info.reason === 'SECURED_PRODUCT' ? 'This loan is backed by an asset, so you need to tell us what you are offering.' : `Loans above ${formatMoney(info.thresholdMinor ?? 0, a.currency)} need an asset declared.`} We verify and value it after you submit. Nothing is taken from you, and the lender only has a claim on it until the loan is repaid.{allowed.length ? ` Accepted: ${allowed.map(pretty).join(', ')}.` : ''}
+    </Alert>
+    <div className="flex items-center justify-between"><h3 className="text-sm font-semibold text-ink-900">Your assets</h3><Button size="sm" variant="secondary" onClick={() => setAdding(true)}><Plus className="h-4 w-4" />Declare an asset</Button></div>
+    {q.loading ? <Spinner /> : !usable.length ? <div className="rounded-2xl border border-dashed border-ink-300 p-8 text-center"><Gem className="mx-auto h-7 w-7 text-ink-300" /><p className="mt-2 font-medium text-ink-800">No asset declared yet</p><p className="mx-auto mt-1 max-w-sm text-sm text-ink-500">Add the asset you want to put forward. You will add details and photos, and you can save and come back any time.</p><Button className="mt-4" onClick={() => setAdding(true)}>Declare an asset</Button></div>
+      : <div className="grid gap-3 sm:grid-cols-2">{usable.map((x: any) => { const on = sel.includes(x.id); return (
+        <button key={x.id} type="button" onClick={() => toggle(x.id)} aria-pressed={on} className={`rounded-2xl p-4 text-left ring-1 ring-inset transition hover:-translate-y-0.5 hover:shadow-md ${on ? 'bg-brand-50 ring-2 ring-brand-600' : 'bg-white ring-ink-200'}`}>
+          <div className="flex items-start justify-between gap-2"><p className="text-xs font-semibold uppercase tracking-wide text-brand-700">{pretty(x.type)}</p><span className={`grid h-5 w-5 place-items-center rounded-full text-[11px] ${on ? 'bg-brand-600 text-white' : 'ring-1 ring-ink-300'}`}>{on ? '✓' : ''}</span></div>
+          <p className="mt-1 font-semibold text-ink-900">{x.description}</p>
+          <p className="mt-2 text-sm text-ink-600">{x.latestValuation ? `Valued at ${formatMoney(x.latestValuation.valueMinor, x.latestValuation.currency)}` : x.declaredValue ? `Your estimate: ${formatMoney(toMinor(x.declaredValue, a.currency), a.currency)}` : 'Awaiting valuation'}</p></button>); })}</div>}
+    {sel.length > 0 && ltv !== null && <div className={`rounded-2xl p-4 ring-1 ring-inset ${over ? 'bg-warn-50 ring-warn-600/30' : 'bg-ok-50 ring-ok-600/20'}`}>
+      <div className="flex items-baseline justify-between"><p className="text-sm font-semibold text-ink-900">Loan-to-value</p><p className="font-display text-2xl font-semibold tabular-nums">{ltv.toFixed(0)}%</p></div>
+      <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/70"><div className={`h-full rounded-full ${over ? 'bg-warn-600' : 'bg-ok-600'}`} style={{ width: `${Math.min(100, ltv)}%` }} /></div>
+      <p className="mt-2 text-xs text-ink-600">{formatMoney(a.amountMinor, a.currency)} requested against about {formatMoney(total, a.currency)} of assets (based on your estimates until we value them).{over ? ` This is above the ${max}% this loan allows, so we may ask for more security or a smaller amount. You can still continue.` : ''}</p></div>}
+    <Nav back={back} busy={busy} disabled={!sel.length} onNext={() => save({ assetIds: sel })} />
+  </div>);
+}
+
 function ComplianceStep({ a, saved, back }: any) {
   const [v, setV] = React.useState<Dict>({ pepDeclaration: 'NO', ...(a.answers.COMPLIANCE_CHECKS ?? {}) });
   const { busy, err, save } = useSave(a, 'COMPLIANCE_CHECKS', saved);
@@ -308,7 +345,7 @@ function ReviewStep({ a, saved, back }: any) {
   const A = a.answers; const row = (k: string, v: any) => <div className="flex justify-between gap-4 border-b border-ink-100 py-1.5 text-sm" key={k}><span className="text-ink-500">{k}</span><span className="text-right font-medium">{v ?? '—'}</span></div>;
   return (<><ErrorAlert error={err} />
     <div className="mt-3 grid gap-6 md:grid-cols-2"><div><h3 className="mb-1 text-sm font-semibold">You</h3>{row('Name', `${A.PERSONAL_PROFILE?.legalFirstName ?? ''} ${A.PERSONAL_PROFILE?.legalLastName ?? ''}`)}{row('Date of birth', A.PERSONAL_PROFILE?.dateOfBirth)}{row('Address', A.RESIDENCY ? `${A.RESIDENCY.address.line1}, ${A.RESIDENCY.address.city} ${A.RESIDENCY.address.postalCode}` : '')}{row('ID document', A.IDENTITY ? `${A.IDENTITY.documentType?.replace(/_/g, ' ').toLowerCase()} ${A.IDENTITY.documentNumberMask ?? ''}` : '')}{row('National identifier', A.IDENTITY?.identifierMask)}</div>
-      <div><h3 className="mb-1 text-sm font-semibold">Your finances</h3>{row('Employment', A.EMPLOYMENT?.status)}{row('Monthly income', A.FINANCIAL_PROFILE ? formatMoney((A.FINANCIAL_PROFILE.income ?? []).reduce((s: number, i: any) => s + (i.monthlyMinor ?? 0), 0), a.currency) : '')}{row('Debts listed', A.FINANCIAL_PROFILE?.liabilities?.length ?? 0)}{row('Payout account', A.FINANCIAL_PROFILE?.bank?.last4 ? `•••• ${A.FINANCIAL_PROFILE.bank.last4}` : 'on file')}{row('Documents uploaded', a.documents.length)}</div></div>
+      <div><h3 className="mb-1 text-sm font-semibold">Your finances</h3>{row('Employment', A.EMPLOYMENT?.status)}{A.COLLATERAL?.assetIds?.length ? row('Asset offered as security', `${A.COLLATERAL.assetIds.length} asset(s)`) : null}{row('Monthly income', A.FINANCIAL_PROFILE ? formatMoney((A.FINANCIAL_PROFILE.income ?? []).reduce((s: number, i: any) => s + (i.monthlyMinor ?? 0), 0), a.currency) : '')}{row('Debts listed', A.FINANCIAL_PROFILE?.liabilities?.length ?? 0)}{row('Payout account', A.FINANCIAL_PROFILE?.bank?.last4 ? `•••• ${A.FINANCIAL_PROFILE.bank.last4}` : 'on file')}{row('Documents uploaded', a.documents.length)}</div></div>
     <div className="mt-4"><Checkbox checked={ok} onChange={setOk} label="I confirm the information is complete and accurate" description="Giving false information may lead to refusal and, in some cases, legal consequences." /></div>
     <Nav back={back} busy={busy} disabled={!ok} onNext={() => save({ confirmedAccurate: true })} /></>);
 }

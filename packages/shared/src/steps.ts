@@ -1,4 +1,4 @@
-/** The 12-step application workflow. Used by the wizard UI, API validation and requirement generation. */
+/** The application workflow (13 steps; COLLATERAL is shown only for secured loans or loans above the product's asset threshold). Used by the wizard UI, API validation and requirement generation. */
 export const APPLICATION_STEPS = [
   { n: 1, key: 'LOAN_SELECTION', title: 'Loan selection', why: 'Tell us which loan you want so we can show only the products available in your country and the information that applies to them.' },
   { n: 2, key: 'PERSONAL_PROFILE', title: 'Personal profile', why: 'We need your legal name, date of birth and contact details to identify you and to meet legal obligations.' },
@@ -7,11 +7,12 @@ export const APPLICATION_STEPS = [
   { n: 5, key: 'EMPLOYMENT', title: 'Employment profile', why: 'Your employment or business situation helps us assess whether the repayments would be sustainable for you.' },
   { n: 6, key: 'FINANCIAL_PROFILE', title: 'Financial profile', why: 'We assess affordability using your income, regular expenses, assets and existing commitments — income alone never decides.' },
   { n: 7, key: 'DOCUMENTS', title: 'Financial documentation', why: 'We ask only for the documents relevant to your loan, employment type and country.' },
-  { n: 8, key: 'CREDIT_AUTHORIZATION', title: 'Credit assessment authorisation', why: 'Before we access any credit information we need your informed permission and must show you the required disclosures.' },
-  { n: 9, key: 'COMPLIANCE_CHECKS', title: 'Additional compliance checks', why: 'Financial-crime and sanctions rules require us to ask a few additional questions.' },
-  { n: 10, key: 'REVIEW', title: 'Review and confirmation', why: 'Check everything and correct anything that is wrong before you submit.' },
-  { n: 11, key: 'AGREEMENT', title: 'Electronic agreement', why: 'Read the pre-contractual information and the terms. You will confirm with an additional security check.' },
-  { n: 12, key: 'SUBMISSION', title: 'Submission', why: 'Submit your application and receive a reference number.' },
+  { n: 8, key: 'COLLATERAL', title: 'Security / asset', why: 'This loan is secured, or is above the amount where we ask for an asset. Tell us about the asset you are offering so we can verify and value it before we decide.' },
+  { n: 9, key: 'CREDIT_AUTHORIZATION', title: 'Credit assessment authorisation', why: 'Before we access any credit information we need your informed permission and must show you the required disclosures.' },
+  { n: 10, key: 'COMPLIANCE_CHECKS', title: 'Additional compliance checks', why: 'Financial-crime and sanctions rules require us to ask a few additional questions.' },
+  { n: 11, key: 'REVIEW', title: 'Review and confirmation', why: 'Check everything and correct anything that is wrong before you submit.' },
+  { n: 12, key: 'AGREEMENT', title: 'Electronic agreement', why: 'Read the pre-contractual information and the terms. You will confirm with an additional security check.' },
+  { n: 13, key: 'SUBMISSION', title: 'Submission', why: 'Submit your application and receive a reference number.' },
 ] as const;
 export type ApplicationStepKey = (typeof APPLICATION_STEPS)[number]['key'];
 export const STEP_KEYS = APPLICATION_STEPS.map((s) => s.key) as unknown as [ApplicationStepKey, ...ApplicationStepKey[]];
