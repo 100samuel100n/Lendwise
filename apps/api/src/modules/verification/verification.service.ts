@@ -39,7 +39,7 @@ export class VerificationService {
   private async runIdentity(app: any, cust: any, idRec: any, idAnswer: any, profile: any) {
     const c = COUNTRY_BY_CODE[app.country];
     const rules = (profile?.identificationRules ?? {}) as { requireAuthoritativeSource?: boolean; minValidityDays?: number; minNameSimilarity?: number; requireLiveness?: boolean };
-    const vcase = await this.prisma.verificationCase.create({ data: { reference: referenceCode('VER'), customerId: cust.id, applicationId: app.id, type: 'IDENTITY', country: app.country, status: 'PENDING', source: 'DOCUMENT_INSPECTION', evidenceDocumentIds: [idAnswer.frontDocumentId, idAnswer.backDocumentId, idAnswer.secondDocument?.frontDocumentId, idAnswer.secondDocument?.backDocumentId, idAnswer.selfieDocumentId].filter(Boolean) } });
+    const vcase = await this.prisma.verificationCase.create({ data: { reference: referenceCode('VER'), customerId: cust.id, applicationId: app.id, type: 'IDENTITY', country: app.country, status: 'PENDING', source: 'DOCUMENT_INSPECTION', evidenceDocumentIds: [...new Set([idAnswer.frontDocumentId, idAnswer.backDocumentId, idAnswer.secondDocument?.frontDocumentId, idAnswer.secondDocument?.backDocumentId, idAnswer.selfieDocumentId, idAnswer.livenessVideoDocumentId, ...(idAnswer.livenessFrameDocumentIds ?? [])].filter(Boolean))] as string[] } });
     await this.ev(vcase.id, 'CASE_OPENED', 'SYSTEM', null);
 
     // ---- 1. document inspection (uses MRZ when provided; otherwise forces manual review because no extraction is available)

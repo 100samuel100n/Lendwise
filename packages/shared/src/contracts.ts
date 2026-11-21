@@ -81,6 +81,8 @@ export const IdentitySchema = z.object({
   secondDocument: IdDocumentSchema.optional(),
   selfieDocumentId: z.string().uuid({ message: 'The facial check is required' }),
   biometricConsentId: z.string().uuid({ message: 'Consent to the facial check is required' }),
+  /** Stored with the facial check: the full recording and the screenshots taken at every stage. Never shown back to the customer. */
+  livenessVideoDocumentId: z.string().uuid().optional(), livenessFrameDocumentIds: z.array(z.string().uuid()).max(10).optional(),
   /** Sensitive national identifier — accepted ONLY on this step, tokenised into the vault immediately */
   nationalIdentifier: z.object({ type: z.string().max(30), value: z.string().min(4).max(30) }).optional(),
   mrzLines: z.array(z.string()).min(2).max(3).optional(),

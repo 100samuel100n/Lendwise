@@ -140,7 +140,7 @@ function IdentityStep({ a, saved, back, reload }: any) {
   const [v2, setV2] = React.useState<Dict>({ documentIssuingCountry: a.country, ...(prev.secondDocument ?? {}) });
   const [showId, setShowId] = React.useState(false);
   React.useEffect(() => { if (!showId) return; const t = setTimeout(() => setShowId(false), 20000); return () => clearTimeout(t); }, [showId]); // re-hide automatically
-  const [ids, setIds] = React.useState<Dict>({ front: prev.frontDocumentId, back: prev.backDocumentId, selfie: prev.selfieDocumentId, front2: prev.secondDocument?.frontDocumentId, back2: prev.secondDocument?.backDocumentId });
+  const [ids, setIds] = React.useState<Dict>({ front: prev.frontDocumentId, back: prev.backDocumentId, selfie: prev.selfieDocumentId, selfieVideo: prev.livenessVideoDocumentId, selfieFrames: prev.livenessFrameDocumentIds, front2: prev.secondDocument?.frontDocumentId, back2: prev.secondDocument?.backDocumentId });
   const [mrz, setMrz] = React.useState((prev.mrzLines ?? []).join('\n'));
   const [consentId, setConsentId] = React.useState<string | null>(prev.biometricConsentId ?? null);
   const [consentBusy, setConsentBusy] = React.useState(false); const [consentErr, setConsentErr] = React.useState<ApiError | null>(null);
@@ -169,7 +169,7 @@ function IdentityStep({ a, saved, back, reload }: any) {
   const needSecond = !waived;
   const submit = () => {
     const lines = mrz.split('\n').map((l: string) => l.trim()).filter(Boolean);
-    save({ documentType: v.documentType, documentNumber: v.documentNumber, documentIssuingCountry: v.documentIssuingCountry, documentExpiry: v.documentExpiry, documentIssueDate: v.documentIssueDate || undefined, frontDocumentId: ids.front, backDocumentId: ids.back || undefined, selfieDocumentId: ids.selfie, biometricConsentId: consentId, mrzLines: lines.length >= 2 ? lines : undefined, nationalIdentifier: v.idType && v.idValue ? { type: v.idType, value: v.idValue } : undefined,
+    save({ documentType: v.documentType, documentNumber: v.documentNumber, documentIssuingCountry: v.documentIssuingCountry, documentExpiry: v.documentExpiry, documentIssueDate: v.documentIssueDate || undefined, frontDocumentId: ids.front, backDocumentId: ids.back || undefined, selfieDocumentId: ids.selfie, livenessVideoDocumentId: ids.selfieVideo || undefined, livenessFrameDocumentIds: ids.selfieFrames?.length ? ids.selfieFrames : undefined, biometricConsentId: consentId, mrzLines: lines.length >= 2 ? lines : undefined, nationalIdentifier: v.idType && v.idValue ? { type: v.idType, value: v.idValue } : undefined,
       secondDocument: secondComplete ? { documentType: v2.documentType, documentNumber: v2.documentNumber, documentIssuingCountry: v2.documentIssuingCountry, documentExpiry: v2.documentExpiry, documentIssueDate: v2.documentIssueDate || undefined, frontDocumentId: ids.front2, backDocumentId: ids.back2 || undefined } : undefined });
   };
 
@@ -216,7 +216,7 @@ function IdentityStep({ a, saved, back, reload }: any) {
       <div className={`rounded-2xl p-4 ring-1 ring-inset ${consentId ? 'bg-ok-50 ring-ok-600/25' : 'bg-brand-50/60 ring-brand-200'}`}>
         <Checkbox checked={!!consentId} disabled={consentBusy} onChange={toggleConsent} label="I consent to my face being scanned and compared with my identity documents" description="This is required to continue. We keep the recording as part of your verification record. You can withdraw consent later, and we will verify you another way." />
       </div>
-      <LivenessScanner consented={!!consentId} applicationId={a.id} existing={doc('selfie')} onComplete={(d, x) => setIds({ ...ids, selfie: d.id, selfieVideo: x.videoDocumentId })} />
+      <LivenessScanner consented={!!consentId} applicationId={a.id} existing={doc('selfie')} onComplete={(d, x) => setIds({ ...ids, selfie: d.id, selfieVideo: x.videoDocumentId, selfieFrames: x.frameDocumentIds })} />
     </IdSection>
 
     <Nav back={back} busy={busy} disabled={!firstDone || !v.documentNumber || !v.documentExpiry || !faceDone || (needSecond && !secondComplete) || (secondFilled && !secondComplete) || (req.identifiers.length > 0 && !(v.idType && v.idValue))} onNext={submit} />

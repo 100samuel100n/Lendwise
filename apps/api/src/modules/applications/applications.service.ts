@@ -38,10 +38,8 @@ export class ApplicationsService {
   async create(auth: AuthContext, meta: RequestMeta, d: any) {
     const { versionId, cfg, product } = await this.products.activeConfig(d.productId);
     if (!cfg.countries.includes(d.country)) throw new DomainError('NOT_AVAILABLE', 'This loan is not available in your country', 422);
-    const regs = cfg.regions?.[d.country];
-    if (regs?.length && !d.region) throw new DomainError('REGION_REQUIRED', 'Please choose your state or province for this loan', 422);
-    if (regs?.length && !regs.includes(d.region)) throw new DomainError('NOT_AVAILABLE', 'This loan is not available in your state or province', 422);
-    const profile = await this.compliance.activeProfile(d.country, d.region ?? null, product.category);
+    // loans are sold country-wide: a state-specific compliance profile wins if there is one, otherwise any open market for the category in the country is enough
+    const profile = (await this.compliance.activeProfile(d.country, d.region ?? null, product.category)) ?? (await this.compliance.anyActiveProfile(d.country, product.category));
     if (!profile) throw new DomainError('MARKET_UNAVAILABLE', 'We are not currently accepting applications for this loan in your area', 422);
     if (d.currency !== cfg.currency) throw new DomainError('CURRENCY_MISMATCH', 'Currency does not match the product', 422);
     if (d.amountMinor < cfg.minAmountMinor || d.amountMinor > cfg.maxAmountMinor) throw new DomainError('AMOUNT_OUT_OF_RANGE', 'Amount is outside the range for this product', 422);
@@ -141,6 +139,8 @@ export class ApplicationsService {
         if (!consent) throw new DomainError('BIOMETRIC_CONSENT_REQUIRED', 'Please consent to the facial check before continuing. It cannot be skipped.', 422);
         const selfie = await this.prisma.document.findFirst({ where: { id: d.selfieDocumentId, ownerCustomerId: cid, kind: 'SELFIE_LIVENESS', deletedAt: null } });
         if (!selfie) throw new DomainError('FACE_CHECK_REQUIRED', 'Please complete the facial check before continuing. It cannot be skipped.', 422);
+        const extraFace = [d.livenessVideoDocumentId, ...(d.livenessFrameDocumentIds ?? [])].filter(Boolean) as string[];
+        if (extraFace.length && (await this.prisma.document.count({ where: { id: { in: extraFace }, ownerCustomerId: cid, kind: { in: ['SELFIE_LIVENESS', 'SELFIE_LIVENESS_VIDEO'] }, deletedAt: null } })) !== extraFace.length) throw new DomainError('FACE_CHECK_REQUIRED', 'The facial check recording could not be found. Please redo the check.', 422);
         // 2) two documents: ID + (driving licence | passport) — unless an admin has allowed this application to proceed with one
         const waiver = app.answers.find((x) => x.stepKey === 'IDENTITY_WAIVER')?.data as { status?: string } | undefined;
         const waived = waiver?.status === 'GRANTED';
@@ -157,7 +157,7 @@ export class ApplicationsService {
           const r2 = await this.customers.recordIdentity(auth, meta, { customerId: cid, applicationId: id, country: app.country, region: app.region, category: app.product.category, documentType: d.secondDocument.documentType, documentNumber: d.secondDocument.documentNumber, issuingCountry: d.secondDocument.documentIssuingCountry, expiryDate: d.secondDocument.documentExpiry, issueDate: d.secondDocument.documentIssueDate, secondary: true });
           second = { documentType: d.secondDocument.documentType, documentIssuingCountry: d.secondDocument.documentIssuingCountry, documentExpiry: d.secondDocument.documentExpiry, frontDocumentId: d.secondDocument.frontDocumentId, backDocumentId: d.secondDocument.backDocumentId, identityRecordId: r2.record.id, documentNumberMask: r2.record.documentNumberMask };
         }
-        stored = { documentType: d.documentType, documentIssuingCountry: d.documentIssuingCountry, documentExpiry: d.documentExpiry, frontDocumentId: d.frontDocumentId, backDocumentId: d.backDocumentId, selfieDocumentId: d.selfieDocumentId, mrzLines: d.mrzLines, identityRecordId: r.record.id, documentNumberMask: r.record.documentNumberMask, identifierType: r.record.identifierType, identifierMask: r.record.identifierMask, biometricConsentId: d.biometricConsentId, secondDocument: second, singleDocumentWaived: !second && waived };
+        stored = { documentType: d.documentType, documentIssuingCountry: d.documentIssuingCountry, documentExpiry: d.documentExpiry, frontDocumentId: d.frontDocumentId, backDocumentId: d.backDocumentId, selfieDocumentId: d.selfieDocumentId, mrzLines: d.mrzLines, identityRecordId: r.record.id, documentNumberMask: r.record.documentNumberMask, identifierType: r.record.identifierType, identifierMask: r.record.identifierMask, biometricConsentId: d.biometricConsentId, livenessVideoDocumentId: d.livenessVideoDocumentId, livenessFrameDocumentIds: d.livenessFrameDocumentIds, secondDocument: second, singleDocumentWaived: !second && waived };
         break;
       }
       case 'EMPLOYMENT': {

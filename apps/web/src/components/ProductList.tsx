@@ -9,8 +9,8 @@ import { useCountry } from '@/lib/country';
 export interface PublicProduct { id: string; code: string; name: string; category: string; description?: string; currency: string; minAmountMinor: number; maxAmountMinor: number; minTermPeriods: number; maxTermPeriods: number; frequencies: string[]; secured: boolean; rateType: string; representativeRatePct: number; interestOnlyPeriodsMax: number; balloonAllowed: boolean; fees: { name: string; kind: string; amountMinor?: number; pct?: number; timing: string }[]; earlyRepayment: { allowed: boolean; feeType: string; pct?: number }; requiredDocuments: { kind: string; reason: string; optional: boolean }[] }
 
 export function useProducts(category?: string) {
-  const { country, region } = useCountry();
-  const path = country ? `/public/products?country=${country}${region ? `&region=${region}` : ''}${category ? `&category=${category}` : ''}` : null;
+  const { country } = useCountry();
+  const path = country ? `/public/products?country=${country}${category ? `&category=${category}` : ''}` : null;
   return { ...useApi<PublicProduct[]>(path), country };
 }
 
@@ -58,8 +58,7 @@ export function ProductCards({ category }: { category?: string }) {
               <div className="mt-6 flex items-center justify-between gap-3 pt-1">
                 <Link href="/register" className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-brand-500 to-brand-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:from-brand-600 hover:to-brand-800">Apply now<ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" /></Link>
                 <Link className="whitespace-nowrap text-sm font-medium text-brand-700 hover:underline" href={`/calculator?product=${p.id}`}>Calculate</Link>
-              </div>
-              {(p as any).regionsLimitedTo && <p className="mt-3 rounded-lg bg-brand-50 px-3 py-2 text-xs text-brand-800">Available in selected states only — choose your state in the selector to confirm.</p>}<p className="mt-3 text-[11px] leading-snug text-ink-400">Representative rate. The rate you are offered depends on your circumstances. <Link className="underline" href="/rates-and-fees">Rates & fees</Link></p>
+              </div><p className="mt-3 text-[11px] leading-snug text-ink-400">Representative rate. The rate you are offered depends on your circumstances. <Link className="underline" href="/rates-and-fees">Rates & fees</Link></p>
             </div>
           </article>
         );

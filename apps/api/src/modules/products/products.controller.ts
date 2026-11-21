@@ -39,10 +39,18 @@ export class ProductsController {
   @Audience('STAFF') @Permissions('product:approve') @Post('admin/product-versions/:id/activate') @StepUp()
   activate(@Param('id') id: string, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.svc.activate(a, m, id); }
   @Audience('STAFF') @Permissions('product:approve') @Post('admin/products/:id/status') @StepUp()
-  status(@Param('id') id: string, @Body() b: { status: 'SUSPENDED' | 'RETIRED'; reason: string }, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.svc.setStatus(a, m, id, b.status, b.reason).then(() => ({ ok: true })); }
+  status(@Param('id') id: string, @Body() b: { status: 'SUSPENDED' | 'RETIRED' | 'ACTIVE'; reason: string }, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.svc.setStatus(a, m, id, b.status, b.reason).then(() => ({ ok: true })); }
   /** One step for super admins: take every configured product for an open market live (submit → approve → activate). */
   @Audience('STAFF') @Permissions('product:approve') @Post('admin/products/publish-market') @StepUp()
   publishMarket(@Body() b: { country: string; category?: string; legalReviewRef: string }, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.svc.publishForMarket(a, m, String(b.country ?? '').toUpperCase(), b.category, b.legalReviewRef); }
+  /** Create a product; a super admin supplying a legal-review reference also takes it live in the same step. */
+  @Audience('STAFF') @Permissions('product:write') @Post('admin/products/create-and-publish') @StepUp()
+  createPublish(@Body(z$(z.object({ config: ProductConfigSchema, legalReviewRef: z.string().max(120).optional() }))) b: { config: ProductConfig; legalReviewRef?: string }, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.svc.createAndPublish(a, m, b.config, b.legalReviewRef); }
+  /** Edit a product (creates a new version); a super admin supplying a legal-review reference also makes the edit live. */
+  @Audience('STAFF') @Permissions('product:write') @Post('admin/products/:id/revise') @StepUp()
+  revise(@Param('id') id: string, @Body(z$(z.object({ config: ProductConfigSchema, legalReviewRef: z.string().max(120).optional() }))) b: { config: ProductConfig; legalReviewRef?: string }, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.svc.reviseAndPublish(a, m, id, b.config, b.legalReviewRef); }
+  @Audience('STAFF') @Permissions('product:approve') @Post('admin/products/:id/delete') @StepUp()
+  remove(@Param('id') id: string, @Body() b: { reason?: string }, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.svc.remove(a, m, id, b?.reason ?? 'Deleted by admin'); }
   @Audience('STAFF') @Permissions('product:write') @Post('admin/products/:id/pricing-policies')
   pricing(@Param('id') id: string, @Body() b: { tiers: unknown[] }, @Auth() a: AuthContext) { return this.svc.createPricingPolicy(a, id, b.tiers); }
   @Audience('STAFF') @Permissions('product:approve') @Post('admin/pricing-policies/:id/approve') @StepUp()

@@ -2,7 +2,8 @@
 import * as React from 'react';
 
 /** Camera access with the best available quality: 1080p, continuous autofocus where supported, optional torch. */
-export function useCamera(active: boolean, facing: 'user' | 'environment') {
+export function useCamera(active: boolean, facing: 'user' | 'environment', res: { width: number; height: number } = { width: 1920, height: 1080 }) {
+  const resW = res.width, resH = res.height;
   const elRef = React.useRef<HTMLVideoElement | null>(null); const streamRef = React.useRef<MediaStream | null>(null);
   const [size, setSize] = React.useState({ w: 1280, h: 720 }); const [error, setError] = React.useState<string | null>(null); const [ready, setReady] = React.useState(false);
   const [torch, setTorchState] = React.useState({ supported: false, on: false });
@@ -21,7 +22,7 @@ export function useCamera(active: boolean, facing: 'user' | 'environment') {
     (async () => {
       if (!navigator.mediaDevices?.getUserMedia) return setError('Camera capture needs a secure (https) connection. Please upload photos instead.');
       try {
-        const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } }, audio: false });
+        const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: resW }, height: { ideal: resH }, frameRate: { ideal: 30 } }, audio: false });
         if (cancelled) { s.getTracks().forEach((t) => t.stop()); return; }
         streamRef.current = s; const track = s.getVideoTracks()[0]; const caps: any = track.getCapabilities?.() ?? {};
         try { if (Array.isArray(caps.focusMode) && caps.focusMode.includes('continuous')) await track.applyConstraints({ advanced: [{ focusMode: 'continuous' } as any] }); } catch { /* optional */ }
@@ -30,7 +31,7 @@ export function useCamera(active: boolean, facing: 'user' | 'environment') {
       } catch (e) { setError((e as DOMException).name === 'NotAllowedError' ? 'Camera access was blocked. Allow it in your browser settings, or upload photos instead.' : 'No usable camera was found. Please upload photos instead.'); }
     })();
     return () => { cancelled = true; stop(); };
-  }, [active, facing, stop, bind]);
+  }, [active, facing, stop, bind, resW, resH]);
 
   const setTorch = async (on: boolean) => { const t = streamRef.current?.getVideoTracks()[0]; try { await t?.applyConstraints({ advanced: [{ torch: on } as any] }); setTorch2(on); } catch { /* unsupported */ } };
   const setTorch2 = (on: boolean) => setTorchState((s) => ({ ...s, on }));

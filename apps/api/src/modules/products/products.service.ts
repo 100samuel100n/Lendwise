@@ -11,7 +11,12 @@ import { priceLoan, validateProductConfig } from './pricing';
 export class ProductsService {
   constructor(private readonly prisma: PrismaService, private readonly audit: AuditService, private readonly compliance: ComplianceService) {}
 
-  async create(auth: AuthContext, meta: RequestMeta, cfg: ProductConfig) {
+  /** Products are sold country-wide. State/province restrictions are not supported, so any `regions` in a config are dropped. */
+  private countryWide(cfg: ProductConfig): ProductConfig { const { regions: _r, ...rest } = cfg as any; return rest as ProductConfig; }
+
+  async create(auth: AuthContext, meta: RequestMeta, input: ProductConfig) {
+    const cfg = this.countryWide(input);
+    if (await this.prisma.loanProduct.findUnique({ where: { code: cfg.code } })) throw new DomainError('CODE_TAKEN', `A product with code ${cfg.code} already exists. Choose a different code.`, 409);
     if (!PRODUCT_TYPE_BY_CODE[cfg.productType]) throw new DomainError('UNKNOWN_PRODUCT_TYPE', 'Unknown product type', 422);
     const problems = validateProductConfig(cfg).filter((p) => !p.startsWith('NOTICE'));
     if (problems.length) throw new DomainError('INVALID_PRODUCT', 'Product configuration is inconsistent', 422, { problems });
@@ -25,9 +30,11 @@ export class ProductsService {
     return p;
   }
 
-  async newVersion(auth: AuthContext, meta: RequestMeta, productId: string, cfg: ProductConfig) {
+  async newVersion(auth: AuthContext, meta: RequestMeta, productId: string, input: ProductConfig) {
     const p = await this.prisma.loanProduct.findUnique({ where: { id: productId } });
     if (!p) throw notFound('Product');
+    const cfg = this.countryWide({ ...input, code: p.code });
+    for (const c of cfg.countries) if (!COUNTRY_BY_CODE[c]) throw new DomainError('UNKNOWN_COUNTRY', `Unknown country ${c}`, 422);
     const problems = validateProductConfig(cfg).filter((x) => !x.startsWith('NOTICE'));
     if (problems.length) throw new DomainError('INVALID_PRODUCT', 'Product configuration is inconsistent', 422, { problems });
     const v = await this.prisma.productVersion.create({ data: { productId, version: p.currentVersion + 1, config: cfg as any, createdBy: auth.user.id } });
@@ -61,13 +68,9 @@ export class ProductsService {
     const enabled: string[] = [];
     const missing: string[] = [];
     for (const c of cfg.countries) {
-      const regions = cfg.regions?.[c];
-      const targets = regions?.length ? regions : ['*'];
-      for (const r of targets) {
-        const profile = await this.compliance.activeProfile(c, r === '*' ? null : r, cfg.category);
-        if (profile) { enabled.push(`${c}:${r}`); await this.prisma.productCountry.upsert({ where: { productId_country_region: { productId: v.productId, country: c, region: r } }, update: { enabled: true }, create: { productId: v.productId, country: c, region: r, enabled: true } }); }
-        else missing.push(`${c}:${r}`);
-      }
+      const profile = await this.compliance.anyActiveProfile(c, cfg.category);
+      if (profile) { enabled.push(`${c}:*`); await this.prisma.productCountry.upsert({ where: { productId_country_region: { productId: v.productId, country: c, region: '*' } }, update: { enabled: true }, create: { productId: v.productId, country: c, region: '*', enabled: true } }); }
+      else missing.push(`${c}:*`);
     }
     if (!enabled.length) throw new DomainError('NO_ACTIVE_MARKET', 'No selected market has an active compliance profile for this category', 422, { missing });
     await this.prisma.$transaction([
@@ -80,7 +83,10 @@ export class ProductsService {
     return { enabled, missing };
   }
 
-  async setStatus(auth: AuthContext, meta: RequestMeta, id: string, status: 'SUSPENDED' | 'RETIRED', reason: string) {
+  async setStatus(auth: AuthContext, meta: RequestMeta, id: string, status: 'SUSPENDED' | 'RETIRED' | 'ACTIVE', reason: string) {
+    const cur = await this.prisma.loanProduct.findUnique({ where: { id } });
+    if (!cur) throw notFound('Product');
+    if (status === 'ACTIVE' && !cur.activeVersionId) throw new DomainError('NO_ACTIVE_VERSION', 'This product has no live version to resume. Publish a version instead.', 409);
     await this.prisma.loanProduct.update({ where: { id }, data: { status } });
     await this.audit.record({ event: `PRODUCT_${status}`, ...this.audit.fromAuth(auth, meta), resource: 'product', resourceId: id, action: 'UPDATE', reason });
   }
@@ -100,7 +106,7 @@ export class ProductsService {
    * Amounts, terms and rates are read from the LIVE VERSION's config (never the product row), so an edited minimum (e.g. $10) shows up as soon as that version is active.
    * With no state/province chosen yet, a product still shows when ANY part of the country is open for it; `regionsLimitedTo` tells the UI where it applies.
    */
-  async availableFor(country: string, region: string | null, category?: string) {
+  async availableFor(country: string, _region: string | null, category?: string) {
     const products = await this.prisma.loanProduct.findMany({ where: { status: 'ACTIVE', ...(category ? { category: category as any } : {}) }, include: { versions: { where: { status: 'ACTIVE' }, take: 1 } } });
     const out: any[] = [];
     for (const p of products) {
@@ -108,11 +114,9 @@ export class ProductsService {
       if (!v) continue;
       const c = v.config as unknown as ProductConfig;
       if (!c.countries?.includes(country)) continue;
-      const regs = c.regions?.[country];
-      if (region && regs?.length && !regs.includes(region)) continue;
-      const profile = region ? await this.compliance.activeProfile(country, region, p.category) : await this.compliance.anyActiveProfile(country, p.category);
+      const profile = await this.compliance.anyActiveProfile(country, p.category); // products are country-wide: an open market for the category is all that is needed
       if (!profile) continue;
-      out.push({ id: p.id, code: p.code, name: c.name ?? p.name, category: p.category, description: c.description, currency: c.currency ?? p.currency, minAmountMinor: c.minAmountMinor, maxAmountMinor: c.maxAmountMinor, minTermPeriods: c.minTermPeriods, maxTermPeriods: c.maxTermPeriods, frequencies: c.allowedFrequencies, secured: c.secured, rateType: c.rateType, representativeRatePct: c.baseRatePct, interestOnlyPeriodsMax: c.interestOnlyPeriodsMax ?? 0, balloonAllowed: c.balloonAllowed, fees: c.fees.map((f) => ({ name: f.name, kind: f.kind, amountMinor: f.amountMinor, pct: f.pct, timing: f.timing })), earlyRepayment: c.earlyRepayment, requiredDocuments: c.requiredDocuments.map((d) => ({ kind: d.kind, reason: d.reason, optional: d.optional })), eligibilitySummary: (c as any).eligibilitySummary, regionsLimitedTo: !region && regs?.length ? regs : undefined });
+      out.push({ id: p.id, code: p.code, name: c.name ?? p.name, category: p.category, description: c.description, currency: c.currency ?? p.currency, minAmountMinor: c.minAmountMinor, maxAmountMinor: c.maxAmountMinor, minTermPeriods: c.minTermPeriods, maxTermPeriods: c.maxTermPeriods, frequencies: c.allowedFrequencies, secured: c.secured, rateType: c.rateType, representativeRatePct: c.baseRatePct, interestOnlyPeriodsMax: c.interestOnlyPeriodsMax ?? 0, balloonAllowed: c.balloonAllowed, fees: c.fees.map((f) => ({ name: f.name, kind: f.kind, amountMinor: f.amountMinor, pct: f.pct, timing: f.timing })), earlyRepayment: c.earlyRepayment, requiredDocuments: c.requiredDocuments.map((d) => ({ kind: d.kind, reason: d.reason, optional: d.optional })), eligibilitySummary: (c as any).eligibilitySummary, regionsLimitedTo: undefined });
     }
     return out;
   }
@@ -142,6 +146,42 @@ export class ProductsService {
       } catch (e) { result.skipped.push({ code: p.code, reason: (e as Error).message }); }
     }
     return result;
+  }
+
+  // ---------------------------------------------------------------- admin: full management
+  /** Super admins can publish in the same step (submit → approve → activate); everyone else saves a draft for the normal approval flow. */
+  private async tryPublish(auth: AuthContext, meta: RequestMeta, versionId: string, legalReviewRef?: string) {
+    if (!legalReviewRef?.trim()) return { published: false, reason: 'Saved as a draft. Submit it for compliance approval to make it live.' };
+    if (!auth.roles.includes('SUPER_ADMIN')) return { published: false, reason: 'Saved as a draft. Only a super admin can publish in one step; submit it for compliance approval.' };
+    try {
+      await this.submit(auth, meta, versionId);
+      await this.approve(auth, meta, versionId, legalReviewRef.trim());
+      const r = await this.activate(auth, meta, versionId);
+      return { published: true, ...r };
+    } catch (e) { return { published: false, reason: `Saved, but could not be published: ${(e as Error).message}` }; }
+  }
+  async createAndPublish(auth: AuthContext, meta: RequestMeta, cfg: ProductConfig, legalReviewRef?: string) {
+    const product = await this.create(auth, meta, cfg);
+    return { id: product.id, ...(await this.tryPublish(auth, meta, product.versions[0].id, legalReviewRef)) };
+  }
+  async reviseAndPublish(auth: AuthContext, meta: RequestMeta, productId: string, cfg: ProductConfig, legalReviewRef?: string) {
+    const v = await this.newVersion(auth, meta, productId, cfg);
+    return { id: productId, versionId: v.id, ...(await this.tryPublish(auth, meta, v.id, legalReviewRef)) };
+  }
+  /** Permanent delete — only for products nobody has applied for or borrowed on. Otherwise retire it (hidden from customers, history kept). */
+  async remove(auth: AuthContext, meta: RequestMeta, id: string, reason: string) {
+    const p = await this.prisma.loanProduct.findUnique({ where: { id } });
+    if (!p) throw notFound('Product');
+    const [apps, loans] = await Promise.all([this.prisma.application.count({ where: { productId: id } }), this.prisma.loan.count({ where: { productId: id } })]);
+    if (apps || loans) throw new DomainError('PRODUCT_IN_USE', `This product has ${apps} application(s) and ${loans} loan(s), so it cannot be deleted. Retire it instead — it disappears for customers and the history is kept.`, 409);
+    try {
+      await this.prisma.$transaction([
+        this.prisma.pricingPolicy.deleteMany({ where: { productId: id } }), this.prisma.productCountry.deleteMany({ where: { productId: id } }),
+        this.prisma.productVersion.deleteMany({ where: { productId: id } }), this.prisma.loanProduct.delete({ where: { id } }),
+      ]);
+    } catch { throw new DomainError('PRODUCT_IN_USE', 'This product is referenced by other records and cannot be deleted. Retire it instead.', 409); }
+    await this.audit.record({ event: 'PRODUCT_DELETED', ...this.audit.fromAuth(auth, meta), resource: 'product', resourceId: id, action: 'DELETE', reason, details: { code: p.code } });
+    return { ok: true };
   }
 
   async activeConfig(productId: string): Promise<{ versionId: string; cfg: ProductConfig; product: { id: string; code: string; category: string; currency: string } }> {
@@ -183,9 +223,7 @@ export class ProductsService {
   async illustrate(a: { productId: string; amountMinor: number; termPeriods: number; frequency: string; region?: string; interestOnlyPeriods?: number; firstDueDate?: string }, country: string) {
     const { cfg, product } = await this.activeConfig(a.productId);
     if (!cfg.countries.includes(country)) throw new DomainError('NOT_AVAILABLE', 'This product is not available in your country', 422);
-    const regs = cfg.regions?.[country];
-    if (a.region && regs?.length && !regs.includes(a.region)) throw new DomainError('NOT_AVAILABLE', 'This product is not available in your state or province', 422);
-    const profile = a.region ? await this.compliance.activeProfile(country, a.region, product.category) : await this.compliance.anyActiveProfile(country, product.category);
+    const profile = await this.compliance.anyActiveProfile(country, product.category);
     if (!profile) throw new DomainError('NOT_AVAILABLE', 'This product is not currently available in your area', 422);
     if (a.amountMinor < cfg.minAmountMinor || a.amountMinor > cfg.maxAmountMinor) throw new DomainError('AMOUNT_OUT_OF_RANGE', 'Amount is outside the range for this product', 422);
     if (a.termPeriods < cfg.minTermPeriods || a.termPeriods > cfg.maxTermPeriods) throw new DomainError('TERM_OUT_OF_RANGE', 'Term is outside the range for this product', 422);

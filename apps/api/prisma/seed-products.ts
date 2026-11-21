@@ -1,6 +1,6 @@
 /**
- * Generates the loan products for every country in the platform: one product per loan category (Personal, Business, Mortgage,
- * Asset-backed, Education, High-value) per country, plus state-specific variants where STATE_VARIANTS lists them.
+ * Generates the loan products for every country in the platform: one COUNTRY-WIDE product per loan category (Personal, Business, Mortgage,
+ * Asset-backed, Education, High-value) per country. There are no state/province-specific products.
  *
  *   cd apps/api
  *   npx ts-node --transpile-only prisma/seed-products.ts --dry-run                    # preview only, writes nothing
@@ -24,12 +24,6 @@ const prisma = new PrismaClient();
 const arg = (n: string) => process.argv.find((a) => a === `--${n}` || a.startsWith(`--${n}=`));
 const DRY = !!arg('dry-run'); const ACTIVATE = !!arg('activate');
 const ONLY = (arg('countries')?.split('=')[1] ?? '').split(',').map((s) => s.trim().toUpperCase()).filter(Boolean);
-
-/** States/provinces that get their OWN product (their own terms). The country-wide product then covers every other state. */
-const STATE_VARIANTS: Record<string, { code: string; name: string }[]> = {
-  US: [{ code: 'CA', name: 'California' }],
-  // CA: [{ code: 'QC', name: 'Quebec' }],   // add more here, e.g. Canadian provinces, then re-run
-};
 
 /** Rough exchange factors vs USD, only used to scale the placeholder amounts into each local currency. */
 const FX: Record<string, number> = { USD: 1, CAD: 1.38, GBP: 0.79, EUR: 0.92, SEK: 10.5, DKK: 6.9, NOK: 10.8, AUD: 1.5, NZD: 1.65, CHF: 0.88, SGD: 1.35, JPY: 150 };
@@ -69,15 +63,15 @@ const TEMPLATES: Tpl[] = [
     docs: [doc('BANK_STATEMENT', 'To confirm liquidity and commitments'), doc('INVESTMENT_STATEMENT', 'To confirm assets and net worth'), doc('TAX_RETURN', 'To confirm income')] },
 ];
 
-function build(cc: string, cur: string, dayCount: ProductConfig['dayCount'], t: Tpl, state?: { code: string; name: string }, regions?: string[]): ProductConfig {
+function build(cc: string, cur: string, dayCount: ProductConfig['dayCount'], t: Tpl): ProductConfig {
   const [pRate, mRate] = RATES[cc] ?? [11.9, 5.0];
   const fx = FX[cur] ?? 1;
-  const minUsd = state && t.category === 'PERSONAL' ? Math.max(t.minUsd, 10) : t.minUsd; // California small-loan tiers: keep personal loans at/above $2,500 (counsel to confirm)
+  const minUsd = t.minUsd; // personal loans start from 10 USD (or the local equivalent) in every country
   const rate = Math.round(t.rate(pRate, mRate) * 10) / 10;
   const coolOff = t.consumer && t.category !== 'MORTGAGE' && COOLING_OFF_14.has(cc) ? 14 : undefined;
   return {
-    code: `${cc}${state ? `_${state.code}` : ''}_${t.category}`, productType: t.productType, name: state ? `${t.name} (${state.name})` : t.name, category: t.category, description: t.description,
-    countries: [cc], ...(regions?.length ? { regions: { [cc]: regions } } : {}), currency: cur,
+    code: `${cc}_${t.category}`, productType: t.productType, name: t.name, category: t.category, description: t.description,
+    countries: [cc], currency: cur,
     minAmountMinor: minorOf(cur, minUsd), maxAmountMinor: minorOf(cur, t.maxUsd), minTermPeriods: t.minTerm, maxTermPeriods: t.maxTerm,
     allowedFrequencies: ['MONTHLY'], repaymentStructure: t.structure ?? 'INSTALLMENT', interestMethod: 'ANNUITY', rateType: 'FIXED', dayCount, baseRatePct: rate, balloonAllowed: false,
     ...(t.ioMax ? { interestOnlyPeriodsMax: t.ioMax } : {}), secured: !!t.secured, ...(t.secured ? { collateralTypes: t.secured.types, maxLtvPct: t.secured.ltv } : {}),
@@ -96,12 +90,7 @@ function all(): ProductConfig[] {
   const out: ProductConfig[] = [];
   for (const c of COUNTRIES) {
     if (ONLY.length && !ONLY.includes(c.code)) continue;
-    const variants = STATE_VARIANTS[c.code] ?? [];
-    const others = variants.length ? c.regions.map((r) => r.code).filter((r) => !variants.some((v) => v.code === r)) : undefined;
-    for (const t of TEMPLATES) {
-      out.push(build(c.code, c.currency, c.defaultDayCount, t, undefined, others));
-      for (const v of variants) out.push(build(c.code, c.currency, c.defaultDayCount, t, v, [v.code]));
-    }
+    for (const t of TEMPLATES) out.push(build(c.code, c.currency, c.defaultDayCount, t));
   }
   return out;
 }
@@ -111,14 +100,14 @@ async function main() {
   for (const cfg of cfgs) { ProductConfigSchema.parse(cfg); const bad = validateProductConfig(cfg).filter((x) => !x.startsWith('NOTICE')); if (bad.length) throw new Error(`${cfg.code}: ${bad.join('; ')}`); }
   const fmt = (m: number, cur: string) => (m / (ZERO_DECIMAL.has(cur) ? 1 : 100)).toLocaleString('en', { maximumFractionDigits: 0 });
   console.log(`${cfgs.length} products ${DRY ? '(dry run)' : ACTIVATE ? '(will be created ACTIVE)' : '(will be created as DRAFT)'}`);
-  console.table(cfgs.map((c) => ({ code: c.code, name: c.name, currency: c.currency, min: fmt(c.minAmountMinor, c.currency), max: fmt(c.maxAmountMinor, c.currency), termMonths: `${c.minTermPeriods}-${c.maxTermPeriods}`, ratePct: c.baseRatePct, states: c.regions?.[c.countries[0]]?.length ?? 'all' })));
+  console.table(cfgs.map((c) => ({ code: c.code, name: c.name, currency: c.currency, min: fmt(c.minAmountMinor, c.currency), max: fmt(c.maxAmountMinor, c.currency), termMonths: `${c.minTermPeriods}-${c.maxTermPeriods}`, ratePct: c.baseRatePct })));
   if (DRY) return;
   const admin = await prisma.user.findFirst({ where: { type: 'STAFF', staffProfile: { roles: { some: { role: 'SUPER_ADMIN', revokedAt: null } } } } }) ?? (await prisma.user.findFirst({ where: { type: 'STAFF' } }));
   if (!admin) throw new Error('No staff user found. Run the main seed first so the bootstrap super admin exists.');
   let made = 0, skipped = 0;
   for (const cfg of cfgs) {
     if (await prisma.loanProduct.findUnique({ where: { code: cfg.code } })) { skipped++; continue; }
-    const cc = cfg.countries[0]; const regs = cfg.regions?.[cc]?.length ? cfg.regions[cc] : ['*'];
+    const cc = cfg.countries[0]; const regs = ['*'];
     const p = await prisma.loanProduct.create({ data: { code: cfg.code, productType: cfg.productType, name: cfg.name, category: cfg.category, currency: cfg.currency, status: ACTIVATE ? 'ACTIVE' : 'DRAFT', minAmountMinor: BigInt(cfg.minAmountMinor), maxAmountMinor: BigInt(cfg.maxAmountMinor), minTermPeriods: cfg.minTermPeriods, maxTermPeriods: cfg.maxTermPeriods, secured: cfg.secured, createdBy: admin.id,
       countries: { create: regs.map((r) => ({ country: cc, region: r, enabled: ACTIVATE })) } } });
     const v = await prisma.productVersion.create({ data: { productId: p.id, version: 1, config: cfg as any, createdBy: admin.id, ...(ACTIVATE ? { status: 'ACTIVE', legalReviewRef: 'PLACEHOLDER-TERMS-REVIEW-PENDING', complianceApprovedBy: admin.id, complianceApprovedAt: new Date(), activatedBy: admin.id, activatedAt: new Date() } : {}) } });
