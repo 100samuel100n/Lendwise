@@ -48,6 +48,33 @@ export class NotificationTemplatesService {
     await this.audit.record({ event: 'NOTIFICATION_TEMPLATE_CREATED', ...this.audit.fromAuth(auth, meta), resource: 'notification_template', resourceId: t.id, action: 'CREATE', details: { event: d.event, channel: d.channel, version: t.version } });
     return t;
   }
+  /** DRAFT / IN_REVIEW templates are edited in place (and return to DRAFT). Approved or retired ones become a NEW draft version — live text is never silently changed. */
+  async update(auth: AuthContext, meta: RequestMeta, id: string, d: { subject?: string | null; body?: string }) {
+    this.policy.assert(auth, 'template:write');
+    const t = await this.get(id);
+    const body = d.body ?? t.body; const subject = d.subject === undefined ? t.subject : d.subject;
+    this.validate(t.event, body, subject);
+    if (t.channel === 'SMS' && body.length > 320) throw new DomainError('SMS_TOO_LONG', 'SMS text should be 320 characters or fewer', 422);
+    if (t.status === 'DRAFT' || t.status === 'IN_REVIEW') {
+      const u = await this.prisma.notificationTemplate.update({ where: { id }, data: { body, subject, status: 'DRAFT' } });
+      await this.audit.record({ event: 'NOTIFICATION_TEMPLATE_EDITED', ...this.audit.fromAuth(auth, meta), resource: 'notification_template', resourceId: id, action: 'UPDATE' });
+      return { ...u, newVersion: false };
+    }
+    const last = await this.prisma.notificationTemplate.findFirst({ where: { event: t.event, channel: t.channel, country: t.country, language: t.language }, orderBy: { version: 'desc' } });
+    const n = await this.prisma.notificationTemplate.create({ data: { event: t.event, channel: t.channel, country: t.country, language: t.language, version: (last?.version ?? t.version) + 1, subject, body, createdBy: auth.user.id } });
+    await this.audit.record({ event: 'NOTIFICATION_TEMPLATE_NEW_VERSION_FROM_EDIT', ...this.audit.fromAuth(auth, meta), resource: 'notification_template', resourceId: n.id, action: 'CREATE', details: { from: t.version, to: n.version } });
+    return { ...n, newVersion: true };
+  }
+  /** Permanently deletes a template version unless it is live. Past sends are kept in the communication log regardless. */
+  async remove(auth: AuthContext, meta: RequestMeta, id: string) {
+    this.policy.assert(auth, 'template:write');
+    const t = await this.get(id);
+    if (t.status === 'APPROVED') throw new DomainError('TEMPLATE_LIVE', 'This template is live. Retire it first, then delete it.', 409);
+    await this.prisma.communicationLog.updateMany({ where: { templateId: id }, data: { templateId: null } });
+    await this.prisma.notificationTemplate.delete({ where: { id } });
+    await this.audit.record({ event: 'NOTIFICATION_TEMPLATE_DELETED', ...this.audit.fromAuth(auth, meta), resource: 'notification_template', resourceId: id, action: 'DELETE', details: { event: t.event, channel: t.channel, version: t.version } });
+    return { ok: true };
+  }
   async submit(auth: AuthContext, meta: RequestMeta, id: string) {
     this.policy.assert(auth, 'template:write');
     const t = await this.get(id);

@@ -3,8 +3,9 @@ import * as React from 'react';
 import { Upload as UpIcon, CheckCircle2 } from 'lucide-react';
 import { api, ApiError } from '@lending/api-client';
 import { Button, ErrorAlert, StatusBadge } from '@lending/ui';
+import { deleteDocument, viewDocument } from '@/lib/docs';
 
-export function UploadBox({ kind, label, applicationId, existing, onDone, capture, hint }: { kind: string; label: string; applicationId?: string; existing?: { id: string; status: string }; onDone: (doc: { id: string; kind: string }) => void; capture?: 'user' | 'environment'; hint?: string }) {
+export function UploadBox({ kind, label, applicationId, existing, onDone, onRemoved, capture, hint }: { kind: string; label: string; applicationId?: string; existing?: { id: string; status: string }; onDone: (doc: { id: string; kind: string }) => void; onRemoved?: () => void; capture?: 'user' | 'environment'; hint?: string }) {
   const ref = React.useRef<HTMLInputElement>(null);
   const [busy, setBusy] = React.useState(false); const [err, setErr] = React.useState<ApiError | null>(null);
   const pick = async (f?: File) => {
@@ -17,7 +18,7 @@ export function UploadBox({ kind, label, applicationId, existing, onDone, captur
   return (
     <div className="rounded-lg border border-dashed border-ink-300 bg-white p-4">
       <div className="flex items-center justify-between gap-3">
-        <div><p className="text-sm font-medium text-ink-900">{label}</p>{hint && <p className="text-xs text-ink-500">{hint}</p>}{existing && <p className="mt-1 flex items-center gap-1 text-xs text-ok-700"><CheckCircle2 className="h-3.5 w-3.5" />Uploaded <StatusBadge status={existing.status} /></p>}</div>
+        <div><p className="text-sm font-medium text-ink-900">{label}</p>{hint && <p className="text-xs text-ink-500">{hint}</p>}{existing && <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ok-700"><CheckCircle2 className="h-3.5 w-3.5" />Uploaded <StatusBadge status={existing.status} />{!['GOVERNMENT_ID_FRONT', 'GOVERNMENT_ID_BACK', 'SELFIE_LIVENESS', 'SELFIE_LIVENESS_VIDEO'].includes(kind) && <><button type="button" className="text-brand-700 underline" onClick={() => viewDocument('me', existing.id).catch((e) => setErr(e))}>View</button><button type="button" className="text-bad-600 underline" onClick={async () => { if (!window.confirm('Delete this file permanently?')) return; try { await deleteDocument('me', existing.id); onRemoved?.(); } catch (e) { setErr(e as ApiError); } }}>Delete</button></>}</p>}</div>
         <div><input ref={ref} type="file" accept="application/pdf,image/jpeg,image/png" capture={capture} className="sr-only" id={`up-${kind}`} onChange={(e) => pick(e.target.files?.[0])} />
           <label htmlFor={`up-${kind}`}><Button type="button" variant="secondary" size="sm" loading={busy} onClick={() => ref.current?.click()}><UpIcon className="h-4 w-4" />{existing ? 'Replace' : 'Upload'}</Button></label></div>
       </div>

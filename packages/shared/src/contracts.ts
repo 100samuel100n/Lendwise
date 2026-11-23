@@ -66,8 +66,13 @@ export const ResidencySchema = z.object({
 const ID_DOC_TYPES = ['PASSPORT', 'NATIONAL_ID_CARD', 'DRIVING_LICENCE', 'RESIDENCE_PERMIT', 'STATE_ID', 'PROVINCIAL_ID'] as const;
 const IdDocumentSchema = z.object({
   documentType: z.enum(ID_DOC_TYPES),
-  documentNumber: z.string().min(4).max(24), documentIssuingCountry: country, documentExpiry: iso, documentIssueDate: iso.optional(),
+  /** Required unless `keepExisting` is true (the details already saved for this draft are reused, so the customer does not retype them). */
+  documentNumber: z.string().min(4).max(24).optional(), documentIssuingCountry: country.optional(), documentExpiry: iso.optional(), documentIssueDate: iso.optional(),
   frontDocumentId: z.string().uuid(), backDocumentId: z.string().uuid().optional(),
+  keepExisting: z.boolean().optional(),
+}).superRefine((v, ctx) => {
+  if (v.keepExisting) return;
+  for (const k of ['documentNumber', 'documentIssuingCountry', 'documentExpiry'] as const) if (!v[k]) ctx.addIssue({ code: 'custom', path: [k], message: 'Required' });
 });
 /**
  * Identity step.
@@ -76,7 +81,9 @@ const IdDocumentSchema = z.object({
  */
 export const IdentitySchema = z.object({
   documentType: z.enum(ID_DOC_TYPES),
-  documentNumber: z.string().min(4).max(24), documentIssuingCountry: country, documentExpiry: iso, documentIssueDate: iso.optional(),
+  documentNumber: z.string().min(4).max(24).optional(), documentIssuingCountry: country.optional(), documentExpiry: iso.optional(), documentIssueDate: iso.optional(),
+  /** true ⇒ reuse the document number / national identifier already saved on this draft instead of asking for them again */
+  keepExisting: z.boolean().optional(),
   frontDocumentId: z.string().uuid(), backDocumentId: z.string().uuid().optional(),
   secondDocument: IdDocumentSchema.optional(),
   selfieDocumentId: z.string().uuid({ message: 'The facial check is required' }),
@@ -86,6 +93,9 @@ export const IdentitySchema = z.object({
   /** Sensitive national identifier — accepted ONLY on this step, tokenised into the vault immediately */
   nationalIdentifier: z.object({ type: z.string().max(30), value: z.string().min(4).max(30) }).optional(),
   mrzLines: z.array(z.string()).min(2).max(3).optional(),
+}).superRefine((v, ctx) => {
+  if (v.keepExisting) return;
+  for (const k of ['documentNumber', 'documentIssuingCountry', 'documentExpiry'] as const) if (!v[k]) ctx.addIssue({ code: 'custom', path: [k], message: 'Required' });
 });
 export const EmploymentSchema = z.object({
   status: z.enum(EMPLOYMENT_STATUSES), employmentType: z.enum(['FULL_TIME', 'PART_TIME', 'CONTRACT', 'TEMPORARY', 'ZERO_HOURS', 'OTHER']).optional(),

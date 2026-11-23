@@ -183,13 +183,37 @@ export class NotificationService {
   /** Render arbitrary template text with sample values for preview. */
   preview(text: string, vars: Record<string, string | number> = {}) { return this.render(text, { code: '123456', link: 'https://example.test/…', reference: 'APP-ABC123', dueDate: '1 Jan 2030', expiry: '1 Jan 2030', effective: '1 Jan 2030', what: 'a sign-in from a new device', ...vars }); }
 
-  list(userId: string, take = 30) {
-    return this.prisma.notification.findMany({ where: { userId }, orderBy: { createdAt: 'desc' }, take });
+  /** Inbox listing with optional filters. `filter`: 'unread' | 'read' | 'all'. */
+  async list(userId: string, opts: { take?: number; skip?: number; filter?: string; q?: string } = {}) {
+    const take = Math.min(Math.max(opts.take ?? 30, 1), 100);
+    const where: any = { userId, ...(opts.filter === 'unread' ? { readAt: null } : opts.filter === 'read' ? { readAt: { not: null } } : {}), ...(opts.q ? { OR: [{ title: { contains: opts.q, mode: 'insensitive' } }, { body: { contains: opts.q, mode: 'insensitive' } }] } : {}) };
+    return this.prisma.notification.findMany({ where, orderBy: { createdAt: 'desc' }, take, skip: opts.skip ?? 0 });
+  }
+  async summary(userId: string) {
+    const [total, unread] = await Promise.all([this.prisma.notification.count({ where: { userId } }), this.prisma.notification.count({ where: { userId, readAt: null } })]);
+    return { total, unread };
   }
   markRead(userId: string, id: string) {
     return this.prisma.notification.updateMany({ where: { id, userId }, data: { readAt: new Date() } });
   }
+  markUnread(userId: string, id: string) {
+    return this.prisma.notification.updateMany({ where: { id, userId }, data: { readAt: null } });
+  }
   markAllRead(userId: string) {
     return this.prisma.notification.updateMany({ where: { userId, readAt: null }, data: { readAt: new Date() } });
+  }
+  /** Removes inbox items only. The communication log and the audit trail keep their own (immutable) record of what was sent. */
+  async remove(userId: string, id: string) {
+    const r = await this.prisma.notification.deleteMany({ where: { id, userId } });
+    return { deleted: r.count };
+  }
+  async removeMany(userId: string, ids: string[]) {
+    const r = await this.prisma.notification.deleteMany({ where: { userId, id: { in: ids.slice(0, 200) } } });
+    return { deleted: r.count };
+  }
+  /** scope: 'read' deletes only items already read; 'all' deletes the whole inbox. */
+  async clear(userId: string, scope: 'read' | 'all') {
+    const r = await this.prisma.notification.deleteMany({ where: { userId, ...(scope === 'read' ? { readAt: { not: null } } : {}) } });
+    return { deleted: r.count };
   }
 }

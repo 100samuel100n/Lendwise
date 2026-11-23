@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { createHash } from 'node:crypto';
-import { APPLICATION_STEPS, COUNTRY_BY_CODE, STEP_SCHEMAS, ProductConfig, collateralRequirement } from '@lending/shared';
+import { APPLICATION_STEPS, COLLATERAL_TYPES, COUNTRY_BY_CODE, STEP_SCHEMAS, ProductConfig, collateralRequirement } from '@lending/shared';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { OutboxService } from '../audit/outbox.service';
@@ -94,7 +94,7 @@ export class ApplicationsService {
       documents: documentRequirements(cfg, facts, idRules), acceptedIdDocuments: c.idDocuments,
       identifiers: c.identifiers.filter((i) => i.collectAt === 'IDENTITY_STEP' && (!i.restrictedPurpose || (idRules.permittedRestrictedIdentifiers ?? []).includes(i.type))).map((i) => ({ type: i.type, label: i.label, note: i.note })),
       idPairRule: { primary: ID_PRIMARY_TYPES.filter((t) => (c.idDocuments as string[]).includes(t)), second: ID_SECOND_TYPES.filter((t) => (c.idDocuments as string[]).includes(t)) }, identityWaiver: (app.answers.find((x) => x.stepKey === 'IDENTITY_WAIVER')?.data as any) ?? null,
-      collateral: { ...collateralRequirement(cfg, num(app.amountMinor)), types: (cfg.collateralTypes ?? []) as string[], maxLtvPct: cfg.maxLtvPct ?? null, thresholdMinor: cfg.collateralThresholdMinor ?? null },
+      collateral: { ...collateralRequirement(cfg, num(app.amountMinor)), types: [...COLLATERAL_TYPES] as string[], preferredTypes: (cfg.collateralTypes ?? []) as string[], maxLtvPct: cfg.maxLtvPct ?? null, thresholdMinor: cfg.collateralThresholdMinor ?? null },
       consents, minAge: profile?.minCustomerAge ?? 18, regionLabel: c.regionLabel, regions: c.regions, aprName: c.aprName,
       automatedDecisioning: (profile?.automatedDecisioning as any) ?? null, humanReviewRight: !!((profile?.automatedDecisioning as any)?.humanReviewRight),
     };
@@ -154,14 +154,31 @@ export class ApplicationsService {
         } else if (!waived) throw new DomainError('SECOND_DOCUMENT_REQUIRED', 'Please provide a second identity document (ID plus driving licence, or ID plus passport). If you cannot, tell us and an administrator can let you continue with what you have.', 422);
         const owned = await this.prisma.document.count({ where: { id: { in: [d.frontDocumentId, d.backDocumentId, d.secondDocument?.frontDocumentId, d.secondDocument?.backDocumentId].filter(Boolean) as string[] }, ownerCustomerId: cid, deletedAt: null } });
         if (owned !== [d.frontDocumentId, d.backDocumentId, d.secondDocument?.frontDocumentId, d.secondDocument?.backDocumentId].filter(Boolean).length) throw new DomainError('DOCUMENT_NOT_FOUND', 'One of the document images could not be found. Please scan it again.', 422);
-        const r = await this.customers.recordIdentity(auth, meta, { customerId: cid, applicationId: id, country: app.country, region: app.region, category: app.product.category, documentType: d.documentType, documentNumber: d.documentNumber, issuingCountry: d.documentIssuingCountry, expiryDate: d.documentExpiry, issueDate: d.documentIssueDate, nationalIdentifier: d.nationalIdentifier });
-        await this.fraud.fingerprint(id, r.identifierBlindIndex).catch(() => undefined);
+        // Resume support: when the customer comes back to this draft and changes nothing, the document number and national identifier saved the
+        // first time are reused. They are never asked for again (and never re-tokenised into the vault) unless the customer chooses to replace them.
+        const priorId = app.answers.find((x) => x.stepKey === 'IDENTITY')?.data as any;
+        const keep = !!d.keepExisting && !!priorId?.identityRecordId && priorId.documentType === d.documentType;
+        if (d.keepExisting && !keep) throw new DomainError('NOTHING_TO_KEEP', 'There are no saved identity details to reuse for this document. Please enter them again.', 422);
+        let r: { record: any; identifierBlindIndex: string | null };
+        if (keep) {
+          const rec = await this.prisma.identityRecord.findFirst({ where: { id: priorId.identityRecordId, customerId: cid } });
+          if (!rec) throw new DomainError('NOTHING_TO_KEEP', 'The saved identity details could not be found. Please enter them again.', 422);
+          r = { record: rec, identifierBlindIndex: null };
+        } else {
+          r = await this.customers.recordIdentity(auth, meta, { customerId: cid, applicationId: id, country: app.country, region: app.region, category: app.product.category, documentType: d.documentType, documentNumber: d.documentNumber!, issuingCountry: d.documentIssuingCountry!, expiryDate: d.documentExpiry!, issueDate: d.documentIssueDate, nationalIdentifier: d.nationalIdentifier });
+          await this.fraud.fingerprint(id, r.identifierBlindIndex).catch(() => undefined);
+        }
         let second: any = null;
         if (d.secondDocument) {
-          const r2 = await this.customers.recordIdentity(auth, meta, { customerId: cid, applicationId: id, country: app.country, region: app.region, category: app.product.category, documentType: d.secondDocument.documentType, documentNumber: d.secondDocument.documentNumber, issuingCountry: d.secondDocument.documentIssuingCountry, expiryDate: d.secondDocument.documentExpiry, issueDate: d.secondDocument.documentIssueDate, secondary: true });
-          second = { documentType: d.secondDocument.documentType, documentIssuingCountry: d.secondDocument.documentIssuingCountry, documentExpiry: d.secondDocument.documentExpiry, frontDocumentId: d.secondDocument.frontDocumentId, backDocumentId: d.secondDocument.backDocumentId, identityRecordId: r2.record.id, documentNumberMask: r2.record.documentNumberMask };
+          const keep2 = !!d.secondDocument.keepExisting && !!priorId?.secondDocument?.identityRecordId && priorId.secondDocument.documentType === d.secondDocument.documentType;
+          if (d.secondDocument.keepExisting && !keep2) throw new DomainError('NOTHING_TO_KEEP', 'There are no saved details for the second document. Please enter them again.', 422);
+          if (keep2) second = { ...priorId.secondDocument, frontDocumentId: d.secondDocument.frontDocumentId, backDocumentId: d.secondDocument.backDocumentId };
+          else {
+            const r2 = await this.customers.recordIdentity(auth, meta, { customerId: cid, applicationId: id, country: app.country, region: app.region, category: app.product.category, documentType: d.secondDocument.documentType, documentNumber: d.secondDocument.documentNumber!, issuingCountry: d.secondDocument.documentIssuingCountry!, expiryDate: d.secondDocument.documentExpiry!, issueDate: d.secondDocument.documentIssueDate, secondary: true });
+            second = { documentType: d.secondDocument.documentType, documentIssuingCountry: d.secondDocument.documentIssuingCountry, documentExpiry: d.secondDocument.documentExpiry, frontDocumentId: d.secondDocument.frontDocumentId, backDocumentId: d.secondDocument.backDocumentId, identityRecordId: r2.record.id, documentNumberMask: r2.record.documentNumberMask };
+          }
         }
-        stored = { documentType: d.documentType, documentIssuingCountry: d.documentIssuingCountry, documentExpiry: d.documentExpiry, frontDocumentId: d.frontDocumentId, backDocumentId: d.backDocumentId, selfieDocumentId: d.selfieDocumentId, mrzLines: d.mrzLines, identityRecordId: r.record.id, documentNumberMask: r.record.documentNumberMask, identifierType: r.record.identifierType, identifierMask: r.record.identifierMask, biometricConsentId: d.biometricConsentId, livenessVideoDocumentId: d.livenessVideoDocumentId, livenessFrameDocumentIds: d.livenessFrameDocumentIds, secondDocument: second, singleDocumentWaived: !second && waived };
+        stored = { documentType: d.documentType, documentIssuingCountry: keep ? priorId.documentIssuingCountry : d.documentIssuingCountry, documentExpiry: keep ? priorId.documentExpiry : d.documentExpiry, frontDocumentId: d.frontDocumentId, backDocumentId: d.backDocumentId, selfieDocumentId: d.selfieDocumentId, mrzLines: d.mrzLines ?? (keep ? priorId.mrzLines : undefined), identityRecordId: r.record.id, documentNumberMask: r.record.documentNumberMask, identifierType: r.record.identifierType, identifierMask: r.record.identifierMask, biometricConsentId: d.biometricConsentId, livenessVideoDocumentId: d.livenessVideoDocumentId, livenessFrameDocumentIds: d.livenessFrameDocumentIds, secondDocument: second, singleDocumentWaived: !second && waived };
         break;
       }
       case 'EMPLOYMENT': {
@@ -184,6 +201,9 @@ export class ApplicationsService {
         if (d.bank) {
           const b = await this.customers.addBankAccount(auth, meta, cid, { holderName: d.bank.holderName, country: d.bank.country, currency: cur, accountIdentifier: d.bank.accountIdentifier, routing: d.bank.routing, bankName: d.bank.bankName });
           stored = { ...d, bank: { bankAccountId: b.id, last4: b.last4, holderName: b.holderName } };
+        } else {
+          const prevBank = (app.answers.find((x) => x.stepKey === 'FINANCIAL_PROFILE')?.data as any)?.bank;
+          if (prevBank) stored = { ...d, bank: prevBank }; // keep the account chosen earlier
         }
         break;
       }
@@ -203,9 +223,10 @@ export class ApplicationsService {
         const ids = [...new Set<string>(d.assetIds)];
         const rows = await this.prisma.collateralAsset.findMany({ where: { id: { in: ids }, ownerCustomerId: cid, status: { in: ['PENDING', 'ACTIVE'] } }, select: { id: true, type: true } });
         if (rows.length !== ids.length) throw new DomainError('ASSET_NOT_FOUND', 'One of the selected assets could not be found. Please declare it again.', 422);
-        const allowed = (cfg.collateralTypes ?? []) as string[];
-        if (allowed.length && rows.some((r) => !allowed.includes(r.type))) throw new DomainError('ASSET_TYPE_NOT_ACCEPTED', 'One of the assets is not a type this loan accepts', 422);
-        stored = { assetIds: ids };
+        // The product's own types are the PRIMARY security. Any other type can be pledged as ADDITIONAL security, but at least one primary asset is required.
+        const preferred = (cfg.collateralTypes ?? []) as string[];
+        if (preferred.length && !rows.some((r) => preferred.includes(r.type))) throw new DomainError('PRIMARY_ASSET_REQUIRED', `Include at least one ${preferred.map((t) => t.replace(/_/g, ' ').toLowerCase()).join(' or ')} — that is the main security this loan is written against. Other assets can be added alongside it.`, 422);
+        stored = { assetIds: ids, primaryAssetIds: rows.filter((r) => !preferred.length || preferred.includes(r.type)).map((r) => r.id) };
         break;
       }
       case 'COMPLIANCE_CHECKS': {
@@ -291,7 +312,9 @@ export class ApplicationsService {
   }
 
   // ---------------------------------------------------------------- submit (step 12)
-  async submit(auth: AuthContext, meta: RequestMeta, id: string, signatureId: string) {
+  async submit(auth: AuthContext, meta: RequestMeta, id: string, signatureId?: string) {
+    // the customer may have signed earlier (and come back to this draft in a new tab/session): fall back to their latest signature on THIS application
+    if (!signatureId) signatureId = (await this.prisma.agreementSignature.findFirst({ where: { signerUserId: auth.user.id, document: { applicationId: id, customerId: auth.customerId } }, orderBy: { signedAt: 'desc' }, select: { id: true } }))?.id ?? '';
     const app = await this.own(auth, id);
     if (app.status !== 'DRAFT') throw new DomainError('NOT_EDITABLE', 'This application has already been submitted', 409);
     const needColl = collateralRequirement(await this.products.configByVersion(app.productVersionId), num(app.amountMinor)).required;

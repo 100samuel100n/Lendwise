@@ -97,31 +97,67 @@ export class MfaService {
   }
 
   // ---------- Passkeys (WebAuthn) ----------
-  private get origins() { return this.cfg.WEBAUTHN_ORIGINS; }
+  private get origins(): string[] {
+    const list = [...this.cfg.WEBAUTHN_ORIGINS];
+    // local development: also accept the dev server on localhost so a passkey can be added without editing env files
+    if (this.cfg.NODE_ENV !== 'production') list.push('http://localhost:3000', 'http://localhost:4000');
+    return list;
+  }
 
-  async passkeyRegisterOptions(userId: string, email: string) {
+  /**
+   * The Relying Party ID MUST be the hostname (or a registrable parent of it) of the page that calls WebAuthn — otherwise the browser
+   * refuses with: The RP ID "localhost" is invalid for this domain. We therefore derive it from the real origin instead of trusting a
+   * static RP_ID: use RP_ID when it really is the host (or a parent domain of the host); otherwise fall back to the host itself.
+   * `origin` is only honoured when it is on the WEBAUTHN_ORIGINS allow-list.
+   */
+  rp(origin?: string): { rpID: string; origin: string } {
+    const allowed = this.origins;
+    const o = origin && allowed.includes(origin) ? origin : allowed[0];
+    const host = new URL(o).hostname;
+    const configured = (this.cfg.RP_ID ?? '').trim().toLowerCase();
+    const rpID = configured && (host === configured || host.endsWith(`.${configured}`)) ? configured : host;
+    return { rpID, origin: o };
+  }
+
+  /** The kinds of passkey a person can add. Every kind still requires user verification (biometric / PIN). */
+  static readonly PASSKEY_KINDS = {
+    DEVICE: { label: 'This device', attachment: 'platform' as const, resident: 'preferred' as const },              // Face ID, Touch ID, Windows Hello, Android biometrics
+    SECURITY_KEY: { label: 'Security key', attachment: 'cross-platform' as const, resident: 'discouraged' as const }, // USB / NFC / Bluetooth hardware key (YubiKey, Titan …)
+    PHONE: { label: 'Phone or tablet', attachment: 'cross-platform' as const, resident: 'required' as const },        // use a phone by scanning a QR code (hybrid / caBLE)
+    SYNCED: { label: 'Password manager', attachment: undefined, resident: 'required' as const },                      // iCloud Keychain, Google Password Manager, 1Password, Bitwarden …
+  };
+  async passkeyRegisterOptions(userId: string, email: string, opts: { origin?: string; kind?: keyof typeof MfaService.PASSKEY_KINDS } = {}) {
+    const kind = opts.kind && MfaService.PASSKEY_KINDS[opts.kind] ? opts.kind : 'DEVICE';
+    const spec = MfaService.PASSKEY_KINDS[kind];
+    const { rpID, origin } = this.rp(opts.origin);
     const existing = await this.prisma.mfaDevice.findMany({ where: { userId, kind: 'PASSKEY', revokedAt: null } });
     const options = await generateRegistrationOptions({
-      rpName: this.cfg.RP_NAME, rpID: this.cfg.RP_ID, userID: new TextEncoder().encode(userId), userName: email, attestationType: 'none',
+      rpName: this.cfg.RP_NAME, rpID, userID: new TextEncoder().encode(userId), userName: email, attestationType: 'none',
       excludeCredentials: existing.map((d) => ({ id: d.credentialId!, transports: d.transports as any })),
-      authenticatorSelection: { residentKey: 'preferred', userVerification: 'required' },
+      authenticatorSelection: { residentKey: spec.resident, userVerification: 'required', ...(spec.attachment ? { authenticatorAttachment: spec.attachment } : {}) },
     });
-    await this.redis.set(`pk:reg:${userId}`, options.challenge, 'EX', 300);
-    return options;
+    await this.redis.set(`pk:reg:${userId}`, JSON.stringify({ challenge: options.challenge, rpID, origin, kind }), 'EX', 300);
+    return { ...options, kind, kindLabel: spec.label };
   }
   async passkeyRegisterFinish(userId: string, response: any, label?: string) {
-    const expectedChallenge = await this.redis.get(`pk:reg:${userId}`);
-    if (!expectedChallenge) throw new DomainError('CHALLENGE_EXPIRED', 'Please start again', 422);
-    const v = await verifyRegistrationResponse({ response, expectedChallenge, expectedOrigin: this.origins, expectedRPID: this.cfg.RP_ID, requireUserVerification: true });
+    const raw = await this.redis.get(`pk:reg:${userId}`);
+    if (!raw) throw new DomainError('CHALLENGE_EXPIRED', 'Please start again', 422);
+    const ctx = JSON.parse(raw) as { challenge: string; rpID: string; origin: string; kind: keyof typeof MfaService.PASSKEY_KINDS };
+    const v = await verifyRegistrationResponse({ response, expectedChallenge: ctx.challenge, expectedOrigin: this.origins, expectedRPID: ctx.rpID, requireUserVerification: true });
     if (!v.verified || !v.registrationInfo) throw new DomainError('PASSKEY_INVALID', 'Passkey could not be verified', 422);
     const info = v.registrationInfo as any;
-    await this.prisma.mfaDevice.create({ data: { userId, kind: 'PASSKEY', label: label ?? 'Passkey', credentialId: Buffer.from(info.credentialID).toString('base64url'), publicKey: Buffer.from(info.credentialPublicKey).toString('base64url'), counter: BigInt(info.counter), transports: response?.response?.transports ?? [], verifiedAt: new Date() } });
+    const name = (label ?? '').trim().slice(0, 60) || MfaService.PASSKEY_KINDS[ctx.kind]?.label || 'Passkey';
+    await this.prisma.mfaDevice.create({ data: { userId, kind: 'PASSKEY', label: name, credentialId: Buffer.from(info.credentialID).toString('base64url'), publicKey: Buffer.from(info.credentialPublicKey).toString('base64url'), counter: BigInt(info.counter), transports: response?.response?.transports ?? [], verifiedAt: new Date() } });
     await this.prisma.user.update({ where: { id: userId }, data: { mfaEnrolledAt: new Date() } });
     await this.redis.del(`pk:reg:${userId}`);
   }
+  async renameDevice(userId: string, id: string, label: string) {
+    const r = await this.prisma.mfaDevice.updateMany({ where: { id, userId, revokedAt: null }, data: { label: label.trim().slice(0, 60) || 'Passkey' } });
+    if (!r.count) throw new DomainError('NOT_FOUND', 'Device not found', 404);
+  }
   async passkeyAuthOptions(userId: string, ctxKey: string) {
     const devs = await this.prisma.mfaDevice.findMany({ where: { userId, kind: 'PASSKEY', revokedAt: null, verifiedAt: { not: null } } });
-    const options = await generateAuthenticationOptions({ rpID: this.cfg.RP_ID, userVerification: 'required', allowCredentials: devs.map((d) => ({ id: d.credentialId!, transports: d.transports as any })) });
+    const options = await generateAuthenticationOptions({ rpID: this.rp().rpID, userVerification: 'required', allowCredentials: devs.map((d) => ({ id: d.credentialId!, transports: d.transports as any })) });
     await this.redis.set(`pk:auth:${ctxKey}`, options.challenge, 'EX', 300);
     return options;
   }
@@ -132,7 +168,7 @@ export class MfaService {
     if (!dev || dev.userId !== userId || dev.revokedAt) return false;
     try {
       const v = await verifyAuthenticationResponse({
-        response, expectedChallenge, expectedOrigin: this.origins, expectedRPID: this.cfg.RP_ID, requireUserVerification: true,
+        response, expectedChallenge, expectedOrigin: this.origins, expectedRPID: this.rp().rpID, requireUserVerification: true,
         authenticator: { credentialID: Buffer.from(dev.credentialId!, 'base64url'), credentialPublicKey: Buffer.from(dev.publicKey!, 'base64url'), counter: Number(dev.counter), transports: dev.transports as any },
       } as any);
       if (!v.verified) return false;
@@ -143,7 +179,7 @@ export class MfaService {
   }
 
   listDevices(userId: string) {
-    return this.prisma.mfaDevice.findMany({ where: { userId, revokedAt: null, verifiedAt: { not: null } }, select: { id: true, kind: true, label: true, createdAt: true, lastUsedAt: true } });
+    return this.prisma.mfaDevice.findMany({ where: { userId, revokedAt: null, verifiedAt: { not: null } }, select: { id: true, kind: true, label: true, transports: true, createdAt: true, lastUsedAt: true } });
   }
   async revokeDevice(userId: string, id: string) {
     const remaining = await this.prisma.mfaDevice.count({ where: { userId, revokedAt: null, verifiedAt: { not: null }, id: { not: id } } });

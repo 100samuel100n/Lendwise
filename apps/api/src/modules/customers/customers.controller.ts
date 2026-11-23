@@ -32,6 +32,11 @@ export class CustomersController {
   // ---------------- staff ----------------
   @Audience('STAFF') @Permissions('customer:read') @Get('admin/customers') search(@Query('q') q: string, @Query('skip') skip: string, @Auth() a: AuthContext) { return this.svc.search(a, q ?? '', 25, Math.max(0, Number(skip) || 0)); }
   @Audience('STAFF') @Permissions('customer:read') @Get('admin/customers/:id') view(@Param('id') id: string, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.svc.staffView(a, m, id); }
+  @Audience('STAFF') @Permissions('customer:read') @Get('admin/customers/:id/overview') overview(@Param('id') id: string, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.svc.overview(a, m, id); }
+  @Audience('STAFF') @Permissions('customer:update') @Put('admin/customers/:id/account-status')
+  accountStatus(@Param('id') id: string, @Body() b: { status: 'ACTIVE' | 'DISABLED'; reason: string }, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.svc.setAccountStatus(a, m, id, b.status === 'DISABLED' ? 'DISABLED' : 'ACTIVE', b.reason ?? '').then(() => ({ ok: true })); }
+  @Audience('STAFF') @Permissions('customer:update') @Post('admin/customers/:id/revoke-sessions')
+  revokeSessions(@Param('id') id: string, @Body() b: { sessionId?: string }, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.svc.revokeSessions(a, m, id, b?.sessionId); }
   @Audience('STAFF') @Permissions('identifier:reveal') @Post('admin/customers/:id/identity/:recordId/reveal') @StepUp(120)
   reveal(@Param('id') id: string, @Param('recordId') rid: string, @Body(z$(RevealSchema)) b: { reason: string; note: string }, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.svc.revealIdentifier(a, m, id, rid, b.reason, b.note); }
   @Audience('STAFF') @Permissions('customer:update') @Post('admin/customers/:id/vulnerability')

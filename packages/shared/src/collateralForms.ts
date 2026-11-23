@@ -118,6 +118,25 @@ export const COLLATERAL_FORMS: Record<string, CollateralForm> = {
   },
 };
 
+// Types used by catalogue products (buy-to-let, construction) that previously had no form, so they could never be declared.
+COLLATERAL_FORMS.INVESTMENT_PROPERTY = {
+  ...COLLATERAL_FORMS.RESIDENTIAL_PROPERTY,
+  label: 'Investment property', blurb: 'A property you rent out or hold as an investment (buy-to-let, holiday let, rental block).',
+  fields: [...COLLATERAL_FORMS.RESIDENTIAL_PROPERTY.fields.filter((f) => f.name !== 'occupancy'),
+    { name: 'occupancy', label: 'Occupancy', type: 'select', required: true, options: ['Rented to tenants', 'Vacant — to be let', 'Short-term / holiday let', 'Owner-occupied'] },
+    { name: 'monthlyRent', label: 'Monthly rent received or expected', type: 'money', required: true }],
+};
+COLLATERAL_FORMS.PROPERTY_UNDER_CONSTRUCTION = {
+  ...COLLATERAL_FORMS.LAND,
+  label: 'Property under construction', blurb: 'A building being built or substantially renovated on land you own.',
+  fields: [...COLLATERAL_FORMS.LAND.fields,
+    { name: 'completionPct', label: 'Estimated % complete', type: 'number', required: true },
+    { name: 'plannedCompletion', label: 'Planned completion date', type: 'date', required: true },
+    { name: 'buildCost', label: 'Total build cost (budget)', type: 'money', required: true }],
+  evidence: [...COLLATERAL_FORMS.LAND.evidence, { key: 'buildPlans', label: 'Approved building plans / permit', required: true, kind: 'COLLATERAL_DOCUMENT' }, { key: 'progress', label: 'Photo of current progress', required: true, kind: 'COLLATERAL_PHOTO' }],
+};
+
+
 /** Returns human-readable problems; an empty list means the declaration is complete. */
 export function checkCollateralDeclaration(type: string, details: Record<string, any> | undefined): string[] {
   const form = COLLATERAL_FORMS[type]; if (!form) return ['Unknown asset type'];

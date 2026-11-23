@@ -4,6 +4,7 @@ import { COLLATERAL_TYPES } from '@lending/shared';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { PolicyService } from '../authorization/policy.service';
+import { DocumentService } from '../documents/document.service';
 import { DomainError, dec, notFound, num, toDate } from '../../common/http';
 import type { AuthContext, RequestMeta } from '../../common/types';
 
@@ -17,7 +18,7 @@ const VALUATION_METHODS = ['FULL_APPRAISAL', 'DESKTOP', 'AVM', 'INDEX', 'MARKET_
  */
 @Injectable()
 export class CollateralService {
-  constructor(private readonly prisma: PrismaService, private readonly audit: AuditService, private readonly policy: PolicyService) {}
+  constructor(private readonly prisma: PrismaService, private readonly audit: AuditService, private readonly policy: PolicyService, private readonly docs: DocumentService) {}
 
   private view(a: any) {
     const v = a.valuations?.[0];
@@ -30,10 +31,39 @@ export class CollateralService {
   private include = { valuations: { orderBy: { valuationDate: 'desc' as const }, take: 1 }, liens: true };
 
   // ------------------------------------------------------------------ customer
+  /** The customer's assets, each with the applications it is currently put forward for (so "Your assets" and an application's Security step stay linked). */
   async mine(customerId: string) {
     const rows = await this.prisma.collateralAsset.findMany({ where: { ownerCustomerId: customerId }, include: this.include, orderBy: { createdAt: 'desc' } });
-    return rows.map((a) => this.view(a));
+    const answers = await this.prisma.applicationAnswer.findMany({ where: { stepKey: 'COLLATERAL', application: { customerId } }, select: { data: true, application: { select: { id: true, reference: true, status: true } } } });
+    const usedIn = new Map<string, { id: string; reference: string; status: string }[]>();
+    for (const a of answers) for (const id of (((a.data as any)?.assetIds ?? []) as string[])) usedIn.set(id, [...(usedIn.get(id) ?? []), a.application]);
+    return rows.map((a) => ({ ...this.view(a), usedIn: usedIn.get(a.id) ?? [] }));
   }
+
+  /**
+   * A customer deletes an asset they declared. Allowed only while it is still PENDING (not verified/active), has no lien, and is not part of a
+   * submitted application. Draft applications that listed it are updated (their Security step becomes incomplete again). Photos and documents
+   * uploaded for it are permanently deleted from storage too.
+   */
+  async removeMine(customerId: string, assetId: string) {
+    const asset = await this.prisma.collateralAsset.findFirst({ where: { id: assetId, ownerCustomerId: customerId }, include: { liens: true } });
+    if (!asset) throw notFound('Asset');
+    if (asset.status !== 'PENDING') throw new DomainError('ASSET_LOCKED', 'This asset has been verified or is already securing a loan, so it cannot be deleted here. Message us if it is wrong.', 409);
+    if (asset.liens.some((l) => !l.releasedAt)) throw new DomainError('ASSET_HAS_LIEN', 'This asset is attached to an application or loan and cannot be deleted.', 409);
+    const links = await this.prisma.applicationAnswer.findMany({ where: { stepKey: 'COLLATERAL', application: { customerId } }, include: { application: { select: { id: true, status: true, completedSteps: true } } } });
+    const using = links.filter((l) => (((l.data as any)?.assetIds ?? []) as string[]).includes(assetId));
+    if (using.some((l) => l.application.status !== 'DRAFT')) throw new DomainError('ASSET_IN_SUBMITTED_APPLICATION', 'This asset is part of a submitted application and cannot be deleted.', 409);
+    const evidence = (((asset.details as any)?.evidence ?? []) as { documentId?: string }[]).map((e) => e.documentId).filter(Boolean) as string[];
+    for (const docId of evidence) await this.docs.purge(docId, { id: customerId, type: 'CUSTOMER' }, 'asset deleted by customer');
+    await this.prisma.$transaction([
+      ...using.map((l) => this.prisma.applicationAnswer.update({ where: { id: l.id }, data: { data: { ...(l.data as any), assetIds: (((l.data as any).assetIds ?? []) as string[]).filter((x) => x !== assetId), primaryAssetIds: (((l.data as any).primaryAssetIds ?? []) as string[]).filter((x) => x !== assetId) } } })),
+      ...using.map((l) => this.prisma.application.update({ where: { id: l.application.id }, data: { completedSteps: l.application.completedSteps.filter((k) => k !== 'COLLATERAL') } })),
+      this.prisma.collateralAsset.delete({ where: { id: assetId } }),
+    ]);
+    await this.audit.record({ event: 'COLLATERAL_DELETED_BY_CUSTOMER', actorType: 'CUSTOMER', actorId: customerId, customerId, resource: 'collateral_asset', resourceId: assetId, action: 'DELETE', details: { type: asset.type, filesRemoved: evidence.length } });
+    return { ok: true, filesRemoved: evidence.length };
+  }
+
   /** A customer can DECLARE an asset they intend to pledge. It stays PENDING until staff verify evidence and value it. */
   async declare(customerId: string, country: string, d: { type: string; description: string; details?: Record<string, unknown>; insuranceExpiry?: string }) {
     if (!(COLLATERAL_TYPES as readonly string[]).includes(d.type)) throw new DomainError('INVALID_TYPE', 'Unknown asset type', 422);

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Put, Get, Param, Post, Query } from '@nestjs/common';
 import { Audience, Auth, Meta, Permissions, StepUp } from '../../common/decorators';
 import { AgreementsService } from './agreements.service';
 import type { AuthContext, RequestMeta } from '../../common/types';
@@ -18,6 +18,9 @@ export class AgreementsController {
   @Audience('STAFF') @Permissions('template:read') @Get('admin/templates') list(@Query() q: any) { return this.svc.listTemplates(q); }
   @Audience('STAFF') @Permissions('template:read') @Get('admin/templates/:id') get(@Param('id') id: string) { return this.svc.getTemplate(id); }
   @Audience('STAFF') @Permissions('template:write') @Post('admin/templates') draft(@Body() b: any, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.svc.saveDraft(a, m, b); }
+  @Audience('STAFF') @Permissions('template:write') @Put('admin/templates/:id') edit(@Param('id') id: string, @Body() b: any, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.svc.updateTemplate(a, m, id, b ?? {}); }
+  @Audience('STAFF') @Permissions('template:approve') @Post('admin/templates/:id/retire') @StepUp() retire(@Param('id') id: string, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.svc.retireTemplate(a, m, id); }
+  @Audience('STAFF') @Permissions('template:write') @Delete('admin/templates/:id') @StepUp() remove(@Param('id') id: string, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.svc.deleteTemplate(a, m, id); }
   @Audience('STAFF') @Permissions('template:approve') @Post('admin/templates/:id/approve') @StepUp()
   approve(@Param('id') id: string, @Body() b: { legalReviewRef: string }, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.svc.approve(a, m, id, b.legalReviewRef); }
   @Audience('STAFF') @Permissions('template:read') @Post('admin/templates/:id/preview') preview(@Param('id') id: string, @Body() b: { vars: Record<string, unknown> }) { return this.svc.preview(id, b.vars ?? {}); }

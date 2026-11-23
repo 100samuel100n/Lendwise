@@ -97,6 +97,44 @@ export class AgreementsService {
     await this.audit.record({ event: 'TEMPLATE_DRAFTED', ...this.audit.fromAuth(auth, meta), resource: 'document_template', resourceId: t.id, action: 'CREATE', details: { key: d.key, version: t.version } });
     return t;
   }
+  /**
+   * Edit a template.
+   *  - DRAFT / IN_REVIEW: edited in place; an IN_REVIEW template goes back to DRAFT so the reviewer sees the new text.
+   *  - APPROVED / RETIRED: NEVER changed in place — signed agreements re-render from the exact approved text and must keep matching their hash.
+   *    The edit is saved as a NEW draft version instead (returned with `newVersion: true`), which then goes through approval again.
+   */
+  async updateTemplate(auth: AuthContext, meta: RequestMeta, id: string, d: { content?: string; requiredVariables?: string[]; effectiveFrom?: string | null; productCategory?: string | null; region?: string | null }) {
+    const t = await this.prisma.documentTemplate.findUnique({ where: { id } });
+    if (!t) throw notFound('Template');
+    if (d.content !== undefined) { try { hb.precompile(d.content); } catch (e) { throw new DomainError('TEMPLATE_SYNTAX', `Template syntax error: ${(e as Error).message}`, 422); } }
+    if (t.status === 'DRAFT' || t.status === 'IN_REVIEW') {
+      const u = await this.prisma.documentTemplate.update({ where: { id }, data: { ...(d.content !== undefined ? { content: d.content } : {}), ...(d.requiredVariables ? { requiredVariables: d.requiredVariables } : {}), ...(d.effectiveFrom !== undefined ? { effectiveFrom: d.effectiveFrom ? new Date(d.effectiveFrom) : null } : {}), ...(d.productCategory !== undefined ? { productCategory: d.productCategory as any } : {}), ...(d.region !== undefined ? { region: d.region } : {}), status: 'DRAFT' } });
+      await this.audit.record({ event: 'TEMPLATE_EDITED', ...this.audit.fromAuth(auth, meta), resource: 'document_template', resourceId: id, action: 'UPDATE', details: { key: t.key, version: t.version } });
+      return { ...u, newVersion: false };
+    }
+    const last = await this.prisma.documentTemplate.findFirst({ where: { key: t.key, country: t.country, language: t.language }, orderBy: { version: 'desc' } });
+    const n = await this.prisma.documentTemplate.create({ data: { key: t.key, type: t.type, country: t.country, region: d.region !== undefined ? d.region : t.region, productCategory: (d.productCategory !== undefined ? d.productCategory : t.productCategory) as any, language: t.language, version: (last?.version ?? t.version) + 1, content: d.content ?? t.content, requiredVariables: d.requiredVariables ?? t.requiredVariables, effectiveFrom: d.effectiveFrom ? new Date(d.effectiveFrom) : null, createdBy: auth.user.id } });
+    await this.audit.record({ event: 'TEMPLATE_NEW_VERSION_FROM_EDIT', ...this.audit.fromAuth(auth, meta), resource: 'document_template', resourceId: n.id, action: 'CREATE', details: { key: t.key, from: t.version, to: n.version } });
+    return { ...n, newVersion: true };
+  }
+  async retireTemplate(auth: AuthContext, meta: RequestMeta, id: string) {
+    const t = await this.prisma.documentTemplate.findUnique({ where: { id } });
+    if (!t) throw notFound('Template');
+    await this.prisma.documentTemplate.update({ where: { id }, data: { status: 'RETIRED' } });
+    await this.audit.record({ event: 'TEMPLATE_RETIRED', ...this.audit.fromAuth(auth, meta), resource: 'document_template', resourceId: id, action: 'UPDATE', details: { key: t.key, version: t.version } });
+    return { ok: true };
+  }
+  /** Permanently delete a template version. Refused while it is live (APPROVED) or once any customer document was generated from it. */
+  async deleteTemplate(auth: AuthContext, meta: RequestMeta, id: string) {
+    const t = await this.prisma.documentTemplate.findUnique({ where: { id } });
+    if (!t) throw notFound('Template');
+    if (t.status === 'APPROVED') throw new DomainError('TEMPLATE_LIVE', 'This template is live. Retire it first, then delete it.', 409);
+    const used = await this.prisma.generatedDocument.count({ where: { templateId: id } });
+    if (used) { if (t.status !== 'RETIRED') await this.prisma.documentTemplate.update({ where: { id }, data: { status: 'RETIRED' } }); throw new DomainError('TEMPLATE_IN_USE', `${used} customer document(s) were generated from this version, so it must be kept as a legal record. It has been retired instead.`, 409); }
+    await this.prisma.documentTemplate.delete({ where: { id } });
+    await this.audit.record({ event: 'TEMPLATE_DELETED', ...this.audit.fromAuth(auth, meta), resource: 'document_template', resourceId: id, action: 'DELETE', details: { key: t.key, version: t.version, status: t.status } });
+    return { ok: true };
+  }
   async approve(auth: AuthContext, meta: RequestMeta, id: string, legalReviewRef: string) {
     const t = await this.prisma.documentTemplate.findUnique({ where: { id } });
     if (!t) throw notFound('Template');

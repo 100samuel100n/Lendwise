@@ -25,6 +25,19 @@ export class StaffController {
   @Post('staff/:id/offboard') @Permissions('iam:offboard') @StepUp()
   offboard(@Param('id') id: string, @Body() b: { reason: string }, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.staff.offboard(a, id, b.reason ?? 'offboarding', m).then(() => ({ ok: true })); }
 
+  // ---- richer access management
+  @Get('summary') @Permissions('iam:read') summary() { return this.staff.summary(); }
+  @Get('roles') @Permissions('iam:read') roles() { return this.staff.roleMatrix(); }
+  @Get('sessions') @Permissions('iam:read') sessions() { return this.staff.activeSessions(); }
+  @Get('login-activity') @Permissions('iam:read') logins(@Query() q: any) { return this.staff.loginActivity({ result: q.result, take: Number(q.take) || undefined, skip: Number(q.skip) || 0 }); }
+  @Get('staff/:id') @Permissions('iam:read') one(@Param('id') id: string, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.staff.detail(a, id, m); }
+  @Put('staff/:id') @Permissions('iam:manage_users') @StepUp()
+  edit(@Param('id') id: string, @Body() b: { fullName?: string; department?: string | null; managerId?: string | null }, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.staff.updateProfile(a, id, b ?? {}, m).then(() => ({ ok: true })); }
+  @Put('staff/:id/status') @Permissions('iam:manage_users') @StepUp()
+  status(@Param('id') id: string, @Body() b: { status: 'ACTIVE' | 'SUSPENDED'; reason: string }, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.staff.setStatus(a, id, b.status === 'SUSPENDED' ? 'SUSPENDED' : 'ACTIVE', b.reason ?? '', m).then(() => ({ ok: true })); }
+  @Post('staff/:id/revoke-sessions') @Permissions('iam:manage_users') @StepUp()
+  revokeSessions(@Param('id') id: string, @Body() b: { sessionId?: string }, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.staff.revokeSessions(a, id, b?.sessionId, m); }
+
   @Post('break-glass') @StepUp(120)
   start(@Body(z$(BreakGlass)) b: z.infer<typeof BreakGlass>, @Auth() a: AuthContext, @Meta() m: RequestMeta) {
     return this.staff.startBreakGlass(a, { ...b, permissions: b.permissions.filter((p) => (BREAK_GLASS_ALLOWED as string[]).includes(p)) }, m);

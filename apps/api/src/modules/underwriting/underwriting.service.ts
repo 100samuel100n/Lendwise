@@ -43,6 +43,15 @@ export class UnderwritingService {
   }
 
   /** Consolidated, ROLE-FILTERED underwriting view. AML/screening detail is visible only with aml:read. */
+  /** Where and how an application was started: IP, channel, device and best-effort location (from a sign-in or session on the same IP). */
+  private async submissionInfo(app: any) {
+    let location: string | null = null; let org: string | null = null;
+    if (app.ip) {
+      const e = await this.prisma.loginEvent.findFirst({ where: { ip: app.ip, geo: { not: null as any } }, orderBy: { createdAt: 'desc' }, select: { geo: true, geoCountry: true } });
+      const g: any = e?.geo; location = g ? [g.city, g.region, g.country].filter(Boolean).join(', ') || e?.geoCountry || null : null; org = g?.org ?? null;
+    }
+    return { ip: app.ip ?? null, location, network: org, channel: app.channel, deviceHash: app.deviceHash ? String(app.deviceHash).slice(0, 12) + '…' : null, startedAt: app.createdAt, submittedAt: app.submittedAt };
+  }
   async caseView(auth: AuthContext, meta: RequestMeta, applicationId: string) {
     const app = await this.prisma.application.findUnique({ where: { id: applicationId }, include: { product: true, customer: { include: { addresses: { where: { isCurrent: true } } } }, answers: true, underwritingCase: { include: { decisions: { orderBy: { createdAt: 'asc' } } } }, events: { orderBy: { createdAt: 'asc' } }, notes: { orderBy: { createdAt: 'desc' } }, guarantors: true } });
     if (!app) throw notFound('Application');
@@ -59,6 +68,7 @@ export class UnderwritingService {
     return {
       id: app.id, reference: app.reference, status: app.status, country: app.country, region: app.region, currency: app.currency, amountMinor: num(app.amountMinor), termPeriods: app.termPeriods, frequency: app.frequency, purpose: app.purpose,
       product: { id: app.productId, name: app.product.name, category: app.product.category }, riskFlags: canAml ? app.riskFlags : app.riskFlags.filter((f) => !f.startsWith('SCREENING') && f !== 'PEP_DECLARED'),
+      submission: await this.submissionInfo(app),
       customer: { id: app.customerId, name: `${app.customer.legalFirstName ?? ''} ${app.customer.legalLastName ?? ''}`.trim(), dateOfBirth: app.customer.dateOfBirth, identityStatus: app.customer.identityStatus, addressStatus: app.customer.addressStatus, vulnerable: app.customer.vulnerable, addresses: app.customer.addresses },
       answers, scores: scores.map((s) => ({ ...s })), credit, affordability: afford, complianceChecks: checks, verification, documents: docs, creditReports: reports, screening,
       case: app.underwritingCase ? { ...app.underwritingCase, decisions: app.underwritingCase.decisions.map((d) => ({ ...d, approvedAmountMinor: num(d.approvedAmountMinor), approvedRatePct: d.approvedRatePct ? dec(d.approvedRatePct) : null })) } : null,

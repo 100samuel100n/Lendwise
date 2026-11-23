@@ -69,7 +69,7 @@ const Schema = z.object({
   GOOGLE_CLIENT_ID: z.string().optional(),
   GOOGLE_CLIENT_SECRET: z.string().optional(),
 
-  RP_ID: z.string().default('localhost'),
+  RP_ID: z.string().default(''), // optional: leave empty to derive from the request origin (see MfaService.rp)
   RP_NAME: z.string().default('Meridian Credit'),
   /** Origins from which passkeys may be used — with a single URL this is just PUBLIC_WEB_URL */
   WEBAUTHN_ORIGINS: csv.default('https://lendwise-production-65e8c413.up.railway.app'),

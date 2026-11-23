@@ -110,7 +110,10 @@ export class AuthController {
   @Post('security/totp/start') totpStart(@Auth() a: AuthContext) { return this.mfa.totpStart(a.user.id, a.user.email); }
   @Post('security/totp/finish') async totpFinish(@Body() b: { deviceId: string; code: string }, @Auth() a: AuthContext) { return { backupCodes: await this.mfa.totpFinish(a.user.id, b.deviceId, b.code) }; }
   @Post('security/backup-codes') @StepUp() async backup(@Auth() a: AuthContext) { return { backupCodes: await this.mfa.regenerateBackupCodes(a.user.id) }; }
-  @Post('security/passkey/options') passkeyOptions(@Auth() a: AuthContext) { return this.mfa.passkeyRegisterOptions(a.user.id, a.user.email); }
+  /** body.kind: DEVICE (default) | SECURITY_KEY | PHONE | SYNCED — see MfaService.PASSKEY_KINDS */
+  @Post('security/passkey/options') passkeyOptions(@Body() b: { kind?: any }, @Req() req: Request, @Auth() a: AuthContext) { return this.mfa.passkeyRegisterOptions(a.user.id, a.user.email, { origin: req.headers.origin as string | undefined, kind: b?.kind }); }
+  @Get('security/passkey/kinds') passkeyKinds() { return Object.entries(MfaService.PASSKEY_KINDS).map(([kind, v]) => ({ kind, label: v.label })); }
+  @Post('security/devices/:id/rename') async renameDevice(@Param('id') id: string, @Body() b: { label: string }, @Auth() a: AuthContext) { await this.mfa.renameDevice(a.user.id, id, b?.label ?? ''); return { ok: true }; }
   @Post('security/passkey/finish') async passkeyFinish(@Body() b: { response: any; label?: string }, @Auth() a: AuthContext) { await this.mfa.passkeyRegisterFinish(a.user.id, b.response, b.label); return { ok: true }; }
   @Post('security/password') @StepUp()
   async changePw(@Body(z$(ChangePasswordSchema)) b: { currentPassword: string; newPassword: string }, @Auth() a: AuthContext) { await this.auth.changePassword(a.user.id, a.user.email, b.currentPassword, b.newPassword, a.session.id); return { ok: true }; }

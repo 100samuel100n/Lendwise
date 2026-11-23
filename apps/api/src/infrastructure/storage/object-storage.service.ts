@@ -66,10 +66,39 @@ export class ObjectStorage {
     return Buffer.concat(chunks);
   }
 
+  /**
+   * Permanently removes an object. Backblaze B2 buckets are ALWAYS versioned: a plain DeleteObject only adds a "hide" marker and the bytes
+   * stay stored (and billed) as a hidden version. So this lists every version and delete-marker of the key and deletes each by VersionId,
+   * then verifies the key is really gone. Throws if anything is left (e.g. an Object-Lock retention rule), so callers never report a
+   * deletion that did not happen.
+   */
   async delete(key: string, bucket = this.cfg.B2_BUCKET_DOCUMENTS): Promise<void> {
     if (this.local) return rm(this.localPath(bucket, key), { force: true });
-    const { DeleteObjectCommand } = await import('@aws-sdk/client-s3');
-    await (await this.client()).send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
+    const { ListObjectVersionsCommand, DeleteObjectCommand } = await import('@aws-sdk/client-s3');
+    const c = await this.client();
+    let keyMarker: string | undefined; let versionMarker: string | undefined; let removed = 0;
+    do {
+      const page: any = await c.send(new ListObjectVersionsCommand({ Bucket: bucket, Prefix: key, KeyMarker: keyMarker, VersionIdMarker: versionMarker }));
+      const targets = [...(page.Versions ?? []), ...(page.DeleteMarkers ?? [])].filter((v: any) => v.Key === key);
+      for (const v of targets) { await c.send(new DeleteObjectCommand({ Bucket: bucket, Key: key, VersionId: v.VersionId })); removed++; }
+      keyMarker = page.IsTruncated ? page.NextKeyMarker : undefined; versionMarker = page.IsTruncated ? page.NextVersionIdMarker : undefined;
+    } while (keyMarker);
+    if (!removed) await c.send(new DeleteObjectCommand({ Bucket: bucket, Key: key })); // unversioned S3-compatible target
+    const left = await this.versionsLeft(key, bucket);
+    if (left > 0) throw new Error(`STORAGE_DELETE_INCOMPLETE: ${left} version(s) of ${key} remain`);
+  }
+
+  /** Deletes several objects; returns the keys that could not be removed (caller decides what to do). */
+  async deleteMany(keys: string[], bucket = this.cfg.B2_BUCKET_DOCUMENTS): Promise<{ deleted: string[]; failed: { key: string; error: string }[] }> {
+    const deleted: string[] = []; const failed: { key: string; error: string }[] = [];
+    for (const k of keys) { try { await this.delete(k, bucket); deleted.push(k); } catch (e) { failed.push({ key: k, error: (e as Error).message }); } }
+    return { deleted, failed };
+  }
+
+  private async versionsLeft(key: string, bucket: string): Promise<number> {
+    const { ListObjectVersionsCommand } = await import('@aws-sdk/client-s3');
+    const page: any = await (await this.client()).send(new ListObjectVersionsCommand({ Bucket: bucket, Prefix: key, MaxKeys: 5 }));
+    return [...(page.Versions ?? []), ...(page.DeleteMarkers ?? [])].filter((v: any) => v.Key === key).length;
   }
 
   async exists(key: string, bucket = this.cfg.B2_BUCKET_DOCUMENTS): Promise<boolean> {

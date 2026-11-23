@@ -2,9 +2,9 @@
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { api } from '@lending/api-client';
-import { fmtDate } from '@lending/api-client';
+import { fmtDate, fmtDateTime } from '@lending/api-client';
 import { Button, Card, Input, PageHeader, Spinner, StatusBadge } from '@lending/ui';
-import { Search, Users } from 'lucide-react';
+import { MapPin, Search, ShieldCheck, Users } from 'lucide-react';
 
 const PAGE = 25;
 const initials = (n: string, e: string) => (n || e).split(/[\s@•]+/).filter(Boolean).slice(0, 2).map((x) => x[0]?.toUpperCase()).join('') || '?';
@@ -20,7 +20,7 @@ export default function Customers() {
   }, []);
   React.useEffect(() => { const t = setTimeout(() => load(q, 0), q ? 250 : 0); return () => clearTimeout(t); }, [q, load]);
   return (<>
-    <PageHeader title="Customers" subtitle="Everyone who has registered, newest first. Search by email, name, application reference or loan number. Every record view is audited." />
+    <PageHeader title="Customers" subtitle="Everyone who has registered, newest first. Search by email, name, application reference or loan number. Shows where each customer last signed in from. Every record view is audited." />
     <div className="relative mb-5 max-w-lg"><Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" aria-hidden /><Input autoFocus className="pl-10" placeholder="Search customers…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search customers" /></div>
     {err && <p className="mb-3 text-sm text-bad-600" role="alert">{err}</p>}
     <Card padded={false}>
@@ -29,8 +29,8 @@ export default function Customers() {
           {rows.map((r) => (
             <li key={r.id}><button type="button" onClick={() => router.push(`/admin/customers/${r.id}`)} className="group flex w-full items-center gap-4 px-5 py-3.5 text-left transition hover:bg-brand-50/50 focus:bg-brand-50/50 focus:outline-none">
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-brand-500 to-brand-800 text-sm font-semibold text-white shadow-sm">{initials(r.name, r.email)}</span>
-              <span className="min-w-0 flex-1"><span className="block truncate font-medium text-ink-900">{r.name || 'Not yet named'}{r.vulnerable && <span className="ml-2 rounded-full bg-brand-50 px-2 py-0.5 align-middle text-[10px] font-semibold uppercase tracking-wider text-brand-700 ring-1 ring-inset ring-brand-200">Vulnerable</span>}</span><span className="block truncate text-xs text-ink-500">{r.email}{r.country ? ` · ${r.country}` : ''} · joined {fmtDate(r.createdAt)}</span></span>
-              <span className="hidden text-right text-xs text-ink-500 sm:block"><span className="block tabular-nums">{r.applications} application{r.applications === 1 ? '' : 's'}</span><span className="block tabular-nums">{r.loans} loan{r.loans === 1 ? '' : 's'}</span></span>
+              <span className="min-w-0 flex-1"><span className="block truncate font-medium text-ink-900">{r.name || 'Not yet named'}{r.vulnerable && <span className="ml-2 rounded-full bg-brand-50 px-2 py-0.5 align-middle text-[10px] font-semibold uppercase tracking-wider text-brand-700 ring-1 ring-inset ring-brand-200">Vulnerable</span>}</span><span className="block truncate text-xs text-ink-500">{r.email}{r.country ? ` · ${r.country}` : ''} · joined {fmtDate(r.createdAt)}</span><span className="mt-0.5 flex flex-wrap items-center gap-x-3 text-[11px] text-ink-500"><span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3" />{r.lastLocation ?? 'Location unknown'}</span>{r.lastIp && <span className="font-mono">{r.lastIp}</span>}<span>{r.lastLoginAt ? `last seen ${fmtDateTime(r.lastLoginAt)}` : 'never signed in'}</span></span></span>
+              <span className="hidden text-right text-xs text-ink-500 sm:block"><span className="block tabular-nums">{r.applications} application{r.applications === 1 ? '' : 's'} · {r.loans} loan{r.loans === 1 ? '' : 's'}</span><span className="block tabular-nums">{r.documents} file{r.documents === 1 ? '' : 's'}</span><span className="inline-flex items-center gap-1"><ShieldCheck className={`h-3 w-3 ${r.mfa ? 'text-ok-600' : 'text-ink-300'}`} />{r.mfa ? 'MFA on' : 'No MFA'}{r.accountStatus && r.accountStatus !== 'ACTIVE' ? <span className="ml-1 font-semibold text-bad-600">· {String(r.accountStatus).toLowerCase()}</span> : null}</span></span>
               <span className="shrink-0"><StatusBadge status={r.identityStatus} /></span>
             </button></li>))}
         </ul>)}

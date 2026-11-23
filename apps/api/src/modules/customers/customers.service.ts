@@ -154,16 +154,89 @@ export class CustomersService {
 
   // ---------------- staff-facing ----------------
   /** Customer list. With no search text it lists the newest customers (so the page is useful on arrival); with text it searches email, surname, application reference and loan number. */
+  /** Compact location label from a stored geo JSON ({ city, region, country }) */
+  private place(g: any): string | null { if (!g) return null; const parts = [g.city, g.region, g.country].filter(Boolean); return parts.length ? parts.join(', ') : null; }
+
   async search(auth: AuthContext, q: string, take: number, skip = 0) {
     this.policy.assert(auth, 'customer:read');
     const term = q.trim();
     const where = term
       ? { OR: [{ user: { email: { contains: term, mode: 'insensitive' as const } } }, { legalLastName: { contains: term, mode: 'insensitive' as const } }, { legalFirstName: { contains: term, mode: 'insensitive' as const } }, { applications: { some: { reference: { contains: term, mode: 'insensitive' as const } } } }, { loans: { some: { loanNumber: { contains: term, mode: 'insensitive' as const } } } }] }
       : {};
-    const rows = await this.prisma.customerProfile.findMany({ where, include: { user: { select: { email: true, createdAt: true } }, _count: { select: { applications: true, loans: true } } }, orderBy: { createdAt: 'desc' }, take, skip });
-    return rows.map((r) => ({ id: r.id, name: `${r.legalFirstName ?? ''} ${r.legalLastName ?? ''}`.trim(), email: this.maskEmail(r.user.email), country: r.countryOfResidence, identityStatus: r.identityStatus, vulnerable: r.vulnerable, createdAt: r.createdAt, applications: r._count.applications, loans: r._count.loans }));
+    const rows = await this.prisma.customerProfile.findMany({ where, include: { user: { select: { id: true, email: true, createdAt: true, lastLoginAt: true, status: true, emailVerifiedAt: true, phoneVerifiedAt: true, mfaEnrolledAt: true, country: true } }, _count: { select: { applications: true, loans: true, documents: true } } }, orderBy: { createdAt: 'desc' }, take, skip });
+    // most recent sign-in (IP + location) per customer, in ONE query rather than one per row
+    const ids = rows.map((r) => r.userId);
+    const events = ids.length ? await this.prisma.loginEvent.findMany({ where: { userId: { in: ids }, result: { in: ['SUCCESS', 'MFA_SUCCESS'] } }, orderBy: { createdAt: 'desc' }, take: ids.length * 6, select: { userId: true, ip: true, geo: true, geoCountry: true, createdAt: true } }) : [];
+    const last = new Map<string, (typeof events)[number]>(); for (const e of events) if (e.userId && !last.has(e.userId)) last.set(e.userId, e);
+    return rows.map((r) => { const e = last.get(r.userId); return {
+      id: r.id, name: `${r.legalFirstName ?? ''} ${r.legalLastName ?? ''}`.trim(), email: this.maskEmail(r.user.email), country: r.countryOfResidence, identityStatus: r.identityStatus, addressStatus: r.addressStatus, vulnerable: r.vulnerable,
+      createdAt: r.createdAt, applications: r._count.applications, loans: r._count.loans, documents: r._count.documents,
+      accountStatus: r.user.status, emailVerified: !!r.user.emailVerifiedAt, phoneVerified: !!r.user.phoneVerifiedAt, mfa: !!r.user.mfaEnrolledAt,
+      lastLoginAt: r.user.lastLoginAt, lastIp: e?.ip ?? null, lastLocation: this.place(e?.geo) ?? e?.geoCountry ?? null,
+    }; });
   }
   private maskEmail(e: string) { return e.replace(/^(.{2}).*(@.*)$/, '$1•••$2'); }
+
+  /**
+   * Everything staff need on one customer: contact + location, sign-in sessions and history (IP, location, device), applications (with the IP they
+   * were started from), loans, bank accounts (masked), verification cases, consents and file counts. Viewing is audited.
+   */
+  async overview(auth: AuthContext, meta: RequestMeta, customerId: string) {
+    const p = await this.prisma.customerProfile.findUnique({ where: { id: customerId }, include: { user: true, addresses: { orderBy: { createdAt: 'desc' } }, bankAccounts: true, consents: { orderBy: { grantedAt: 'desc' }, take: 30 } } });
+    if (!p) throw notFound('Customer');
+    this.policy.assert(auth, 'customer:read', { country: p.countryOfResidence });
+    await this.audit.record({ event: 'CUSTOMER_OVERVIEW_VIEWED', ...this.audit.fromAuth(auth, meta), customerId, resource: 'customer_profile', resourceId: customerId, action: 'VIEW' });
+    const contact = !auth.roles.includes('AUDITOR');
+    const [sessions, logins, apps, loans, cases, docCount, notes] = await Promise.all([
+      this.prisma.session.findMany({ where: { userId: p.userId }, orderBy: { createdAt: 'desc' }, take: 25, select: { id: true, ip: true, geo: true, geoCountry: true, userAgent: true, createdAt: true, lastSeenAt: true, revokedAt: true, revokeReason: true, expiresAt: true, mfaVerifiedAt: true } }),
+      this.prisma.loginEvent.findMany({ where: { userId: p.userId }, orderBy: { createdAt: 'desc' }, take: 40, select: { id: true, result: true, ip: true, geo: true, geoCountry: true, userAgent: true, riskFlags: true, createdAt: true } }),
+      this.prisma.application.findMany({ where: { customerId }, orderBy: { createdAt: 'desc' }, take: 25, include: { product: { select: { name: true } } } }),
+      this.prisma.loan.findMany({ where: { customerId }, orderBy: { createdAt: 'desc' }, take: 25 }),
+      this.prisma.verificationCase.findMany({ where: { customerId }, orderBy: { createdAt: 'desc' }, take: 10, select: { id: true, reference: true, type: true, status: true, source: true, identityConfidence: true, createdAt: true, decidedAt: true } }),
+      this.prisma.document.count({ where: { ownerCustomerId: customerId, deletedAt: null } }),
+      this.prisma.notification.count({ where: { userId: p.userId } }),
+    ]);
+    // where was each application started from? best-effort: reuse the location of a sign-in from the same IP
+    const geoByIp = new Map<string, any>(); for (const l of logins) if (l.ip && l.geo && !geoByIp.has(l.ip)) geoByIp.set(l.ip, l.geo); for (const s2 of sessions) if (s2.ip && s2.geo && !geoByIp.has(s2.ip)) geoByIp.set(s2.ip, s2.geo);
+    const firstLogin = await this.prisma.loginEvent.findFirst({ where: { userId: p.userId }, orderBy: { createdAt: 'asc' }, select: { ip: true, geo: true, geoCountry: true, createdAt: true } });
+    const countries = [...new Set([...sessions.map((x) => x.geoCountry), ...logins.map((x) => x.geoCountry)].filter(Boolean))] as string[];
+    return {
+      id: p.id, userId: p.userId, name: `${p.legalFirstName ?? ''} ${p.middleName ?? ''} ${p.legalLastName ?? ''}`.replace(/\s+/g, ' ').trim(), kind: p.kind,
+      email: contact ? p.user.email : this.maskEmail(p.user.email), phone: contact ? p.user.phone : null, alternativePhone: contact ? p.alternativePhone : null,
+      dateOfBirth: p.dateOfBirth, countryOfBirth: p.countryOfBirth, citizenships: p.citizenships, countryOfResidence: p.countryOfResidence, maritalStatus: p.maritalStatus, residentialStatus: p.residentialStatus, preferredLanguage: p.preferredLanguage,
+      identityStatus: p.identityStatus, addressStatus: p.addressStatus, vulnerable: p.vulnerable, restrictedProcessing: p.restrictedProcessing,
+      account: { status: p.user.status, createdAt: p.user.createdAt, lastLoginAt: p.user.lastLoginAt, emailVerified: !!p.user.emailVerifiedAt, phoneVerified: !!p.user.phoneVerifiedAt, mfaEnrolled: !!p.user.mfaEnrolledAt, failedLogins: p.user.failedLoginCount, lockedUntil: p.user.lockedUntil },
+      registration: firstLogin ? { ip: firstLogin.ip, location: this.place(firstLogin.geo) ?? firstLogin.geoCountry, at: firstLogin.createdAt } : null,
+      signInCountries: countries, mismatchWithResidence: !!p.countryOfResidence && countries.some((c) => c !== p.countryOfResidence),
+      addresses: p.addresses.map((a) => ({ id: a.id, kind: a.kind, line1: a.line1, line2: a.line2, city: a.city, region: a.region, postalCode: a.postalCode, country: a.country, current: a.isCurrent, status: a.verificationStatus, since: a.residentSince, tenure: a.tenure })),
+      sessions: sessions.map((x) => ({ id: x.id, ip: x.ip, location: this.place(x.geo) ?? x.geoCountry, asn: (x.geo as any)?.org ?? null, device: x.userAgent, startedAt: x.createdAt, lastSeenAt: x.lastSeenAt, active: !x.revokedAt && x.expiresAt > new Date(), revokedAt: x.revokedAt, revokeReason: x.revokeReason, mfa: !!x.mfaVerifiedAt })),
+      logins: logins.map((x) => ({ id: x.id, result: x.result, ip: x.ip, location: this.place(x.geo) ?? x.geoCountry, device: x.userAgent, flags: x.riskFlags, at: x.createdAt })),
+      applications: apps.map((a) => ({ id: a.id, reference: a.reference, product: a.product?.name, status: a.status, amountMinor: Number(a.amountMinor), currency: a.currency, country: a.country, channel: a.channel, ip: a.ip, location: a.ip ? this.place(geoByIp.get(a.ip)) : null, startedAt: a.createdAt, submittedAt: a.submittedAt })),
+      loans: loans.map((l) => ({ id: l.id, loanNumber: l.loanNumber, status: l.status, currency: l.currency, country: l.country })),
+      bankAccounts: p.bankAccounts.map((b) => ({ id: b.id, holderName: b.holderName, bankName: b.bankName, last4: b.accountLast4, currency: b.currency, status: b.status, verifiedAt: b.verifiedAt })),
+      verificationCases: cases, consents: p.consents.map((c) => ({ id: c.id, purpose: c.purpose, granted: c.granted, at: c.grantedAt, withdrawnAt: c.withdrawnAt, ip: c.ip, channel: c.channel })),
+      counts: { documents: docCount, notifications: notes, applications: apps.length, loans: loans.length },
+    };
+  }
+
+  /** Suspend / re-enable the sign-in of a customer account. Suspending also signs them out everywhere. */
+  async setAccountStatus(auth: AuthContext, meta: RequestMeta, customerId: string, status: 'ACTIVE' | 'DISABLED', reason: string) {
+    this.policy.assert(auth, 'customer:update');
+    if (!reason || reason.trim().length < 10) throw new DomainError('REASON_REQUIRED', 'Record a reason (10+ characters)', 422);
+    const p = await this.prisma.customerProfile.findUnique({ where: { id: customerId } });
+    if (!p) throw notFound('Customer');
+    await this.prisma.user.update({ where: { id: p.userId }, data: { status, ...(status === 'ACTIVE' ? { failedLoginCount: 0, lockedUntil: null } : {}) } });
+    if (status === 'DISABLED') await this.prisma.session.updateMany({ where: { userId: p.userId, revokedAt: null }, data: { revokedAt: new Date(), revokeReason: 'ADMIN_SUSPENDED' } });
+    await this.audit.record({ event: status === 'DISABLED' ? 'CUSTOMER_ACCOUNT_SUSPENDED' : 'CUSTOMER_ACCOUNT_REINSTATED', ...this.audit.fromAuth(auth, meta), customerId, resource: 'user', resourceId: p.userId, action: 'UPDATE', reason });
+  }
+  async revokeSessions(auth: AuthContext, meta: RequestMeta, customerId: string, sessionId?: string) {
+    this.policy.assert(auth, 'customer:update');
+    const p = await this.prisma.customerProfile.findUnique({ where: { id: customerId } });
+    if (!p) throw notFound('Customer');
+    const r = await this.prisma.session.updateMany({ where: { userId: p.userId, revokedAt: null, ...(sessionId ? { id: sessionId } : {}) }, data: { revokedAt: new Date(), revokeReason: 'ADMIN_REVOKED' } });
+    await this.audit.record({ event: 'CUSTOMER_SESSIONS_REVOKED', ...this.audit.fromAuth(auth, meta), customerId, resource: 'user', resourceId: p.userId, action: 'UPDATE', details: { count: r.count, sessionId: sessionId ?? 'all' } });
+    return { revoked: r.count };
+  }
 
   async staffView(auth: AuthContext, meta: RequestMeta, customerId: string) {
     const p = await this.profile(customerId);

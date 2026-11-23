@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Post, Query, Res } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { z } from 'zod';
 import { Audience, Auth, Meta, Permissions, StepUp } from '../../common/decorators';
@@ -53,6 +53,7 @@ export class ExtensionsController {
 
   // ================================================================ customer: collateral
   @Audience('CUSTOMER') @Get('me/collateral') myCollateral(@Auth() a: AuthContext) { return this.collateral.mine(a.customerId!); }
+  @Audience('CUSTOMER') @Delete('me/collateral/:id') removeMyAsset(@Param('id') id: string, @Auth() a: AuthContext) { return this.collateral.removeMine(a.customerId!, id); }
   @Audience('CUSTOMER') @Post('me/collateral') declare(@Body(z$(Declare)) b: z.infer<typeof Declare>, @Auth() a: AuthContext) { return this.collateral.declare(a.customerId!, a.user.country ?? 'XX', b); }
 
   // ================================================================ customer: guarantors
@@ -114,6 +115,8 @@ export class ExtensionsController {
   @Audience('STAFF') @Permissions('template:read') @Get('admin/notification-templates') nList(@Auth() a: AuthContext, @Query() q: any) { return this.templates.list(a, q); }
   @Audience('STAFF') @Permissions('template:read') @Post('admin/notification-templates/preview') nPreview(@Body() b: { event: string; subject?: string; body: string }, @Auth() a: AuthContext) { return this.templates.preview(a, b); }
   @Audience('STAFF') @Permissions('template:write') @Post('admin/notification-templates') nCreate(@Body(z$(Tpl)) b: z.infer<typeof Tpl>, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.templates.create(a, m, b); }
+  @Audience('STAFF') @Permissions('template:write') @Put('admin/notification-templates/:id') nUpdate(@Param('id') id: string, @Body() b: { subject?: string | null; body?: string }, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.templates.update(a, m, id, b ?? {}); }
+  @Audience('STAFF') @Permissions('template:write') @Delete('admin/notification-templates/:id') @StepUp() nRemove(@Param('id') id: string, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.templates.remove(a, m, id); }
   @Audience('STAFF') @Permissions('template:write') @Post('admin/notification-templates/:id/submit') nSubmit(@Param('id') id: string, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.templates.submit(a, m, id); }
   @Audience('STAFF') @Permissions('template:approve') @Post('admin/notification-templates/:id/approve') @StepUp() nApprove(@Param('id') id: string, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.templates.approve(a, m, id); }
   @Audience('STAFF') @Permissions('template:approve') @Post('admin/notification-templates/:id/retire') @StepUp() nRetire(@Param('id') id: string, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.templates.retire(a, m, id); }

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Put } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { Auth } from '../../common/decorators';
 import { NotificationService } from './notification.service';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
@@ -7,7 +7,12 @@ import type { AuthContext } from '../../common/types';
 @Controller('me/notifications')
 export class NotificationController {
   constructor(private readonly svc: NotificationService, private readonly prisma: PrismaService) {}
-  @Get() list(@Auth() a: AuthContext) { return this.svc.list(a.user.id); }
+  @Get() list(@Auth() a: AuthContext, @Query() q: { take?: string; skip?: string; filter?: string; q?: string }) { return this.svc.list(a.user.id, { take: Number(q.take) || undefined, skip: Number(q.skip) || 0, filter: q.filter, q: q.q?.slice(0, 80) }); }
+  @Get('summary') summary(@Auth() a: AuthContext) { return this.svc.summary(a.user.id); }
+  @Post('delete') removeMany(@Body() b: { ids: string[] }, @Auth() a: AuthContext) { return this.svc.removeMany(a.user.id, Array.isArray(b?.ids) ? b.ids.map(String) : []); }
+  @Post('clear') clear(@Body() b: { scope?: 'read' | 'all' }, @Auth() a: AuthContext) { return this.svc.clear(a.user.id, b?.scope === 'all' ? 'all' : 'read'); }
+  @Post(':id/unread') unread(@Param('id') id: string, @Auth() a: AuthContext) { return this.svc.markUnread(a.user.id, id).then(() => ({ ok: true })); }
+  @Delete(':id') remove(@Param('id') id: string, @Auth() a: AuthContext) { return this.svc.remove(a.user.id, id); }
   @Post('read-all') readAll(@Auth() a: AuthContext) { return this.svc.markAllRead(a.user.id).then(() => ({ ok: true })); }
   @Post(':id/read') read(@Param('id') id: string, @Auth() a: AuthContext) { return this.svc.markRead(a.user.id, id).then(() => ({ ok: true })); }
   @Get('preferences') prefs(@Auth() a: AuthContext) { return this.prisma.notificationPreference.findMany({ where: { userId: a.user.id } }); }

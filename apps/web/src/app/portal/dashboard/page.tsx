@@ -1,8 +1,9 @@
 'use client';
 import Link from 'next/link';
 import { useApi, formatMoney, fmtDate } from '@lending/api-client';
-import { Alert, Badge, Button, Card, Empty, PageHeader, Spinner, Stat, StatusBadge } from '@lending/ui';
+import { Alert, Button, Card, Empty, PageHeader, Spinner, Stat, StatusBadge } from '@lending/ui';
 import { useMe } from '@/lib/portal/auth';
+import { NotificationList } from '@/components/portal/NotificationList';
 
 export default function Dashboard() {
   const { me } = useMe();
@@ -27,7 +28,7 @@ export default function Dashboard() {
         <Card title="Loans" actions={<Link className="text-sm text-brand-700" href="/portal/loans">View all</Link>} padded={false}>
           {!loans.data ? <Spinner /> : !active.length ? <Empty title="No active loans" /> : <ul className="divide-y divide-ink-100">{active.map((l) => <li key={l.id}><Link href={`/portal/loans/${l.id}`} className="flex items-center justify-between px-5 py-3 hover:bg-ink-50"><div><p className="text-sm font-medium">{l.product} <span className="text-ink-500">{l.loanNumber}</span></p><p className="text-xs text-ink-500">Outstanding {formatMoney(l.outstandingPrincipalMinor, l.currency)}</p></div><div className="text-right"><StatusBadge status={l.status} />{l.dpd > 0 && <p className="text-xs text-bad-600">{l.dpd} days overdue</p>}</div></Link></li>)}</ul>}
         </Card>
-        <Card title="Recent notifications" className="lg:col-span-2">{!notes.data?.length ? <p className="text-sm text-ink-500">Nothing new.</p> : <ul className="space-y-2 text-sm">{notes.data.slice(0, 5).map((n) => <li key={n.id} className="flex items-start gap-2">{!n.readAt && <Badge tone="info">New</Badge>}<span><strong>{n.title}</strong> — {n.body}</span></li>)}</ul>}</Card>
+        <Card title="Recent notifications" className="lg:col-span-2" padded={false} actions={<Link className="text-sm text-brand-700" href="/portal/notifications">Manage all</Link>}><NotificationList items={notes.data} reload={notes.reload} limit={5} compact /></Card>
       </div>
     </>
   );
