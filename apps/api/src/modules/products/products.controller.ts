@@ -7,6 +7,9 @@ import { RateLimiter } from '../../infrastructure/redis/redis.module';
 import { ProductsService } from './products.service';
 import type { AuthContext, RequestMeta } from '../../common/types';
 
+/** Editing an existing product: the product's code is fixed and is set from the product itself on the server, so a missing/invalid `code` in the submitted config must not block a save. */
+const ConfigKeepingCode = z.preprocess((v: any) => (v && typeof v === 'object' && !/^[A-Z0-9_]{3,60}$/.test(String(v.code ?? '')) ? { ...v, code: 'KEEP_EXISTING_CODE' } : v), ProductConfigSchema);
+
 @Controller()
 export class ProductsController {
   constructor(private readonly svc: ProductsService, private readonly limiter: RateLimiter) {}
@@ -31,7 +34,7 @@ export class ProductsController {
   @Audience('STAFF') @Permissions('product:write') @Post('admin/products')
   create(@Body(z$(ProductConfigSchema)) b: ProductConfig, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.svc.create(a, m, b); }
   @Audience('STAFF') @Permissions('product:write') @Post('admin/products/:id/versions')
-  version(@Param('id') id: string, @Body(z$(ProductConfigSchema)) b: ProductConfig, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.svc.newVersion(a, m, id, b); }
+  version(@Param('id') id: string, @Body(z$(ConfigKeepingCode)) b: ProductConfig, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.svc.newVersion(a, m, id, b); }
   @Audience('STAFF') @Permissions('product:write') @Post('admin/product-versions/:id/submit')
   submit(@Param('id') id: string, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.svc.submit(a, m, id).then(() => ({ ok: true })); }
   @Audience('STAFF') @Permissions('product:approve') @Post('admin/product-versions/:id/approve') @StepUp()
@@ -48,7 +51,7 @@ export class ProductsController {
   createPublish(@Body(z$(z.object({ config: ProductConfigSchema, legalReviewRef: z.string().max(120).optional() }))) b: { config: ProductConfig; legalReviewRef?: string }, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.svc.createAndPublish(a, m, b.config, b.legalReviewRef); }
   /** Edit a product (creates a new version); a super admin supplying a legal-review reference also makes the edit live. */
   @Audience('STAFF') @Permissions('product:write') @Post('admin/products/:id/revise') @StepUp()
-  revise(@Param('id') id: string, @Body(z$(z.object({ config: ProductConfigSchema, legalReviewRef: z.string().max(120).optional() }))) b: { config: ProductConfig; legalReviewRef?: string }, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.svc.reviseAndPublish(a, m, id, b.config, b.legalReviewRef); }
+  revise(@Param('id') id: string, @Body(z$(z.object({ config: ConfigKeepingCode, legalReviewRef: z.string().max(120).optional() }))) b: { config: ProductConfig; legalReviewRef?: string }, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.svc.reviseAndPublish(a, m, id, b.config, b.legalReviewRef); }
   @Audience('STAFF') @Permissions('product:approve') @Post('admin/products/:id/delete') @StepUp()
   remove(@Param('id') id: string, @Body() b: { reason?: string }, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.svc.remove(a, m, id, b?.reason ?? 'Deleted by admin'); }
   @Audience('STAFF') @Permissions('product:write') @Post('admin/products/:id/pricing-policies')

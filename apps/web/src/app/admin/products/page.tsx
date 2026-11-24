@@ -22,7 +22,7 @@ export default function Products() {
       { key: 'category', header: 'Category' },
       { key: 'range', header: 'Amount', render: (r: any) => `${money(r.minAmountMinor, r.currency)} – ${money(r.maxAmountMinor, r.currency)}` },
       { key: 'countries', header: 'Country', render: (r: any) => [...new Set(r.countries.map((c: any) => c.country))].map((c: any) => `${c}${r.countries.some((x: any) => x.country === c && x.enabled) ? ' ✓' : ''}`).join(' ') },
-      { key: 'v', header: 'Latest version', render: (r: any) => `v${r.versions[0]?.version} · ${String(r.versions[0]?.status ?? '').toLowerCase().replace('_', ' ')}` },
+      { key: 'v', header: 'Latest version', render: (r: any) => (r.versions[0] ? `v${r.versions[0].version} · ${String(r.versions[0].status ?? '').toLowerCase().replace('_', ' ')}` : 'No version saved') },
       { key: 'status', header: 'Status', render: (r: any) => <StatusBadge status={r.status} /> }]} /></Card>
     <ProductEditor open={open} onClose={() => setOpen(false)} initial={null} onSaved={(r) => { if (r.reason) setNote(r.reason); router.push(`/admin/products/${r.id}`); }} />
   </>);
