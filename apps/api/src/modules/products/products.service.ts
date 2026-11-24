@@ -33,12 +33,17 @@ export class ProductsService {
   async newVersion(auth: AuthContext, meta: RequestMeta, productId: string, input: ProductConfig) {
     const p = await this.prisma.loanProduct.findUnique({ where: { id: productId } });
     if (!p) throw notFound('Product');
-    const cfg = this.countryWide({ ...input, code: p.code });
+    // Personal-loan codes can be renamed (e.g. one code per country). Other categories keep their code. A missing/placeholder code keeps the current one.
+    const wanted = String(input.code ?? '').toUpperCase();
+    const code = p.category === 'PERSONAL' && /^[A-Z0-9_]{3,60}$/.test(wanted) && wanted !== 'KEEP_EXISTING_CODE' ? wanted : p.code;
+    if (code !== p.code && (await this.prisma.loanProduct.findUnique({ where: { code } }))) throw new DomainError('CODE_TAKEN', `A product with code ${code} already exists`, 409);
+    const cfg = this.countryWide({ ...input, code });
     for (const c of cfg.countries) if (!COUNTRY_BY_CODE[c]) throw new DomainError('UNKNOWN_COUNTRY', `Unknown country ${c}`, 422);
     const problems = validateProductConfig(cfg).filter((x) => !x.startsWith('NOTICE'));
     if (problems.length) throw new DomainError('INVALID_PRODUCT', 'Product configuration is inconsistent', 422, { problems });
     const v = await this.prisma.productVersion.create({ data: { productId, version: p.currentVersion + 1, config: cfg as any, createdBy: auth.user.id } });
-    await this.prisma.loanProduct.update({ where: { id: productId }, data: { currentVersion: v.version } });
+    await this.prisma.loanProduct.update({ where: { id: productId }, data: { currentVersion: v.version, ...(code !== p.code ? { code } : {}) } });
+    if (code !== p.code) await this.audit.record({ event: 'PRODUCT_CODE_CHANGED', ...this.audit.fromAuth(auth, meta), resource: 'product', resourceId: productId, action: 'UPDATE', details: { from: p.code, to: code } });
     await this.audit.record({ event: 'PRODUCT_VERSION_CREATED', ...this.audit.fromAuth(auth, meta), resource: 'product', resourceId: productId, action: 'CREATE', details: { version: v.version } });
     return v;
   }
