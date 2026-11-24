@@ -5,7 +5,7 @@ import { api, ApiError, useApi } from '@lending/api-client';
 import { Alert, Button, Card, DataTable, ErrorAlert, Field, Input, Modal, PageHeader, Spinner, StatusBadge } from '@lending/ui';
 import { Pencil, Trash2 } from 'lucide-react';
 import { JsonModal, useAction } from '@/components/admin/Tools';
-import { ProductEditor } from '@/components/admin/ProductEditor';
+import { ProductEditor, newProductTemplate } from '@/components/admin/ProductEditor';
 import { useCan, useMe } from '@/lib/admin/auth';
 
 const money = (minor: number, cur: string) => { try { return (Number(minor) / 100).toLocaleString('en', { style: 'currency', currency: cur, maximumFractionDigits: 2 }); } catch { return `${cur} ${Number(minor) / 100}`; } };
@@ -43,7 +43,7 @@ export default function Product({ params }: { params: { id: string } }) {
     <Alert tone="info">{isSuper ? 'As a super admin you can approve and activate your own versions. You also need an ACTIVE compliance profile for the product category in the country.' : 'Approver must differ from the author; activation must differ from the approver, and requires an ACTIVE compliance profile for the product category in the country.'}</Alert>
     <Card title="Pricing policies" className="mt-4" padded={false}><DataTable rows={d.pricingPolicies} empty="Base rate applies" columns={[{ key: 'version', header: 'v' }, { key: 'status', header: 'Status', render: (v: any) => <StatusBadge status={v.status} /> }, { key: 'tiers', header: 'Tiers', render: (v: any) => v.tiers.map((t: any) => `${t.riskBand}:${t.annualRatePct}%`).join(' ') }, { key: 'a', header: '', render: (v: any) => v.status === 'DRAFT' && canA ? <Button size="sm" onClick={() => act.run(`/admin/pricing-policies/${v.id}/approve`)}>Approve</Button> : null }]} /></Card>
 
-    <ProductEditor open={editing} onClose={() => setEditing(false)} initial={d.versions[0]?.config ?? null} productId={d.id} onSaved={(r) => { if (r.reason) setNote(r.reason); else if (r.published) setNote('Saved and published. The change is live.'); p.reload(); }} />
+    <ProductEditor open={editing} onClose={() => setEditing(false)} initial={{ ...(d.versions[0]?.config ?? newProductTemplate(d.productType)), code: d.code, name: d.versions[0]?.config?.name ?? d.name, category: d.category, currency: d.currency, countries: [...new Set((d.countries ?? []).map((c: any) => c.country))].length ? [...new Set((d.countries ?? []).map((c: any) => c.country))] : d.versions[0]?.config?.countries ?? [], ...(d.versions[0] ? {} : { minAmountMinor: Number(d.minAmountMinor) || undefined, maxAmountMinor: Number(d.maxAmountMinor) || undefined }) }} productId={d.id} onSaved={(r) => { if (r.reason) setNote(r.reason); else if (r.published) setNote('Saved and published. The change is live.'); p.reload(); }} />
     <JsonModal open={tiers} onClose={() => setTiers(false)} title="Draft pricing policy" hint="riskBand matches the credit scorecard bands; rates must come from approved pricing policy." initial={{ tiers: [{ riskBand: 'A', annualRatePct: 0 }] }} onSubmit={async (v) => { await api(`/admin/products/${d.id}/pricing-policies`, { body: v }); p.reload(); }} />
     <Modal open={del} onClose={() => setDel(false)} title="Delete this product?" size="md" footer={<><Button variant="secondary" onClick={() => setDel(false)}>Cancel</Button><Button variant="danger" loading={delBusy} onClick={doDelete}>Delete permanently</Button></>}>
       <ErrorAlert error={delErr} />

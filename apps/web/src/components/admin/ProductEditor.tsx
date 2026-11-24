@@ -38,7 +38,7 @@ export function ProductEditor({ open, onClose, initial, productId, onSaved }: { 
 
   const toggleCountry = (code: string) => {
     const has = (cfg.countries ?? []).includes(code); const next = has ? cfg.countries.filter((x: string) => x !== code) : [...(cfg.countries ?? []), code];
-    set({ countries: next, ...(next.length && !has && !cfg.countries?.length ? { currency: COUNTRY_BY_CODE[code].currency } : {}) });
+    set({ countries: next, ...(next.length && !has && !cfg.countries?.length ? { currency: COUNTRY_BY_CODE[code].currency } : {}), ...(cfg.category === 'PERSONAL' && next.length === 1 && (!cfg.code || /^[A-Z]{2}_PERSONAL$/.test(cfg.code)) ? { code: `${next[0]}_PERSONAL` } : {}) });
   };
   const changeType = (code: string) => { const t = PRODUCT_TYPES.find((x) => x.code === code); if (!t) return; set({ productType: code, category: t.category, secured: t.secured, repaymentStructure: t.structure, collateralTypes: t.collateralTypes, maxLtvPct: t.secured ? cfg.maxLtvPct ?? 80 : undefined, ...(editing ? {} : { name: t.name }) }); };
 
@@ -76,7 +76,7 @@ export function ProductEditor({ open, onClose, initial, productId, onSaved }: { 
         {tab === 'general' && <>
           <div className="grid gap-4 md:grid-cols-2">
             <Field label="Product type" hint="Sets the category and defaults."><Select value={cfg.productType ?? ''} options={PRODUCT_TYPES.map((t) => ({ value: t.code, label: `${h(t.category)} — ${t.name}` }))} onChange={(e) => changeType(e.target.value)} /></Field>
-            <Field label="Code" required hint={editing ? 'The code cannot be changed after creation.' : 'Unique, capitals/numbers/underscore, e.g. US_PERSONAL'}><Input value={cfg.code ?? ''} disabled={editing} maxLength={60} onChange={(e) => set({ code: e.target.value.toUpperCase().replace(/[^A-Z0-9_]/g, '') })} placeholder="US_PERSONAL" /></Field>
+            <Field label="Code" required hint={editing && cfg.category !== 'PERSONAL' ? 'The code cannot be changed after creation.' : editing ? 'You can rename personal-loan codes, e.g. one per country (US_PERSONAL, KE_PERSONAL). Must be unique; past versions and loans keep the code they were created with.' : 'Unique, capitals/numbers/underscore, e.g. US_PERSONAL'}><Input value={cfg.code ?? ''} disabled={editing && cfg.category !== 'PERSONAL'} maxLength={60} onChange={(e) => set({ code: e.target.value.toUpperCase().replace(/[^A-Z0-9_]/g, '') })} placeholder="US_PERSONAL" /></Field>
             <Field label="Name shown to customers" required><Input value={cfg.name ?? ''} maxLength={120} onChange={(e) => set({ name: e.target.value })} /></Field>
             <Field label="Category"><Select value={cfg.category ?? ''} options={opts(PRODUCT_CATEGORIES)} onChange={(e) => set({ category: e.target.value })} /></Field>
           </div>
