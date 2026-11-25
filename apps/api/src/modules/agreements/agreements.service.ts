@@ -35,8 +35,9 @@ export class AgreementsService {
     return best;
   }
 
+  /** Customer-facing lender details (public website, generated documents). Only authorisations marked "display publicly" in Admin are ever included. */
   async lenderVars(country: string) {
-    const entity = await this.prisma.legalEntity.findFirst({ where: { country, active: true }, include: { authorizations: { where: { verifiedAt: { not: null }, OR: [{ validTo: null }, { validTo: { gt: new Date() } }] } } } });
+    const entity = await this.prisma.legalEntity.findFirst({ where: { country, active: true }, include: { authorizations: { where: { verifiedAt: { not: null }, displayPublicly: true, OR: [{ validTo: null }, { validTo: { gt: new Date() } }] } } } });
     return { lenderName: entity?.name ?? this.cfg.COMPANY_LEGAL_NAME, lenderRegistration: entity?.registrationNumber ?? this.cfg.COMPANY_REGISTRATION_INFO, authorizations: (entity?.authorizations ?? []).map((a) => ({ authority: a.authority, type: a.type, reference: a.reference })), supportEmail: this.cfg.SUPPORT_EMAIL, dpoEmail: this.cfg.DPO_EMAIL };
   }
 
