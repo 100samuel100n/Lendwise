@@ -11,7 +11,11 @@ export interface PublicProduct { id: string; code: string; name: string; categor
 export function useProducts(category?: string) {
   const { country } = useCountry();
   const path = country ? `/public/products?country=${country}${category ? `&category=${category}` : ''}` : null;
-  return { ...useApi<PublicProduct[]>(path), country };
+  const q = useApi<PublicProduct[]>(path);
+  // Personal loans always come first, then Business, Mortgage, Asset-backed, Education, High-value
+  const ORDER = ['PERSONAL', 'BUSINESS', 'MORTGAGE', 'ASSET_BACKED', 'EDUCATION', 'INSTITUTIONAL'];
+  const data = React.useMemo(() => q.data && [...q.data].sort((a, b) => (ORDER.indexOf(a.category) + 1 || 99) - (ORDER.indexOf(b.category) + 1 || 99) || a.name.localeCompare(b.name)), [q.data]); // eslint-disable-line react-hooks/exhaustive-deps
+  return { ...q, data, country };
 }
 
 export function NeedCountry() { return <Alert tone="info" title="Choose your country">Loans, rates and requirements differ by country (and in some places by state or province). Select where you live using the selector at the top of the page.</Alert>; }

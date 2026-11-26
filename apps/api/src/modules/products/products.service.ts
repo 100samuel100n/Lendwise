@@ -123,7 +123,9 @@ export class ProductsService {
       if (!profile) continue;
       out.push({ id: p.id, code: p.code, name: c.name ?? p.name, category: p.category, description: c.description, currency: c.currency ?? p.currency, minAmountMinor: c.minAmountMinor, maxAmountMinor: c.maxAmountMinor, minTermPeriods: c.minTermPeriods, maxTermPeriods: c.maxTermPeriods, frequencies: c.allowedFrequencies, secured: c.secured, rateType: c.rateType, representativeRatePct: c.baseRatePct, interestOnlyPeriodsMax: c.interestOnlyPeriodsMax ?? 0, balloonAllowed: c.balloonAllowed, fees: c.fees.map((f) => ({ name: f.name, kind: f.kind, amountMinor: f.amountMinor, pct: f.pct, timing: f.timing })), earlyRepayment: c.earlyRepayment, requiredDocuments: c.requiredDocuments.map((d) => ({ kind: d.kind, reason: d.reason, optional: d.optional })), eligibilitySummary: (c as any).eligibilitySummary, regionsLimitedTo: undefined });
     }
-    return out;
+    // Website order: Personal first, then Business, Mortgage, Asset-backed, Education, High-value (then by name within a category)
+    const rank = (c: string) => { const i = ['PERSONAL', 'BUSINESS', 'MORTGAGE', 'ASSET_BACKED', 'EDUCATION', 'INSTITUTIONAL'].indexOf(c); return i < 0 ? 99 : i; };
+    return out.sort((a, b) => rank(a.category) - rank(b.category) || String(a.name).localeCompare(String(b.name)));
   }
 
   /**
