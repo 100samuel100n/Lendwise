@@ -1,4 +1,6 @@
-export const metadata = { title: 'FAQ' };
+import { JsonLd } from '@/components/JsonLd';
+import { faqLd } from '@/lib/seo';
+export const metadata = { title: 'Frequently asked questions', description: 'Answers about applying, identity checks, credit checks, repayments, early settlement, hardship support and your data.', alternates: { canonical: '/faq' }, openGraph: { url: '/faq' } };
 const FAQ: [string, string][] = [
   ['Will checking my options affect my credit score?', 'Using the calculator or the eligibility check does not touch your credit file. A credit report is only requested after you give explicit permission during an application.'],
   ['Why do you ask for my national ID number so late?', 'We only request national identification numbers at the identity step, where we explain why, validate the format and store it in an encrypted vault. We do not ask for it at sign-up.'],
@@ -10,7 +12,7 @@ const FAQ: [string, string][] = [
 ];
 export default function Faq() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12"><h1 className="text-3xl font-semibold">Frequently asked questions</h1>
+    <div className="mx-auto max-w-3xl px-4 py-12"><JsonLd data={faqLd(FAQ)} /><h1 className="text-3xl font-semibold">Frequently asked questions</h1>
       <div className="mt-6 divide-y divide-ink-200 rounded-xl bg-white ring-1 ring-ink-100">{FAQ.map(([q, a]) => <details key={q} className="group p-4"><summary className="cursor-pointer list-none font-medium text-ink-900">{q}</summary><p className="mt-2 text-sm text-ink-600">{a}</p></details>)}</div></div>
   );
 }

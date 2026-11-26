@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { CATEGORY_LABELS, PRODUCT_CATEGORIES, PRODUCT_TYPES } from '@lending/shared';
 import { ProductCards } from '@/components/ProductList';
-export const metadata = { title: 'Loans' };
+export const metadata = { title: 'Loans: personal, business, mortgage, vehicle, education', description: 'Compare every loan we offer in your country: personal, business, mortgage, asset-backed, education and high-value finance. Costs shown upfront.', alternates: { canonical: '/loans' }, openGraph: { url: '/loans' } };
 export default function Loans() {
   return (
     <div>

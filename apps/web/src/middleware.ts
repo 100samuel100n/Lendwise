@@ -14,6 +14,14 @@ const inArea = (path: string, area: string) => path === area || path.startsWith(
  */
 export function middleware(req: NextRequest) {
   const path = req.nextUrl.pathname;
+  // Optional (ENFORCE_CANONICAL_HOST=true): send visitors on any other host (e.g. the old *.railway.app address or the www/non-www twin) to the
+  // address in PUBLIC_WEB_URL with a permanent redirect, so search engines only ever see one version of each page.
+  if (process.env.ENFORCE_CANONICAL_HOST === 'true' && process.env.PUBLIC_WEB_URL && (req.method === 'GET' || req.method === 'HEAD')) {
+    try {
+      const canon = new URL(process.env.PUBLIC_WEB_URL); const got = (req.headers.get('x-forwarded-host') ?? req.headers.get('host') ?? '').split(',')[0].trim();
+      if (got && got !== canon.host && !got.startsWith('localhost') && !got.endsWith('.railway.internal')) { const to = req.nextUrl.clone(); to.protocol = canon.protocol; to.host = canon.host; to.port = ''; return NextResponse.redirect(to, 308); }
+    } catch { /* invalid PUBLIC_WEB_URL: skip */ }
+  }
   const hasCookie = (suffix: string) => req.cookies.getAll().some((c) => c.name.endsWith(suffix));
 const hasCustomer = hasCookie('cust_sid');
 const hasStaff = hasCookie('staff_sid');

@@ -1,5 +1,5 @@
 import { Lock, KeyRound, FileLock2, EyeOff, History, ShieldAlert } from 'lucide-react';
-export const metadata = { title: 'Security & privacy' };
+export const metadata = { title: 'Security and privacy', description: 'How we protect your identity, documents and data: encryption, strong sign-in, passkeys and strict access controls.', alternates: { canonical: '/security' }, openGraph: { url: '/security' } };
 const ITEMS: [any, string, string][] = [
   [KeyRound, 'Strong sign-in', 'Passkeys and authenticator apps are supported. Sensitive actions — signing, payments, viewing protected information — always require a fresh confirmation.'],
   [Lock, 'Encryption everywhere', 'Data is encrypted in transit and at rest. Documents are additionally encrypted per file with keys held in a managed key service.'],

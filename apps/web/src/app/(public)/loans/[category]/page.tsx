@@ -1,6 +1,9 @@
 import { notFound } from 'next/navigation';
 import { CATEGORY_LABELS, PRODUCT_CATEGORIES, PRODUCT_TYPES, ProductCategory } from '@lending/shared';
+import type { Metadata } from 'next';
 import { ProductCards } from '@/components/ProductList';
+import { JsonLd } from '@/components/JsonLd';
+import { breadcrumbLd } from '@/lib/seo';
 
 export function generateStaticParams() { return PRODUCT_CATEGORIES.map((category) => ({ category })); }
 const INFO: Record<string, { who: string; need: string[] }> = {
@@ -11,6 +14,14 @@ const INFO: Record<string, { who: string; need: string[] }> = {
   EDUCATION: { who: 'Students, professionals and purpose-specific borrowers.', need: ['Enrolment or course details', 'Identity and affordability evidence'] },
   INSTITUTIONAL: { who: 'High-net-worth individuals and institutions.', need: ['Detailed financial disclosure', 'Security and structure documentation', 'Enhanced due diligence'] },
 };
+export function generateMetadata({ params }: { params: { category: string } }): Metadata {
+  const c = params.category as ProductCategory;
+  if (!PRODUCT_CATEGORIES.includes(c)) return { title: 'Loans', robots: { index: false } };
+  const name = CATEGORY_LABELS[c]; const who = INFO[c]?.who ?? '';
+  const title = `${name}: apply online`;
+  const description = `${who} Compare ${name.toLowerCase()} available in your country, see amounts, terms and costs upfront, and apply online.`.slice(0, 200);
+  return { title, description, alternates: { canonical: `/loans/${c}` }, openGraph: { title, description, url: `/loans/${c}` } };
+}
 export default function Category({ params }: { params: { category: string } }) {
   const c = params.category as ProductCategory;
   if (!PRODUCT_CATEGORIES.includes(c)) notFound();

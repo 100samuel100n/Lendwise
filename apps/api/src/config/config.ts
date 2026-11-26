@@ -9,7 +9,8 @@ const Schema = z.object({
   PORT: z.coerce.number().default(4000),
   API_PUBLIC_URL: z.string().url().default('http://localhost:4000'),
   /** THE one public URL of the platform. Public site at /, customer portal at /portal, staff console at /admin. */
-  PUBLIC_WEB_URL: z.string().url().default('https://lendwise-production-65e8c413.up.railway.app'),
+  /** THE site address. Set it once (e.g. https://www.example.com) and it is used everywhere: emails, CORS, passkeys, the sitemap, canonical links. No trailing slash needed. */
+  PUBLIC_WEB_URL: z.string().url().default('http://localhost:3000').transform((u) => u.replace(/\/+$/, '')),
   TRUST_PROXY: z.coerce.number().default(1),
 
   DATABASE_URL: z.string().min(10),
@@ -72,7 +73,7 @@ const Schema = z.object({
   RP_ID: z.string().default(''), // optional: leave empty to derive from the request origin (see MfaService.rp)
   RP_NAME: z.string().default('Meridian Credit'),
   /** Origins from which passkeys may be used — with a single URL this is just PUBLIC_WEB_URL */
-  WEBAUTHN_ORIGINS: csv.default('https://lendwise-production-65e8c413.up.railway.app'),
+  WEBAUTHN_ORIGINS: csv.optional(), // optional: defaults to PUBLIC_WEB_URL and its www / non-www twin
 
   /** Sandbox adapters return SIMULATED results. They are refused in production unless explicitly allowed. */
   /** true ⇒ run background jobs inside the API process (default). Set false when running `node dist/worker.js` as a separate service. */
@@ -97,7 +98,15 @@ const Schema = z.object({
   BOOTSTRAP_ADMIN_EMAIL: z.string().optional().refine((v) => !v || v.split(/[,;\s]+/).filter(Boolean).every((e) => z.string().email().safeParse(e).success), 'Every entry must be a valid email address; separate several with commas'),
 });
 
-export type AppConfig = z.infer<typeof Schema>;
+export type AppConfig = Omit<z.infer<typeof Schema>, 'WEBAUTHN_ORIGINS'> & { WEBAUTHN_ORIGINS: string[]; WEB_ORIGINS: string[] };
+
+/** The site address plus its www / non-www twin, so the site works on both after you point a domain at it. Localhost and IP addresses get no twin. */
+export function originsFor(url: string): string[] {
+  const u = new URL(url); const host = u.hostname;
+  if (host === 'localhost' || /^[\d.]+$/.test(host) || host.endsWith('.railway.app') || host.endsWith('.up.railway.app')) return [u.origin];
+  const twin = host.startsWith('www.') ? host.slice(4) : `www.${host}`;
+  return [u.origin, `${u.protocol}//${twin}${u.port ? `:${u.port}` : ''}`];
+}
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const parsed = Schema.safeParse(env);
@@ -105,7 +114,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     const msg = parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('\n  ');
     throw new Error(`Invalid environment configuration:\n  ${msg}`);
   }
-  const c = parsed.data;
+  const c = { ...parsed.data, WEBAUTHN_ORIGINS: parsed.data.WEBAUTHN_ORIGINS ?? originsFor(parsed.data.PUBLIC_WEB_URL), WEB_ORIGINS: originsFor(parsed.data.PUBLIC_WEB_URL) } as AppConfig;
   if (c.APP_ENV === 'production') {
     const problems: string[] = [];
     if (c.KMS_PROVIDER === 'local') problems.push('KMS_PROVIDER=local is not permitted in production (use a managed KMS/HSM)');

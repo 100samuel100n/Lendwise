@@ -1,7 +1,15 @@
 import Link from 'next/link';
 import { ShieldCheck, Scale, Lock, Globe2, FileCheck2, HeartHandshake } from 'lucide-react';
 import { CATEGORY_LABELS, PRODUCT_CATEGORIES } from '@lending/shared';
+import type { Metadata } from 'next';
 import { ProductCards } from '@/components/ProductList';
+
+export const metadata: Metadata = {
+  title: { absolute: 'Online loans: personal, business, mortgage, vehicle and education | Apply in minutes' },
+  description: 'Compare and apply for regulated online loans with costs shown upfront. Personal, business, mortgage, vehicle and education finance, with secure identity checks and e-signing.',
+  alternates: { canonical: '/' },
+  openGraph: { url: '/' },
+};
 
 const BLURB: Record<string, string> = {
   PERSONAL: 'Short- and medium-term loans, debt consolidation, medical and home-improvement financing.',

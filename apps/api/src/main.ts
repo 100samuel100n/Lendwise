@@ -19,7 +19,7 @@ async function bootstrap() {
   app.use(helmet({ contentSecurityPolicy: { directives: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] } }, hsts: { maxAge: 31_536_000, includeSubDomains: true, preload: true }, referrerPolicy: { policy: 'no-referrer' }, crossOriginResourcePolicy: { policy: 'same-site' } }));
   app.use(cookieParser());
   app.useBodyParser('json', { limit: '1mb' });
-  app.enableCors({ origin: [cfg.PUBLIC_WEB_URL], credentials: true, methods: ['GET', 'POST', 'PUT', 'DELETE'], allowedHeaders: ['content-type', 'x-csrf-token', 'x-device-id', 'x-request-id', 'x-client-tz', 'x-client-lang'], maxAge: 600 });
+  app.enableCors({ origin: cfg.WEB_ORIGINS, credentials: true, methods: ['GET', 'POST', 'PUT', 'DELETE'], allowedHeaders: ['content-type', 'x-csrf-token', 'x-device-id', 'x-request-id', 'x-client-tz', 'x-client-lang'], maxAge: 600 });
   app.setGlobalPrefix('api/v1');
   app.enableShutdownHooks();
   await app.listen(cfg.PORT, '0.0.0.0');

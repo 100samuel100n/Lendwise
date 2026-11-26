@@ -28,7 +28,10 @@ const nextConfig = {
       { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
       { key: 'Permissions-Policy', value: 'camera=(self), microphone=(), geolocation=(), payment=()' },
       { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
-    ] }];
+    ] },
+    // private areas and the API are never indexed, even if a link to them leaks
+    ...['/portal/:path*', '/admin/:path*', '/api/:path*'].map((source) => ({ source, headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }] })),
+    ];
   },
 };
 export default nextConfig;

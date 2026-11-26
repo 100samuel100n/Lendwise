@@ -61,7 +61,7 @@ async function main() {
     }
     const token = randomBytes(32).toString('base64url');
     await prisma.verificationCode.create({ data: { userId: u.id, purpose: 'PASSWORD_RESET', target: email, codeHash: sha(token), expiresAt: new Date(Date.now() + 24 * 3_600_000) } });
-    console.log(`\nBootstrap admin: ${email}\nSet your password (valid 24h): ${process.env.PUBLIC_WEB_URL ?? 'https://lendwise-production-65e8c413.up.railway.app'}/reset-password?token=${token}\nYou will be required to enrol an authenticator app at first sign-in.\n`);
+    console.log(`\nBootstrap admin: ${email}\nSet your password (valid 24h): ${process.env.PUBLIC_WEB_URL ?? 'http://localhost:3000'}/reset-password?token=${token}\nYou will be required to enrol an authenticator app at first sign-in.\n`);
   }
 
   if (!DEMO) { console.log('Seed complete (no demo data).'); return; }

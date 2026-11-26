@@ -1,4 +1,4 @@
-export const metadata = { title: 'Complaints' };
+export const metadata = { title: 'Complaints and how we resolve them', description: 'How to make a complaint, how long we take to respond, and where to take it if you are not satisfied.', alternates: { canonical: '/complaints' }, openGraph: { url: '/complaints' } };
 export default function Complaints() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-12"><h1 className="text-3xl font-semibold">Making a complaint</h1>

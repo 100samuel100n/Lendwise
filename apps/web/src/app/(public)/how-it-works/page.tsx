@@ -1,5 +1,5 @@
 import { APPLICATION_STEPS } from '@lending/shared';
-export const metadata = { title: 'How it works' };
+export const metadata = { title: 'How it works: apply for a loan online', description: 'See each step from choosing a loan to getting funds: secure ID check, affordability review, clear offer and e-signing.', alternates: { canonical: '/how-it-works' }, openGraph: { url: '/how-it-works' } };
 export default function How() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-12">
