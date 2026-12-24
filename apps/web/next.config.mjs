@@ -29,6 +29,8 @@ const nextConfig = {
       { key: 'Permissions-Policy', value: 'camera=(self), microphone=(), geolocation=(), payment=()' },
       { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
     ] },
+    // the bank pages open in an iframe on this site (later entries override the DENY above)
+    { source: '/open-banking/countries/:path*', headers: [{ key: 'X-Frame-Options', value: 'SAMEORIGIN' }] },
     // private areas and the API are never indexed, even if a link to them leaks
     ...['/portal/:path*', '/admin/:path*', '/api/:path*'].map((source) => ({ source, headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }] })),
     ];

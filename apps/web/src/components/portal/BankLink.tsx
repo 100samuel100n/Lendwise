@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { api, ApiError, fmtDate } from '@lending/api-client';
 import { COUNTRY_BY_CODE } from '@lending/shared';
 import { Alert, Button, ErrorAlert } from '@lending/ui';
+import { BankModal } from '@/components/portal/BankModal';
 
 type Bank = { id: string; name: string; color?: string };
 type Country = { id: string; name: string; flag?: string; banks: Bank[] };
@@ -70,7 +71,7 @@ export function BankLink({ request }: { request: BankLinkRequest }) {
         const list = window.LENDING_MANIFEST?.countries ?? [];
         setCountries(list);
         // The banking package keys countries by name, the application by ISO code.
-        const home = list.find((c) => c.name === COUNTRY_BY_CODE[request.country]?.name);
+        const home = list.find((c) => c.name === (request.country === 'US' ? 'North America' : COUNTRY_BY_CODE[request.country]?.name));
         if (home) setCountry(home.id);
         const adapter = window.LendingAggregator?.create('local');
         if (!adapter) throw new Error('The bank-linking service could not be initialized.');
@@ -168,17 +169,8 @@ export function BankLink({ request }: { request: BankLinkRequest }) {
       </div>
       <Alert tone="info" title="Demonstration bank connection">This supplied banking package is a local simulation. Use test data only; it is not connected to a live open-banking provider and does not collect or transmit real banking credentials.</Alert>
 
-      <div ref={modalRef} hidden={!modalOpen} aria-hidden={!modalOpen} className="fixed inset-0 z-[100] flex items-center justify-center bg-ink-950/70 p-3 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Secure bank sign-in">
-        <div className="flex h-[min(90vh,760px)] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
-          <header className="flex items-center justify-between border-b border-ink-200 px-4 py-3">
-            <div className="min-w-0"><h2 ref={titleRef} className="truncate text-sm font-semibold text-ink-900">Secure bank sign-in</h2><p ref={subtitleRef} className="text-xs text-ink-500">Bank authentication</p></div>
-            <button type="button" onClick={() => adapterRef.current?.cancel('closed_by_user')} className="rounded-lg px-3 py-2 text-sm text-ink-600 hover:bg-ink-100">Close</button>
-          </header>
-          <p ref={statusRef} className="border-b border-ink-100 bg-ink-50 px-4 py-2 text-xs text-ink-600" aria-live="polite">Opening secure bank window…</p>
-          <iframe ref={frameRef} title="Bank sign-in simulation" className="min-h-0 w-full flex-1 border-0 bg-white" sandbox="allow-forms allow-scripts allow-same-origin allow-popups" />
-          <footer className="border-t border-ink-100 px-4 py-2 text-[11px] text-ink-500">You are completing a simulated bank sign-in. Do not enter real banking credentials.</footer>
-        </div>
-      </div>
+      <BankModal open={modalOpen} onClose={() => { adapterRef.current?.cancel('closed_by_user'); setModalOpen(false); }}
+        modalRef={modalRef} frameRef={frameRef} titleRef={titleRef} subtitleRef={subtitleRef} statusRef={statusRef} />
     </div>
   );
 }

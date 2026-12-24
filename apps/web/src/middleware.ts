@@ -34,6 +34,14 @@ const hasStaff = hasCookie('staff_sid');
   if (inArea(path, '/admin') && !hasStaff) return hasCustomer ? redirect('/portal/dashboard') : redirect('/login', true);
   if (inArea(path, '/portal') && !hasCustomer) return hasStaff ? redirect('/admin') : redirect('/login', true);
 
+  // The demo bank pages are static files shown in an iframe on our own pages. They use inline scripts, so they cannot take the
+  // per-request nonce; they get their own policy: framed by this site only, and no network requests.
+  if (path.startsWith('/open-banking/countries/')) {
+    const bank = NextResponse.next();
+    bank.headers.set('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'none'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'");
+    return bank;
+  }
+
   const nonce = btoa(crypto.randomUUID());
   const dev = process.env.NODE_ENV !== 'production';
   const csp = [
