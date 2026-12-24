@@ -1,0 +1,14 @@
+{
+  "name": "@lending/engine",
+  "version": "1.0.0",
+  "description": "Pure, dependency-free lending calculation engine: schedules, APR/APRC, affordability, allocation, ledger postings, scoring, rules, delegation of authority, text matching.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "tsc -p tsconfig.json --outDir .test-dist && node --test .test-dist/test/"
+  },
+  "devDependencies": { "@types/node": "^20.14.0", "typescript": "^5.5.4" }
+}

@@ -1,0 +1,203 @@
+/* LendFlow — country bank hub (picker) styling.
+   The bank login pages bring their own stylesheets. */
+
+:root {
+  --lf-bg: #070c16;
+  --lf-panel: #0d1524;
+  --lf-panel-2: #111c2f;
+  --lf-line: #1d2b41;
+  --lf-line-soft: #16223a;
+  --lf-text: #e8eefb;
+  --lf-muted: #93a4bd;
+  --lf-accent: #3b82f6;
+  --lf-accent-soft: rgba(59, 130, 246, 0.14);
+  --lf-green: #34d399;
+  --lf-amber: #fbbf24;
+  --lf-red: #f87171;
+  --lf-radius: 14px;
+  --lf-shadow: 0 24px 60px rgba(2, 6, 15, 0.5);
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100%;
+  background:
+    radial-gradient(1100px 620px at 12% -10%, #14284a 0%, transparent 60%),
+    radial-gradient(900px 520px at 100% 0%, #0f2138 0%, transparent 55%),
+    var(--lf-bg);
+  color: var(--lf-text);
+  font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  padding: 34px 20px 56px;
+}
+
+.hub {
+  max-width: 1040px;
+  margin: 0 auto;
+  animation: hubIn 0.35s ease both;
+}
+
+@keyframes hubIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+.hub-head { margin-bottom: 26px; }
+
+.hub-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 5px 12px;
+  border: 1px solid var(--lf-line);
+  border-radius: 999px;
+  background: var(--lf-panel);
+  color: var(--lf-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.hub-flag { font-size: 15px; line-height: 1; }
+
+.hub h1 {
+  margin: 0 0 8px;
+  font-size: clamp(26px, 4vw, 36px);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.hub-sub {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--lf-muted);
+  font-size: 14.5px;
+}
+
+.hub-search { margin: 22px 0 14px; }
+
+.hub-search input {
+  width: 100%;
+  max-width: 380px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--lf-line);
+  background: var(--lf-panel);
+  color: var(--lf-text);
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.hub-search input::placeholder { color: #6b7c95; }
+
+.hub-search input:focus {
+  border-color: var(--lf-accent);
+  box-shadow: 0 0 0 3px var(--lf-accent-soft);
+}
+
+.hub-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.bank-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 16px;
+  border: 1px solid var(--lf-line);
+  border-radius: var(--lf-radius);
+  background: linear-gradient(180deg, var(--lf-panel-2), var(--lf-panel));
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.bank-card:hover,
+.bank-card:focus-visible {
+  transform: translateY(-2px);
+  border-color: #33507a;
+  box-shadow: 0 16px 34px rgba(2, 6, 15, 0.45);
+  outline: none;
+}
+
+.bank-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex: none;
+  box-shadow: 0 0 0 4px rgba(148, 163, 184, 0.12);
+}
+
+.bank-meta { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+
+.bank-name {
+  font-size: 14.5px;
+  font-weight: 650;
+  letter-spacing: 0.005em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bank-sub {
+  font-size: 12px;
+  color: var(--lf-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bank-go {
+  flex: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #7dd3fc;
+  opacity: 0.85;
+}
+
+.hub-warn {
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #4a3520;
+  background: rgba(251, 191, 36, 0.08);
+  color: #fcd34d;
+  font-size: 13.5px;
+}
+
+.hub-foot {
+  margin: 26px 0 0;
+  color: #6b7c95;
+  font-size: 12px;
+}
+
+.hub-foot code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  background: var(--lf-panel);
+  border: 1px solid var(--lf-line-soft);
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-size: 11.5px;
+}
+
+.hub-noscript { text-align: center; padding-top: 12vh; }
+.hub-noscript h1 { margin-bottom: 10px; }
+.hub-noscript p { color: var(--lf-muted); }
+
+@media (max-width: 560px) {
+  body { padding: 22px 14px 40px; }
+  .hub-grid { grid-template-columns: 1fr; }
+  .bank-go { display: none; }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "@lending/shared",
+  "version": "1.0.0",
+  "description": "Shared types, enums, country definitions, identifier validators, RBAC permissions and validation contracts.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "tsc -p tsconfig.json --outDir .test-dist && node --test .test-dist/test/"
+  },
+  "dependencies": { "@lending/engine": "1.0.0", "zod": "^3.23.8" },
+  "devDependencies": { "@types/node": "^20.14.0", "typescript": "^5.5.4" }
+}

@@ -1,0 +1,119 @@
+import { Inject, Injectable, Logger } from '@nestjs/common';
+import { randomUUID, createHash } from 'node:crypto';
+import { redact } from '@lending/shared';
+import { PrismaService } from '../../infrastructure/database/prisma.service';
+import type { Tx, AuthContext, RequestMeta } from '../../common/types';
+import { ObjectStorage } from '../../infrastructure/storage/object-storage.service';
+import { CONFIG, AppConfig } from '../../config/config';
+
+export interface AuditInput {
+  event: string; // e.g. SENSITIVE_RECORD_ACCESSED
+  actorType: 'CUSTOMER' | 'STAFF' | 'SYSTEM' | 'SERVICE';
+  actorId?: string | null;
+  actorRole?: string | null;
+  customerId?: string | null;
+  resource: string;
+  resourceId?: string | null;
+  action: string; // VIEW | CREATE | UPDATE | DECIDE | REVEAL ...
+  reason?: string | null;
+  result?: 'SUCCESS' | 'DENIED' | 'FAILURE';
+  ip?: string | null;
+  deviceHash?: string | null;
+  sessionId?: string | null;
+  details?: Record<string, unknown>;
+}
+
+const GENESIS = '0'.repeat(64);
+const canonical = (v: unknown): string => JSON.stringify(v, (_k, val) => (val && typeof val === 'object' && !Array.isArray(val) ? Object.fromEntries(Object.entries(val).sort(([a], [b]) => a.localeCompare(b))) : typeof val === 'bigint' ? val.toString() : val));
+
+/**
+ * Tamper-evident audit trail:
+ *  - append-only table (DB triggers + revoked UPDATE/DELETE) with a SHA-256 hash chain (each row commits to the previous)
+ *  - never contains secrets: details pass through the redactor (SSNs, passwords, tokens, document numbers, OTPs ... are dropped)
+ *  - periodic anchors are shipped to a SEPARATE object-locked (WORM) bucket with independent retention
+ * Sensitive operations call `record` BEFORE returning data and fail closed if the audit write fails.
+ */
+@Injectable()
+export class AuditService {
+  private readonly log = new Logger('Audit');
+  constructor(private readonly prisma: PrismaService, private readonly storage: ObjectStorage, @Inject(CONFIG) private readonly cfg: AppConfig) {}
+
+  fromAuth(auth: AuthContext | undefined, meta?: RequestMeta) {
+    return {
+      actorType: auth ? (auth.user.type === 'STAFF' ? ('STAFF' as const) : ('CUSTOMER' as const)) : ('SYSTEM' as const),
+      actorId: auth?.user.id ?? null,
+      actorRole: auth?.roles?.join(',') || null,
+      sessionId: auth?.session.id ?? null,
+      ip: meta?.ip ?? auth?.session.ip ?? null,
+      deviceHash: meta?.deviceHash ?? auth?.session.deviceHash ?? null,
+    };
+  }
+
+  async record(e: AuditInput, tx?: Tx): Promise<void> {
+    const run = async (t: Tx) => {
+      await t.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('audit-chain'))`;
+      const last = await t.auditEvent.findFirst({ orderBy: { seq: 'desc' }, select: { hash: true } });
+      const prevHash = last?.hash ?? GENESIS;
+      const id = randomUUID();
+      const ts = new Date();
+      const details = e.details ? (redact(e.details) as Record<string, unknown>) : undefined;
+      const result = e.result ?? 'SUCCESS';
+      const hash = createHash('sha256')
+        .update([prevHash, id, ts.toISOString(), e.event, e.actorType, e.actorId ?? '', e.resource, e.resourceId ?? '', e.action, result, e.customerId ?? '', canonical(details ?? null)].join('|'))
+        .digest('hex');
+      await t.auditEvent.create({
+        data: { id, ts, event: e.event, actorType: e.actorType, actorId: e.actorId ?? null, actorRole: e.actorRole ?? null, customerId: e.customerId ?? null, resource: e.resource, resourceId: e.resourceId ?? null, action: e.action, reason: e.reason ?? null, result, ip: e.ip ?? null, deviceHash: e.deviceHash ?? null, sessionId: e.sessionId ?? null, details: details as any, prevHash, hash },
+      });
+    };
+    if (tx) return run(tx);
+    await this.prisma.$transaction(run, { timeout: 10_000 });
+  }
+
+  /** Best-effort variant for non-sensitive events (never throws). */
+  async recordSafe(e: AuditInput): Promise<void> {
+    try { await this.record(e); } catch (err) { this.log.error(`audit write failed for ${e.event}: ${(err as Error).message}`); }
+  }
+
+  async verifyChain(fromSeq = 0n, limit = 5000): Promise<{ ok: boolean; checked: number; brokenAtSeq?: string; reason?: string }> {
+    const rows = await this.prisma.auditEvent.findMany({ where: { seq: { gte: fromSeq } }, orderBy: { seq: 'asc' }, take: limit });
+    let prev: string | null = null;
+    if (fromSeq > 0n) {
+      const before = await this.prisma.auditEvent.findFirst({ where: { seq: { lt: fromSeq } }, orderBy: { seq: 'desc' }, select: { hash: true } });
+      prev = before?.hash ?? GENESIS;
+    } else prev = GENESIS;
+    for (const r of rows) {
+      if (r.prevHash !== prev) return { ok: false, checked: rows.length, brokenAtSeq: r.seq.toString(), reason: 'prevHash mismatch (row removed or reordered)' };
+      const expected = createHash('sha256')
+        .update([r.prevHash, r.id, r.ts.toISOString(), r.event, r.actorType, r.actorId ?? '', r.resource, r.resourceId ?? '', r.action, r.result, r.customerId ?? '', canonical(r.details ?? null)].join('|'))
+        .digest('hex');
+      if (expected !== r.hash) return { ok: false, checked: rows.length, brokenAtSeq: r.seq.toString(), reason: 'hash mismatch (row altered)' };
+      prev = r.hash;
+    }
+    return { ok: true, checked: rows.length };
+  }
+
+  /** Anchor the latest range and ship it to the independent WORM bucket (object-lock + separate retention + separate credentials). */
+  async anchorAndArchive(): Promise<{ anchored: number } | null> {
+    const last = await this.prisma.auditAnchor.findFirst({ orderBy: { toSeq: 'desc' } });
+    const from = (last?.toSeq ?? 0n) + 1n;
+    const rows = await this.prisma.auditEvent.findMany({ where: { seq: { gte: from } }, orderBy: { seq: 'asc' }, take: 10_000 });
+    if (!rows.length) return null;
+    const rootHash = createHash('sha256').update(rows.map((r) => r.hash).join('')).digest('hex');
+    const key = `audit/${rows[0].seq}-${rows[rows.length - 1].seq}.jsonl`;
+    const body = Buffer.from(rows.map((r) => canonical({ ...r, seq: r.seq.toString() })).join('\n'));
+    await this.storage.put(key, body, { bucket: this.cfg.B2_BUCKET_AUDIT_ARCHIVE, contentType: 'application/x-ndjson', objectLock: true });
+    await this.prisma.auditAnchor.create({ data: { fromSeq: rows[0].seq, toSeq: rows[rows.length - 1].seq, rootHash, archiveKey: key, archivedAt: new Date() } });
+    return { anchored: rows.length };
+  }
+
+  async search(q: { customerId?: string; actorId?: string; event?: string; resource?: string; from?: string; to?: string; take: number; skip: number }) {
+    const where: any = {};
+    if (q.customerId) where.customerId = q.customerId;
+    if (q.actorId) where.actorId = q.actorId;
+    if (q.event) where.event = q.event;
+    if (q.resource) where.resource = q.resource;
+    if (q.from || q.to) where.ts = { ...(q.from ? { gte: new Date(q.from) } : {}), ...(q.to ? { lte: new Date(q.to) } : {}) };
+    const [rows, total] = await Promise.all([this.prisma.auditEvent.findMany({ where, orderBy: { seq: 'desc' }, take: q.take, skip: q.skip }), this.prisma.auditEvent.count({ where })]);
+    return { rows: rows.map((r) => ({ ...r, seq: r.seq.toString() })), total };
+  }
+}

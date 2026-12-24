@@ -1,0 +1,47 @@
+// =====================================================================================================
+// VAULT DATABASE — separate database, separate role, separate credentials and separate KMS key.
+// Holds ONLY the clear (envelope-encrypted) values of national identifiers and similar highest-protection data.
+// The main application database contains tokens and masks, never the values.
+// =====================================================================================================
+generator client {
+  provider = "prisma-client-js"
+  output   = "../../src/generated/vault-client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("VAULT_DATABASE_URL")
+}
+
+model ProtectedIdentifier {
+  token        String    @id @default(uuid()) @db.Uuid
+  subjectId    String    @db.Uuid  // customer id (pseudonymous)
+  country      String    @db.Char(2)
+  idType       String
+  purpose      String
+  ciphertext   String
+  iv           String
+  authTag      String
+  wrappedDek   String
+  keyId        String
+  /// HMAC-SHA256 with a dedicated key: enables duplicate detection WITHOUT decrypting.
+  blindIndex   String
+  createdAt    DateTime  @default(now())
+  rotatedAt    DateTime?
+  destroyedAt  DateTime?
+  @@index([subjectId])
+  @@index([blindIndex])
+}
+
+model VaultAccessEvent {
+  id                 String   @id @default(uuid()) @db.Uuid
+  token              String   @db.Uuid
+  actorId            String
+  actorService       String
+  action             String   // CREATE | REVEAL | ROTATE | DESTROY | BLIND_INDEX_LOOKUP
+  reason             String?
+  twoPersonRequestId String?
+  result             String
+  createdAt          DateTime @default(now())
+  @@index([token, createdAt])
+}

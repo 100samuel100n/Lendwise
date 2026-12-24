@@ -1,0 +1,15 @@
+'use client';
+import * as React from 'react';
+import { api, useApi } from '@lending/api-client';
+import { Alert, Badge, Button, Card, DataTable, PageHeader, StatusBadge } from '@lending/ui';
+import { JsonModal, useAction } from '@/components/admin/Tools';
+import { useCan } from '@/lib/admin/auth';
+export default function Models() {
+  const m = useApi<any[]>('/admin/models'); const defs = useApi<any>('/admin/models/defaults'); const act = useAction(() => m.reload()); const [open, setOpen] = React.useState(false); const [val, setVal] = React.useState<any>(null); const can = useCan('risk:manage_models');
+  return (<><PageHeader title="Model governance" subtitle="Scorecards, fraud rules and identity weights are versioned, independently validated, approved by a third person, monitored (PSI / Gini / KS) and retired on drift." actions={can && <Button onClick={() => setOpen(true)}>New model</Button>} />{act.banner}
+    <Alert tone="info">Only APPROVED models score live applications. Models output reason codes; they support decisions and never replace human review of refusals.</Alert>
+    <Card padded={false} className="mt-4"><DataTable rows={m.data} columns={[{ key: 'name', header: 'Model' }, { key: 'kind', header: 'Kind' }, { key: 'version', header: 'v' }, { key: 'status', header: 'Status', render: (r: any) => <StatusBadge status={r.status === 'APPROVED' ? 'APPROVED' : r.status === 'SUSPENDED' ? 'DISABLED' : 'PENDING'} /> }, { key: 'perf', header: 'Latest PSI / Gini', render: (r: any) => (r.performance[0] ? `${r.performance[0].psi ?? '—'} / ${r.performance[0].gini ?? '—'}${r.performance[0].alerts.length ? ' ⚠ ' + r.performance[0].alerts.join(',') : ''}` : '—') }, { key: 'val', header: 'Validations', render: (r: any) => r.validations.length }, { key: 'a', header: '', render: (r: any) => can ? <div className="flex gap-1">{r.status !== 'APPROVED' && <Button size="sm" variant="secondary" onClick={() => setVal(r)}>Validate</Button>}{r.status === 'IN_VALIDATION' && <Button size="sm" onClick={() => act.run(`/admin/models/${r.id}/approve`)}>Approve</Button>}{r.status === 'APPROVED' && <Button size="sm" variant="danger" onClick={() => act.run(`/admin/models/${r.id}/suspend`, { reason: 'Manual suspension' })}>Suspend</Button>}</div> : null }]} /></Card>
+    <JsonModal open={open} onClose={() => setOpen(false)} title="New model (draft)" hint="kind: CREDIT (scorecard) | FRAUD ({rules}) | IDENTITY | AFFORDABILITY" initial={{ kind: 'FRAUD', name: 'fraud-rules', version: '1.1', config: { rules: defs.data?.fraudRules ?? [] }, scope: { countries: [], categories: [] }, owner: '' }} onSubmit={async (v) => { await api('/admin/models', { body: v }); m.reload(); }} />
+    <JsonModal open={!!val} onClose={() => setVal(null)} title={`Independent validation — ${val?.name} v${val?.version}`} hint="Validator must differ from the author; approver must differ from both." initial={{ method: 'Out-of-time back-test', findings: '', metrics: { gini: 0, ks: 0 }, outcome: 'PASSED' }} onSubmit={async (v) => { await api(`/admin/models/${val.id}/validate`, { body: v }); m.reload(); }} /></>);
+}
+void Badge;

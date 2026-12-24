@@ -1,0 +1,23 @@
+node_modules
+dist
+.next
+.env
+.env.*
+!.env.example
+coverage
+*.log
+apps/api/src/generated
+.DS_Store
+.terraform
+*.tfstate*
+*.tfvars
+!*.tfvars.example
+
+# build output
+dist/
+.next/
+*.tsbuildinfo
+packages/*/src/**/*.js
+packages/*/src/**/*.d.ts
+packages/*/src/**/*.js.map
+.local-storage/

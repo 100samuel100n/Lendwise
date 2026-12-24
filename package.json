@@ -1,0 +1,33 @@
+{
+  "name": "lending-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "International modular digital lending platform (web app: public site + customer portal + staff console; API).",
+  "engines": {
+    "node": ">=20.11.0"
+  },
+  "packageManager": "npm@10.9.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build:packages": "npm run build -w @lending/engine -w @lending/shared",
+    "build": "npm run build:packages && npm run build -w @lending/api && npm run build -w @lending/web",
+    "dev:api": "npm run start:dev -w @lending/api",
+    "test": "npm run test -w @lending/engine -w @lending/shared -w @lending/api",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "db:generate": "npm run prisma:generate -w @lending/api",
+    "db:migrate": "npm run prisma:migrate -w @lending/api",
+    "db:harden": "npm run db:harden -w @lending/api",
+    "db:seed": "npm run db:seed -w @lending/api",
+    "infra:up": "docker compose up -d postgres vault-db redis clamav",
+    "infra:down": "docker compose down",
+    "dev:web": "npm run dev -w @lending/web"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.4",
+    "prettier": "^3.3.3"
+  }
+}
