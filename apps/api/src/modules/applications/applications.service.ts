@@ -360,7 +360,7 @@ export class ApplicationsService {
   /** Open staff requests to link a bank. The customer's "Connect your bank" page is empty unless this returns something. */
   async bankLinkRequests(auth: AuthContext) {
     const rows = await this.prisma.informationRequest.findMany({
-      where: { status: 'OPEN', application: { customerId: auth.customerId!, status: { notIn: ['DECLINED', 'WITHDRAWN', 'EXPIRED', 'DISBURSED'] } } },
+      where: { status: 'OPEN', application: { customerId: auth.customerId! } }, // TEMP: any stage
       include: { application: { select: { id: true, reference: true, country: true, product: { select: { name: true } } } } },
       orderBy: { createdAt: 'asc' },
     });

@@ -101,6 +101,8 @@ export class UnderwritingService {
     }
     await this.prisma.informationRequest.create({ data: { applicationId, requestedBy: auth.user.id, items: items as any, dueDate: new Date(Date.now() + dueDays * 86_400_000) } });
     for (const i of items.filter((x) => x.type === 'DOCUMENT' && x.kind)) await this.prisma.documentRequest.create({ data: { applicationId, kind: i.kind!, reason: i.reason, requestedBy: auth.user.id } });
+    // TEMP
+if (items[0]?.type !== 'BANK_LINK' || !['DRAFT', 'DECLINED', 'WITHDRAWN', 'EXPIRED', 'DISBURSED'].includes(app.status))
     await this.prisma.$transaction([this.prisma.application.update({ where: { id: applicationId }, data: { status: 'AWAITING_DOCUMENTS' } }), this.prisma.applicationEvent.create({ data: { applicationId, kind: 'INFO_REQUESTED', fromStatus: app.status, toStatus: 'AWAITING_DOCUMENTS', actorType: 'STAFF', actorId: auth.user.id } })]);
     await this.notify.send({ event: 'MISSING_DOCUMENTS', userId: app.customer.userId, vars: { reference: app.reference } });
     await this.audit.record({ event: 'INFORMATION_REQUESTED', ...this.audit.fromAuth(auth, meta), customerId: app.customerId, resource: 'application', resourceId: applicationId, action: 'UPDATE' });
