@@ -132,7 +132,7 @@ export const SubmissionSchema = z.object({ agreementSignatureId: z.string().uuid
 export const CollateralStepSchema = z.object({ assetIds: z.array(z.string().uuid()).min(1, 'Add at least one asset').max(10) });
 
 /** Stores only bank-link metadata. Credentials and transaction data must never be submitted here. */
-export const BankLinkStepSchema = z.object({ country: z.string().min(2).max(2), bank: z.string().min(1).max(100), bankName: z.string().min(1).max(160), linkedAt: z.string().datetime(), accountMask: z.string().max(80).optional(), referenceId: z.string().max(120).optional(), simulated: z.literal(true) });
+export const BankLinkSchema = z.object({ country: z.string().min(2).max(40), bank: z.string().min(1).max(100), bankName: z.string().min(1).max(160), linkedAt: z.string().datetime(), accountMask: z.string().max(80).optional(), referenceId: z.string().max(120).optional(), simulated: z.literal(true) });
 
 /** Is an asset needed? Always for secured products; otherwise when the amount is above the product's threshold. */
 export function collateralRequirement(cfg: { secured?: boolean; collateralThresholdMinor?: number | null }, amountMinor: number): { required: boolean; reason: 'SECURED_PRODUCT' | 'ABOVE_THRESHOLD' | null } {
@@ -144,7 +144,7 @@ export function collateralRequirement(cfg: { secured?: boolean; collateralThresh
 export const STEP_SCHEMAS = {
   LOAN_SELECTION: LoanSelectionSchema, PERSONAL_PROFILE: PersonalProfileSchema, RESIDENCY: ResidencySchema, IDENTITY: IdentitySchema,
   EMPLOYMENT: EmploymentSchema, FINANCIAL_PROFILE: FinancialProfileSchema, CREDIT_AUTHORIZATION: CreditAuthorizationSchema,
-  COLLATERAL: CollateralStepSchema, BANK_LINK: BankLinkStepSchema, COMPLIANCE_CHECKS: ComplianceChecksSchema, REVIEW: ReviewSchema,
+  COLLATERAL: CollateralStepSchema, COMPLIANCE_CHECKS: ComplianceChecksSchema, REVIEW: ReviewSchema,
 } as const;
 
 // ---------- Products ----------

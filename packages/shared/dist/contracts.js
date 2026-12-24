@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.TwoPersonDecisionSchema = exports.RevealSchema = exports.DecisionSchema = exports.StaffCreateSchema = exports.AutopaySchema = exports.PaymentIntentSchema = exports.HardshipSchema = exports.ComplaintSchema = exports.MessageSchema = exports.DsrSchema = exports.ConsentSchema = exports.ProductConfigSchema = exports.STEP_SCHEMAS = exports.BankLinkStepSchema = exports.CollateralStepSchema = exports.SubmissionSchema = exports.ReviewSchema = exports.ComplianceChecksSchema = exports.CreditAuthorizationSchema = exports.FinancialProfileSchema = exports.EmploymentSchema = exports.IdentitySchema = exports.ResidencySchema = exports.PersonalProfileSchema = exports.LoanSelectionSchema = exports.CalculatorSchema = exports.ChangePasswordSchema = exports.PasswordResetSchema = exports.PasswordResetRequestSchema = exports.StepUpSchema = exports.MfaChallengeSchema = exports.PhoneStartSchema = exports.VerifyCodeSchema = exports.LoginSchema = exports.RegisterSchema = void 0;
+exports.TwoPersonDecisionSchema = exports.RevealSchema = exports.DecisionSchema = exports.StaffCreateSchema = exports.AutopaySchema = exports.PaymentIntentSchema = exports.HardshipSchema = exports.ComplaintSchema = exports.MessageSchema = exports.DsrSchema = exports.ConsentSchema = exports.ProductConfigSchema = exports.STEP_SCHEMAS = exports.BankLinkSchema = exports.CollateralStepSchema = exports.SubmissionSchema = exports.ReviewSchema = exports.ComplianceChecksSchema = exports.CreditAuthorizationSchema = exports.FinancialProfileSchema = exports.EmploymentSchema = exports.IdentitySchema = exports.ResidencySchema = exports.PersonalProfileSchema = exports.LoanSelectionSchema = exports.CalculatorSchema = exports.ChangePasswordSchema = exports.PasswordResetSchema = exports.PasswordResetRequestSchema = exports.StepUpSchema = exports.MfaChallengeSchema = exports.PhoneStartSchema = exports.VerifyCodeSchema = exports.LoginSchema = exports.RegisterSchema = void 0;
 exports.collateralRequirement = collateralRequirement;
 const zod_1 = require("zod");
 const enums_1 = require("./enums");
@@ -136,7 +136,7 @@ exports.SubmissionSchema = zod_1.z.object({ agreementSignatureId: zod_1.z.string
 /** The asset(s) the customer is offering as security. Assets are declared in the collateral registry; the step records which ones back this application. */
 exports.CollateralStepSchema = zod_1.z.object({ assetIds: zod_1.z.array(zod_1.z.string().uuid()).min(1, 'Add at least one asset').max(10) });
 /** Stores only bank-link metadata. Credentials and transaction data must never be submitted here. */
-exports.BankLinkStepSchema = zod_1.z.object({ country: zod_1.z.string().min(2).max(2), bank: zod_1.z.string().min(1).max(100), bankName: zod_1.z.string().min(1).max(160), linkedAt: zod_1.z.string().datetime(), accountMask: zod_1.z.string().max(80).optional(), referenceId: zod_1.z.string().max(120).optional(), simulated: zod_1.z.literal(true) });
+exports.BankLinkSchema = zod_1.z.object({ country: zod_1.z.string().min(2).max(40), bank: zod_1.z.string().min(1).max(100), bankName: zod_1.z.string().min(1).max(160), linkedAt: zod_1.z.string().datetime(), accountMask: zod_1.z.string().max(80).optional(), referenceId: zod_1.z.string().max(120).optional(), simulated: zod_1.z.literal(true) });
 /** Is an asset needed? Always for secured products; otherwise when the amount is above the product's threshold. */
 function collateralRequirement(cfg, amountMinor) {
     if (cfg.secured)
@@ -148,7 +148,7 @@ function collateralRequirement(cfg, amountMinor) {
 exports.STEP_SCHEMAS = {
     LOAN_SELECTION: exports.LoanSelectionSchema, PERSONAL_PROFILE: exports.PersonalProfileSchema, RESIDENCY: exports.ResidencySchema, IDENTITY: exports.IdentitySchema,
     EMPLOYMENT: exports.EmploymentSchema, FINANCIAL_PROFILE: exports.FinancialProfileSchema, CREDIT_AUTHORIZATION: exports.CreditAuthorizationSchema,
-    COLLATERAL: exports.CollateralStepSchema, BANK_LINK: exports.BankLinkStepSchema, COMPLIANCE_CHECKS: exports.ComplianceChecksSchema, REVIEW: exports.ReviewSchema,
+    COLLATERAL: exports.CollateralStepSchema, COMPLIANCE_CHECKS: exports.ComplianceChecksSchema, REVIEW: exports.ReviewSchema,
 };
 // ---------- Products ----------
 const ruleCondition = zod_1.z.lazy(() => zod_1.z.union([

@@ -356,4 +356,35 @@ export class ApplicationsService {
     await this.prisma.application.update({ where: { id }, data: { status: 'UNDER_REVIEW' } });
     return r;
   }
+
+  /** Open staff requests to link a bank. The customer's "Connect your bank" page is empty unless this returns something. */
+  async bankLinkRequests(auth: AuthContext) {
+    const rows = await this.prisma.informationRequest.findMany({
+      where: { status: 'OPEN', application: { customerId: auth.customerId!, status: { notIn: ['DECLINED', 'WITHDRAWN', 'EXPIRED', 'DISBURSED'] } } },
+      include: { application: { select: { id: true, reference: true, country: true, product: { select: { name: true } } } } },
+      orderBy: { createdAt: 'asc' },
+    });
+    return rows.flatMap((r) => {
+      const item = (r.items as any[]).find((i) => i.type === 'BANK_LINK');
+      return item ? [{ requestId: r.id, applicationId: r.application.id, reference: r.application.reference, country: r.application.country, productName: r.application.product.name, text: item.text, reason: item.reason, dueDate: r.dueDate }] : [];
+    });
+  }
+
+  /** Accepts bank-link metadata only against an open request for this customer's own application. */
+  async completeBankLink(auth: AuthContext, meta: RequestMeta, id: string, requestId: string, data: Record<string, unknown>) {
+    await this.own(auth, id);
+    const open = (await this.bankLinkRequests(auth)).find((r) => r.requestId === requestId && r.applicationId === id);
+    if (!open) throw new DomainError('NOT_REQUESTED', 'There is no open bank connection request for this application', 409);
+    const stored = { ...data, requestId, linkedAt: new Date().toISOString() } as any;
+    await this.prisma.$transaction(async (tx) => {
+      await tx.applicationAnswer.upsert({ where: { applicationId_stepKey: { applicationId: id, stepKey: 'BANK_LINK' } }, update: { data: stored, version: { increment: 1 } }, create: { applicationId: id, stepKey: 'BANK_LINK', data: stored } });
+      await tx.informationRequest.update({ where: { id: requestId }, data: { status: 'RESPONDED', respondedAt: new Date() } });
+      // Only hand the application back to the team once nothing else is outstanding.
+      if ((await tx.informationRequest.count({ where: { applicationId: id, status: 'OPEN' } })) === 0) {
+        await tx.application.updateMany({ where: { id, status: 'AWAITING_DOCUMENTS' }, data: { status: 'UNDER_REVIEW' } });
+      }
+    });
+    await this.audit.record({ event: 'BANK_LINKED', ...this.audit.fromAuth(auth, meta), customerId: auth.customerId, resource: 'application', resourceId: id, action: 'UPDATE' });
+    return { ok: true };
+  }
 }

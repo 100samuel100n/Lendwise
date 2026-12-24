@@ -7,13 +7,14 @@ import { NotificationList } from '@/components/portal/NotificationList';
 
 export default function Dashboard() {
   const { me } = useMe();
-  const apps = useApi<any[]>('/me/applications'); const loans = useApi<any[]>('/me/loans'); const prof = useApi<any>('/me/profile'); const notes = useApi<any[]>('/me/notifications');
+  const apps = useApi<any[]>('/me/applications'); const loans = useApi<any[]>('/me/loans'); const prof = useApi<any>('/me/profile'); const notes = useApi<any[]>('/me/notifications'); const bankReq = useApi<any[]>('/me/bank-link-requests');
   const active = loans.data?.filter((l) => !['CLOSED', 'PENDING_ACTIVATION'].includes(l.status)) ?? [];
   const due = active.filter((l) => l.nextDueDate).sort((a, b) => a.nextDueDate.localeCompare(b.nextDueDate))[0];
   const inProgress = apps.data?.filter((a) => !['DISBURSED', 'DECLINED', 'WITHDRAWN', 'EXPIRED'].includes(a.status)) ?? [];
   return (
     <>
       <PageHeader title="Welcome back" subtitle="Everything about your applications and loans, in one secure place." actions={<Link href="/portal/apply"><Button>New application</Button></Link>} />
+      {!!bankReq.data?.length && <div className="mb-4"><Alert tone="warn" title="Please connect your bank">We need this for application {bankReq.data[0].reference}. <Link className="font-semibold underline" href="/portal/connect-bank">Connect now</Link></Alert></div>}
       {!me?.phoneVerified && <div className="mb-4"><Alert tone="warn" title="Add a verified phone number">It helps us protect your account and lets you confirm sensitive actions by text. <Link className="underline" href="/portal/security">Set up now</Link></Alert></div>}
       {prof.data && prof.data.identityStatus !== 'VERIFIED' && <div className="mb-4"><Alert tone="info" title="Identity verification">Status: <StatusBadge status={prof.data.identityStatus} />. You will verify your identity as part of an application.</Alert></div>}
       <div className="grid gap-4 sm:grid-cols-3">

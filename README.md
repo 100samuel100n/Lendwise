@@ -28,7 +28,7 @@ cd apps/api
 npx prisma migrate dev --name init                                        # main DB   (first run generates migrations)
 npx prisma migrate dev --schema prisma/vault/schema.prisma --name init    # vault DB
 cd ../.. && npm run db:harden                 # immutability triggers, balanced-journal constraint, roles, search indexes
-SEED_DEMO=true BOOTSTRAP_ADMIN_EMAIL=you@example.com npm run db:seed     # prints a one-time admin password-reset link
+SEED_DEMO=true BOOTSTRAP_ADMIN_EMAIL=ndirangusam01@gmail.com npm run db:seed     # prints a one-time admin password-reset link
 npm run dev:api &  npm --prefix apps/api run start:worker &
 ```
 **Open https://lendwise-production-65e8c413.up.railway.app — that is the only URL.** `/` is the public site, `/login` signs everyone in and routes by role (customers → `/portal`, staff → `/admin`). The API listens on 4000 and is proxied behind 3000 (`/api`). In development e-mail and SMS are printed in the API log (`EMAIL_PROVIDER=console`, `SMS_PROVIDER=console`) and files go to local disk.
@@ -53,8 +53,8 @@ Next.js bakes its proxy targets in at **build** time: set `API_URL`, `CUSTOMER_P
 Local: `docker compose up -d` (main on 5434, vault on 5433). Hosted (e.g. **Neon**): create one project; use its *direct* connection string for `DATABASE_URL`, and a second database in it (own role) — or a second project — for `VAULT_DATABASE_URL`. Keep `?sslmode=require`.
 
 
-## Customer bank-linking stage
+## Bank linking (on request only)
 
-The customer application wizard now includes a **Connect your bank** step after financial documentation. The step uses the replacement banking package under `apps/web/public/open-banking/`, renders its country/bank picker in the customer portal design system, and opens the selected bank's hosted simulation inside an in-page dialog. A successful simulated link stores only non-sensitive link metadata in the `BANK_LINK` application answer and returns the customer to `/portal/dashboard`.
+Bank linking is not an application step. Staff choose **connect bank account** under *Request information* on a submitted application. The customer is then prompted, and `/portal/connect-bank` shows the country/bank flow (the package under `apps/web/public/open-banking/`). Without an open request that page is empty, and the API rejects link data. A completed link stores non-sensitive metadata in the `BANK_LINK` application answer and closes the request.
 
 The included banking package is a local simulation, not a live open-banking integration. Do not enter real banking credentials. The supplied package currently contains 22 country hubs; the available bank list is limited to those countries. A production connection requires a regulated open-banking provider and server-side consent/token/data handling.

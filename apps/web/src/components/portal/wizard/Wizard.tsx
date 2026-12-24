@@ -7,7 +7,6 @@ import { APPLICATION_STEPS, COUNTRY_BY_CODE, validateIdentifier } from '@lending
 import { Alert, Badge, Button, Card, Checkbox, ErrorAlert, Field, FormFields, Input, MoneyInput, Select, Spinner, Stepper, StatusBadge, Textarea, useCountryMeta, validateFields, type FieldDef } from '@lending/ui';
 import { Eye, EyeOff, Fingerprint, Gem, LifeBuoy, Lock, Plus, ShieldCheck } from 'lucide-react';
 import { CollateralDeclare } from '@/components/portal/CollateralDeclare';
-import { BankLinkStep } from './BankLinkStep';
 import { Markdown } from '@/components/portal/Markdown';
 import { DocumentScanner } from '@/components/portal/capture/DocumentScanner';
 import { LivenessScanner } from '@/components/portal/capture/LivenessScanner';
@@ -59,7 +58,6 @@ export function Wizard({ id }: { id: string }) {
           {s.key === 'EMPLOYMENT' && <EmploymentStep {...props} />}
           {s.key === 'FINANCIAL_PROFILE' && <FinancialStep {...props} />}
           {s.key === 'DOCUMENTS' && <DocumentsStep {...props} />}
-          {s.key === 'BANK_LINK' && <BankLinkStep a={a} back={props.back} />}
           {s.key === 'COLLATERAL' && <CollateralStep {...props} />}
           {s.key === 'CREDIT_AUTHORIZATION' && <CreditAuthStep {...props} />}
           {s.key === 'COMPLIANCE_CHECKS' && <ComplianceStep {...props} />}
@@ -421,7 +419,7 @@ function Submitted({ a }: { a: any }) {
     <div className="space-y-4">
       <div><p className="text-xs uppercase tracking-wide text-ink-500">Application {a.reference}</p><h1 className="text-xl font-semibold">{a.productName} · {formatMoney(a.amountMinor, a.currency)}</h1><div className="mt-2 flex items-center gap-2"><StatusBadge status={a.status} /><span className="text-sm text-ink-600">{a.customerStatus}</span></div></div>
       {a.status === 'OFFER_ISSUED' && <Alert tone="ok" title="Your offer is ready"><Link className="underline" href={`/portal/applications/${a.id}/offer`}>Review and accept your offer</Link></Alert>}
-      {a.status === 'AWAITING_DOCUMENTS' && <Alert tone="warn" title="We need more from you">{a.openInformationRequests.flatMap((r: any) => r.items).map((i: any, k: number) => <p key={k}>• {i.text} — {i.reason}</p>)}<Link className="underline" href="/portal/documents">Upload documents</Link></Alert>}
+      {a.status === 'AWAITING_DOCUMENTS' && <Alert tone="warn" title="We need more from you">{a.openInformationRequests.flatMap((r: any) => r.items).map((i: any, k: number) => <p key={k}>• {i.text} — {i.reason}</p>)}{a.openInformationRequests.some((r: any) => r.items.some((i: any) => i.type === 'BANK_LINK')) && <p className="mt-2"><Link className="font-semibold underline" href="/portal/connect-bank">Connect your bank</Link></p>}{a.openInformationRequests.some((r: any) => r.items.some((i: any) => i.type === 'DOCUMENT')) && <Link className="underline" href="/portal/documents">Upload documents</Link>}</Alert>}
       {a.status === 'DECLINED' && a.decision && <Card title="About this decision"><p className="text-sm">We were unable to offer you credit. Main reasons:</p><ul className="mt-2 list-disc pl-5 text-sm">{a.decision.customerExplanation?.reasons?.map((r: any, i: number) => <li key={i}>{r.text}</li>)}</ul><p className="mt-3 text-sm font-medium">Your rights</p><ul className="list-disc pl-5 text-sm">{a.decision.customerExplanation?.rights?.map((r: string, i: number) => <li key={i}>{r}</li>)}</ul><p className="mt-3 text-sm">You can <Link className="text-brand-700 underline" href="/portal/messages">message us</Link> to ask for a person to review this decision.</p></Card>}
       {['READY_FOR_DISBURSEMENT', 'CONDITIONS_PENDING', 'OFFER_ACCEPTED'].includes(a.status) && <Alert tone="info" title="Final checks in progress">We are completing the last checks before paying out. We will notify you.</Alert>}
       <Card title="Timeline"><p className="text-sm text-ink-600">Status: {a.customerStatus}. We will notify you at every change. You can contact us any time using <Link className="text-brand-700 underline" href="/portal/messages">secure messages</Link>.</p></Card>

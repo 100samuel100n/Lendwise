@@ -8,6 +8,17 @@ import { DocActions } from '@/components/DocActions';
 
 const REASONS = ['AFFORDABILITY', 'CREDIT_HISTORY', 'INSUFFICIENT_INCOME', 'UNABLE_TO_VERIFY_IDENTITY', 'UNABLE_TO_VERIFY_INCOME', 'EXISTING_DEBT_LEVEL', 'POLICY', 'COLLATERAL', 'INCOMPLETE_INFORMATION', 'APPROVED_WITHIN_POLICY', 'REFER_FOR_SENIOR_REVIEW'];
 
+const BANK_TEXT = 'Connect your bank account';
+const BANK_REASON = 'So we can verify your income and check that repayments are affordable';
+/** Builds the request item for the chosen type, pre-filling the wording for bank connections. */
+function requestItem(value: string, prev: any) {
+  const wasBank = prev.type === 'BANK_LINK';
+  const text = wasBank && prev.text === BANK_TEXT ? '' : prev.text;
+  const reason = wasBank && prev.reason === BANK_REASON ? '' : prev.reason;
+  if (value === 'BANK_LINK') return { type: 'BANK_LINK', kind: undefined, text: text || BANK_TEXT, reason: reason || BANK_REASON };
+  return { type: value ? 'DOCUMENT' : 'QUESTION', kind: value || undefined, text, reason };
+}
+
 export default function CaseWorkspace({ params }: { params: { id: string } }) {
   const c = useApi<any>(`/admin/underwriting/applications/${params.id}`);
   const [tab, setTab] = React.useState('overview'); const [modal, setModal] = React.useState<string | null>(null);
@@ -26,6 +37,8 @@ export default function CaseWorkspace({ params }: { params: { id: string } }) {
       <PageHeader title={`${a.reference} · ${a.customer.name}`} subtitle={`${a.product.name} · ${formatMoney(a.amountMinor, a.currency)} · ${a.termPeriods} × ${a.frequency.toLowerCase()} · ${a.country}${a.region ? '/' + a.region : ''}`}
         actions={<>{canAssign && !a.assignedToId && <Button variant="secondary" onClick={() => run(() => api(`/admin/underwriting/applications/${a.id}/assign`, { body: {} }))}>Assign to me</Button>}<Button variant="secondary" onClick={() => setModal('info')}>Request information</Button>{canDecide && ['UNDER_REVIEW', 'REFERRED'].includes(a.status) && <Button onClick={() => setModal('decide')}>Decide</Button>}</>} />
       <div className="mb-4 flex flex-wrap items-center gap-2"><StatusBadge status={a.status} />{a.riskFlags.map((f: string) => <Badge key={f} tone="warn">{f}</Badge>)}{a.customer.vulnerable && <Badge tone="info">Vulnerable customer — handle with care</Badge>}{lvl && <span className="text-xs text-ink-500">Authority needed: <strong>{lvl.role.replace(/_/g, ' ').toLowerCase()}</strong>{lvl.specialism ? ` (${lvl.specialism.toLowerCase()})` : ''} — {lvl.reason}</span>}</div>
+      {a.answers.BANK_LINK && <div className="mb-4"><Alert tone="ok" title={`Bank connected: ${a.answers.BANK_LINK.bankName}`}>{a.answers.BANK_LINK.accountMask ? `Account ${a.answers.BANK_LINK.accountMask} · ` : ''}{fmtDate(a.answers.BANK_LINK.linkedAt)}{a.answers.BANK_LINK.simulated ? ' · Simulated link, not evidence of income' : ''}</Alert></div>}
+      {a.informationRequests.some((r: any) => r.status === 'OPEN' && r.items.some((i: any) => i.type === 'BANK_LINK')) && <div className="mb-4"><Alert tone="info" title="Waiting for the customer to connect their bank" /></div>}
       <Tabs value={tab} onChange={setTab} tabs={[{ key: 'overview', label: 'Overview' }, { key: 'applicant', label: 'Applicant & identity' }, { key: 'finance', label: 'Financial & affordability' }, { key: 'risk', label: 'Credit & risk' }, { key: 'compliance', label: 'Compliance' }, { key: 'security', label: 'Guarantors & collateral' }, { key: 'docs', label: 'Documents', badge: a.documents.length }, { key: 'history', label: 'Decisions & timeline' }]} />
       <div className="mt-4 space-y-4">
         {tab === 'overview' && <div className="grid gap-4 lg:grid-cols-3"><Card title="Where it was started"><KV items={[['IP address', a.submission?.ip ?? '—'], ['Location', a.submission?.location ?? 'Not resolved'], ['Network', a.submission?.network ?? '—'], ['Channel', a.submission?.channel ?? '—'], ['Device', a.submission?.deviceHash ?? '—'], ['Started', fmtDateTime(a.submission?.startedAt)], ['Submitted', a.submission?.submittedAt ? fmtDateTime(a.submission.submittedAt) : 'Not yet']]} /></Card><Card title="Request"><KV items={[['Amount', formatMoney(a.amountMinor, a.currency)], ['Term', `${a.termPeriods} ${a.frequency.toLowerCase()}`], ['Purpose', a.purpose], ['Submitted', fmtDateTime(a.events[1]?.createdAt)]]} /></Card>
@@ -59,7 +72,7 @@ export default function CaseWorkspace({ params }: { params: { id: string } }) {
           <Field label="Rationale (kept in the decision record)" hint="At least 10 characters"><Textarea value={d.rationale ?? ''} onChange={(e) => setD({ ...d, rationale: e.target.value })} /></Field>
           <Alert tone="info">Segregation of duties applies: you cannot approve an application you created or whose terms you changed, and the same person cannot later authorise its disbursement.</Alert></div></Modal>
       <Modal open={modal === 'info'} onClose={() => setModal(null)} title="Request information from the customer" footer={<Button loading={busy} onClick={() => run(() => api(`/admin/underwriting/applications/${a.id}/request-info`, { body: info }))}>Send request</Button>}>
-        <div className="space-y-3"><ErrorAlert error={err} /><Field label="Document (optional)"><Select value={info.items[0].kind ?? ''} placeholder="Question only" options={['PAYSLIP', 'BANK_STATEMENT', 'PROOF_OF_ADDRESS', 'TAX_RETURN', 'EMPLOYMENT_LETTER', 'OTHER'].map((k) => ({ value: k, label: k.replace(/_/g, ' ').toLowerCase() }))} onChange={(e) => setInfo({ ...info, items: [{ ...info.items[0], type: e.target.value ? 'DOCUMENT' : 'QUESTION', kind: e.target.value || undefined }] })} /></Field><Field label="What do you need?"><Input value={info.items[0].text} onChange={(e) => setInfo({ ...info, items: [{ ...info.items[0], text: e.target.value }] })} /></Field><Field label="Why (shown to the customer)"><Input value={info.items[0].reason} onChange={(e) => setInfo({ ...info, items: [{ ...info.items[0], reason: e.target.value }] })} /></Field></div></Modal>
+        <div className="space-y-3"><ErrorAlert error={err} /><Field label="Request type"><Select value={info.items[0].type === 'BANK_LINK' ? 'BANK_LINK' : info.items[0].kind ?? ''} placeholder="Question only" options={[{ value: 'BANK_LINK', label: 'connect bank account' }, ...['PAYSLIP', 'BANK_STATEMENT', 'PROOF_OF_ADDRESS', 'TAX_RETURN', 'EMPLOYMENT_LETTER', 'OTHER'].map((k) => ({ value: k, label: k.replace(/_/g, ' ').toLowerCase() }))]} onChange={(e) => setInfo({ ...info, items: [requestItem(e.target.value, info.items[0])] })} /></Field><Field label="What do you need?"><Input value={info.items[0].text} onChange={(e) => setInfo({ ...info, items: [{ ...info.items[0], text: e.target.value }] })} /></Field><Field label="Why (shown to the customer)"><Input value={info.items[0].reason} onChange={(e) => setInfo({ ...info, items: [{ ...info.items[0], reason: e.target.value }] })} /></Field></div></Modal>
     </>
   );
 }

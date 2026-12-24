@@ -72,6 +72,7 @@ export class UnderwritingService {
       customer: { id: app.customerId, name: `${app.customer.legalFirstName ?? ''} ${app.customer.legalLastName ?? ''}`.trim(), dateOfBirth: app.customer.dateOfBirth, identityStatus: app.customer.identityStatus, addressStatus: app.customer.addressStatus, vulnerable: app.customer.vulnerable, addresses: app.customer.addresses },
       answers, scores: scores.map((s) => ({ ...s })), credit, affordability: afford, complianceChecks: checks, verification, documents: docs, creditReports: reports, screening,
       case: app.underwritingCase ? { ...app.underwritingCase, decisions: app.underwritingCase.decisions.map((d) => ({ ...d, approvedAmountMinor: num(d.approvedAmountMinor), approvedRatePct: d.approvedRatePct ? dec(d.approvedRatePct) : null })) } : null,
+      informationRequests: await this.prisma.informationRequest.findMany({ where: { applicationId }, orderBy: { createdAt: 'desc' } }),
       events: app.events, notes: app.notes, guarantors: app.guarantors, assignedToId: app.assignedToId,
     };
   }
@@ -88,9 +89,16 @@ export class UnderwritingService {
     return this.prisma.applicationNote.create({ data: { applicationId, authorId: auth.user.id, body: body.slice(0, 4000) } });
   }
 
-  async requestInfo(auth: AuthContext, meta: RequestMeta, applicationId: string, items: { type: 'DOCUMENT' | 'QUESTION'; kind?: string; text: string; reason: string }[], dueDays = 7) {
+  async requestInfo(auth: AuthContext, meta: RequestMeta, applicationId: string, items: { type: 'DOCUMENT' | 'QUESTION' | 'BANK_LINK'; kind?: string; text: string; reason: string }[], dueDays = 7) {
     this.policy.assert(auth, 'application:request_info');
     const app = await this.prisma.application.findUniqueOrThrow({ where: { id: applicationId }, include: { customer: true } });
+    if (items.some((i) => i.type === 'BANK_LINK')) {
+      // A bank request is its own request, sent only on a live, submitted application, and never twice at once.
+      if (items.length !== 1) throw new DomainError('VALIDATION_FAILED', 'Send the bank connection request on its own', 422);
+      if (['DRAFT', 'DECLINED', 'WITHDRAWN', 'EXPIRED', 'DISBURSED'].includes(app.status)) throw new DomainError('NOT_REQUESTABLE', 'A bank connection cannot be requested at this stage', 409);
+      const open = await this.prisma.informationRequest.findMany({ where: { applicationId, status: 'OPEN' } });
+      if (open.some((r) => (r.items as any[]).some((i) => i.type === 'BANK_LINK'))) throw new DomainError('ALREADY_REQUESTED', 'A bank connection request is already waiting for the customer', 409);
+    }
     await this.prisma.informationRequest.create({ data: { applicationId, requestedBy: auth.user.id, items: items as any, dueDate: new Date(Date.now() + dueDays * 86_400_000) } });
     for (const i of items.filter((x) => x.type === 'DOCUMENT' && x.kind)) await this.prisma.documentRequest.create({ data: { applicationId, kind: i.kind!, reason: i.reason, requestedBy: auth.user.id } });
     await this.prisma.$transaction([this.prisma.application.update({ where: { id: applicationId }, data: { status: 'AWAITING_DOCUMENTS' } }), this.prisma.applicationEvent.create({ data: { applicationId, kind: 'INFO_REQUESTED', fromStatus: app.status, toStatus: 'AWAITING_DOCUMENTS', actorType: 'STAFF', actorId: auth.user.id } })]);

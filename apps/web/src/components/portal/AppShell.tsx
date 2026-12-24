@@ -2,7 +2,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Bell, FileText, Home, Landmark, Mail, Menu, PlusCircle, Settings, ShieldCheck, LifeBuoy, LockKeyhole, FolderLock, X, LogOut, Wallet, CreditCard, Gem, Users } from 'lucide-react';
+import { Bell, FileText, Home, Landmark, Link2, Mail, Menu, PlusCircle, Settings, ShieldCheck, LifeBuoy, LockKeyhole, FolderLock, X, LogOut, Wallet, CreditCard, Gem, Users } from 'lucide-react';
 import { useApi } from '@lending/api-client';
 import { cx } from '@lending/ui';
 import { useMe } from '@/lib/portal/auth';
@@ -12,7 +12,7 @@ import { LogoMark } from '@/components/site/Logo';
 
 const BRAND = process.env.NEXT_PUBLIC_BRAND_NAME ?? 'Meridian Credit';
 const NAV = [
-  ['/portal/dashboard', 'Overview', Home], ['/portal/apply', 'New application', PlusCircle], ['/portal/applications', 'Applications', FileText], ['/portal/loans', 'My loans', Landmark], ['/portal/bank-accounts', 'Bank accounts', Wallet], ['/portal/facilities', 'Credit lines', CreditCard], ['/portal/collateral', 'Assets pledged', Gem], ['/portal/guarantee', 'Guarantees', Users],
+  ['/portal/dashboard', 'Overview', Home], ['/portal/apply', 'New application', PlusCircle], ['/portal/applications', 'Applications', FileText], ['/portal/loans', 'My loans', Landmark], ['/portal/bank-accounts', 'Bank accounts', Wallet], ['/portal/connect-bank', 'Connect bank', Link2], ['/portal/facilities', 'Credit lines', CreditCard], ['/portal/collateral', 'Assets pledged', Gem], ['/portal/guarantee', 'Guarantees', Users],
   ['/portal/documents', 'Documents', FolderLock], ['/portal/messages', 'Secure messages', Mail], ['/portal/profile', 'Profile', Settings], ['/portal/security', 'Security', LockKeyhole], ['/portal/privacy', 'Privacy', ShieldCheck], ['/portal/support', 'Help & complaints', LifeBuoy],
 ] as const;
 

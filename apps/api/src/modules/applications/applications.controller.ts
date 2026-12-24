@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Param, Post, Put, Query } from '@nestjs/common';
-import { LoanSelectionSchema, SubmissionSchema } from '@lending/shared';
+import { BankLinkSchema, LoanSelectionSchema, SubmissionSchema } from '@lending/shared';
 import { Audience, Auth, Meta, Permissions, StepUp } from '../../common/decorators';
 import { z$, pageParams, num } from '../../common/http';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
@@ -23,6 +23,9 @@ export class ApplicationsController {
   @Audience('CUSTOMER') @Post('me/applications/:id/submit') submit(@Param('id') id: string, @Body(z$(SubmissionSchema.partial())) b: { agreementSignatureId?: string }, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.svc.submit(a, m, id, b.agreementSignatureId); }
   @Audience('CUSTOMER') @Post('me/applications/:id/withdraw') withdraw(@Param('id') id: string, @Body() b: { reason?: string }, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.svc.withdraw(a, m, id, b?.reason); }
   @Audience('CUSTOMER') @Post('me/applications/:id/information-requests/:rid/respond') respond(@Param('id') id: string, @Param('rid') rid: string, @Auth() a: AuthContext) { return this.svc.respondToInformationRequest(a, id, rid); }
+
+  @Audience('CUSTOMER') @Get('me/bank-link-requests') bankLinkRequests(@Auth() a: AuthContext) { return this.svc.bankLinkRequests(a); }
+  @Audience('CUSTOMER') @Post('me/applications/:id/information-requests/:rid/bank-link') bankLink(@Param('id') id: string, @Param('rid') rid: string, @Body(z$(BankLinkSchema)) b: Record<string, unknown>, @Auth() a: AuthContext, @Meta() m: RequestMeta) { return this.svc.completeBankLink(a, m, id, rid, b); }
 
   // ---------------- offer ----------------
   @Audience('CUSTOMER') @Get('me/applications/:id/offer')

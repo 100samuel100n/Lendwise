@@ -7,13 +7,12 @@ export const APPLICATION_STEPS = [
   { n: 5, key: 'EMPLOYMENT', title: 'Employment profile', why: 'Your employment or business situation helps us assess whether the repayments would be sustainable for you.' },
   { n: 6, key: 'FINANCIAL_PROFILE', title: 'Financial profile', why: 'We assess affordability using your income, regular expenses, assets and existing commitments — income alone never decides.' },
   { n: 7, key: 'DOCUMENTS', title: 'Financial documentation', why: 'We ask only for the documents relevant to your loan, employment type and country.' },
-  { n: 8, key: 'BANK_LINK', title: 'Connect your bank', why: 'Link a bank account securely so we can verify income and assess affordability. Access is read-only; you remain in control and can cancel at any time.' },
-  { n: 9, key: 'COLLATERAL', title: 'Security / asset', why: 'This loan is secured, or is above the amount where we ask for an asset. Tell us about the asset you are offering so we can verify and value it before we decide.' },
-  { n: 10, key: 'CREDIT_AUTHORIZATION', title: 'Credit assessment authorisation', why: 'Before we access any credit information we need your informed permission and must show you the required disclosures.' },
-  { n: 11, key: 'COMPLIANCE_CHECKS', title: 'Additional compliance checks', why: 'Financial-crime and sanctions rules require us to ask a few additional questions.' },
-  { n: 12, key: 'REVIEW', title: 'Review and confirmation', why: 'Check everything and correct anything that is wrong before you submit.' },
-  { n: 13, key: 'AGREEMENT', title: 'Electronic agreement', why: 'Read the pre-contractual information and the terms. You will confirm with an additional security check.' },
-  { n: 14, key: 'SUBMISSION', title: 'Submission', why: 'Submit your application and receive a reference number.' },
+  { n: 8, key: 'COLLATERAL', title: 'Security / asset', why: 'This loan is secured, or is above the amount where we ask for an asset. Tell us about the asset you are offering so we can verify and value it before we decide.' },
+  { n: 9, key: 'CREDIT_AUTHORIZATION', title: 'Credit assessment authorisation', why: 'Before we access any credit information we need your informed permission and must show you the required disclosures.' },
+  { n: 10, key: 'COMPLIANCE_CHECKS', title: 'Additional compliance checks', why: 'Financial-crime and sanctions rules require us to ask a few additional questions.' },
+  { n: 11, key: 'REVIEW', title: 'Review and confirmation', why: 'Check everything and correct anything that is wrong before you submit.' },
+  { n: 12, key: 'AGREEMENT', title: 'Electronic agreement', why: 'Read the pre-contractual information and the terms. You will confirm with an additional security check.' },
+  { n: 13, key: 'SUBMISSION', title: 'Submission', why: 'Submit your application and receive a reference number.' },
 ] as const;
 export type ApplicationStepKey = (typeof APPLICATION_STEPS)[number]['key'];
 export const STEP_KEYS = APPLICATION_STEPS.map((s) => s.key) as unknown as [ApplicationStepKey, ...ApplicationStepKey[]];

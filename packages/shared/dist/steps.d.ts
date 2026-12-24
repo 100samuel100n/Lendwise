@@ -1,4 +1,4 @@
-/** The application workflow (14 steps; COLLATERAL is shown only for secured loans or loans above the product's asset threshold). Used by the wizard UI, API validation and requirement generation. */
+/** The application workflow (13 steps; COLLATERAL is shown only for secured loans or loans above the product's asset threshold). Used by the wizard UI, API validation and requirement generation. */
 export declare const APPLICATION_STEPS: readonly [{
     readonly n: 1;
     readonly key: "LOAN_SELECTION";
@@ -36,36 +36,31 @@ export declare const APPLICATION_STEPS: readonly [{
     readonly why: "We ask only for the documents relevant to your loan, employment type and country.";
 }, {
     readonly n: 8;
-    readonly key: "BANK_LINK";
-    readonly title: "Connect your bank";
-    readonly why: "Link a bank account securely so we can verify income and assess affordability. Access is read-only; you remain in control and can cancel at any time.";
-}, {
-    readonly n: 9;
     readonly key: "COLLATERAL";
     readonly title: "Security / asset";
     readonly why: "This loan is secured, or is above the amount where we ask for an asset. Tell us about the asset you are offering so we can verify and value it before we decide.";
 }, {
-    readonly n: 10;
+    readonly n: 9;
     readonly key: "CREDIT_AUTHORIZATION";
     readonly title: "Credit assessment authorisation";
     readonly why: "Before we access any credit information we need your informed permission and must show you the required disclosures.";
 }, {
-    readonly n: 11;
+    readonly n: 10;
     readonly key: "COMPLIANCE_CHECKS";
     readonly title: "Additional compliance checks";
     readonly why: "Financial-crime and sanctions rules require us to ask a few additional questions.";
 }, {
-    readonly n: 12;
+    readonly n: 11;
     readonly key: "REVIEW";
     readonly title: "Review and confirmation";
     readonly why: "Check everything and correct anything that is wrong before you submit.";
 }, {
-    readonly n: 13;
+    readonly n: 12;
     readonly key: "AGREEMENT";
     readonly title: "Electronic agreement";
     readonly why: "Read the pre-contractual information and the terms. You will confirm with an additional security check.";
 }, {
-    readonly n: 14;
+    readonly n: 13;
     readonly key: "SUBMISSION";
     readonly title: "Submission";
     readonly why: "Submit your application and receive a reference number.";

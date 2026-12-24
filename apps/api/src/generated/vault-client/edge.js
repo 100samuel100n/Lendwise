@@ -150,7 +150,7 @@ const config = {
       "value": "prisma-client-js"
     },
     "output": {
-      "value": "C:\\Users\\user\\Downloads\\lending-platform\\apps\\api\\src\\generated\\vault-client",
+      "value": "C:\\Users\\user\\Downloads\\Lending plaform with banking\\apps\\api\\src\\generated\\vault-client",
       "fromEnvVar": null
     },
     "config": {
@@ -164,7 +164,7 @@ const config = {
       }
     ],
     "previewFeatures": [],
-    "sourceFilePath": "C:\\Users\\user\\Downloads\\lending-platform\\apps\\api\\prisma\\vault\\schema.prisma",
+    "sourceFilePath": "C:\\Users\\user\\Downloads\\Lending plaform with banking\\apps\\api\\prisma\\vault\\schema.prisma",
     "isCustomOutput": true
   },
   "relativeEnvPaths": {

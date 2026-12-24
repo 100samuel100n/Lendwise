@@ -948,13 +948,38 @@ export declare const SubmissionSchema: z.ZodObject<{
     agreementSignatureId: string;
 }>;
 /** The asset(s) the customer is offering as security. Assets are declared in the collateral registry; the step records which ones back this application. */
-export declare const BankLinkStepSchema: z.ZodTypeAny;
 export declare const CollateralStepSchema: z.ZodObject<{
     assetIds: z.ZodArray<z.ZodString, "many">;
 }, "strip", z.ZodTypeAny, {
     assetIds: string[];
 }, {
     assetIds: string[];
+}>;
+/** Stores only bank-link metadata. Credentials and transaction data must never be submitted here. */
+export declare const BankLinkSchema: z.ZodObject<{
+    country: z.ZodString;
+    bank: z.ZodString;
+    bankName: z.ZodString;
+    linkedAt: z.ZodString;
+    accountMask: z.ZodOptional<z.ZodString>;
+    referenceId: z.ZodOptional<z.ZodString>;
+    simulated: z.ZodLiteral<true>;
+}, "strip", z.ZodTypeAny, {
+    bank: string;
+    country: string;
+    bankName: string;
+    linkedAt: string;
+    simulated: true;
+    accountMask?: string | undefined;
+    referenceId?: string | undefined;
+}, {
+    bank: string;
+    country: string;
+    bankName: string;
+    linkedAt: string;
+    simulated: true;
+    accountMask?: string | undefined;
+    referenceId?: string | undefined;
 }>;
 /** Is an asset needed? Always for secured products; otherwise when the amount is above the product's threshold. */
 export declare function collateralRequirement(cfg: {
@@ -1742,7 +1767,6 @@ export declare const STEP_SCHEMAS: {
             value: string;
         } | undefined;
     }>;
-    readonly BANK_LINK: z.ZodTypeAny;
     readonly COLLATERAL: z.ZodObject<{
         assetIds: z.ZodArray<z.ZodString, "many">;
     }, "strip", z.ZodTypeAny, {
