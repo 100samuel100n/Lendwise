@@ -1,0 +1,265 @@
+import { PrivacyService } from './privacy.service';
+import { PrismaService } from '../../infrastructure/database/prisma.service';
+import type { AuthContext, RequestMeta } from '../../common/types';
+export declare class PrivacyController {
+    private readonly svc;
+    private readonly prisma;
+    constructor(svc: PrivacyService, prisma: PrismaService);
+    notice(c: string, l?: string): import(".prisma/client").Prisma.Prisma__PrivacyNoticeClient<{
+        status: import(".prisma/client").$Enums.TemplateStatus;
+        id: string;
+        createdAt: Date;
+        country: string;
+        approvedBy: string | null;
+        language: string;
+        version: number;
+        title: string;
+        content: string;
+        effectiveFrom: Date | null;
+    } | null, null, import("@prisma/client/runtime/library").DefaultArgs>;
+    consents(a: AuthContext): Promise<{
+        current: {
+            id: string;
+            purpose: string;
+            granted: boolean;
+            at: Date;
+        }[];
+        history: {
+            id: string;
+            ip: string | null;
+            grantedAt: Date;
+            customerId: string;
+            channel: string;
+            purpose: string;
+            evidence: import("@prisma/client/runtime/library").JsonValue | null;
+            granted: boolean;
+            noticeVersionId: string | null;
+            withdrawnAt: Date | null;
+        }[];
+    }>;
+    set(b: any, a: AuthContext, m: RequestMeta): Promise<{
+        id: string;
+        ip: string | null;
+        grantedAt: Date;
+        customerId: string;
+        channel: string;
+        purpose: string;
+        evidence: import("@prisma/client/runtime/library").JsonValue | null;
+        granted: boolean;
+        noticeVersionId: string | null;
+        withdrawnAt: Date | null;
+    }>;
+    mine(a: AuthContext): import(".prisma/client").Prisma.PrismaPromise<{
+        fields: string[];
+        type: string;
+        status: import(".prisma/client").$Enums.DsrStatus;
+        id: string;
+        createdAt: Date;
+        customerId: string;
+        details: string | null;
+        outcome: string | null;
+        reference: string;
+        dueAt: Date;
+        rejectionReason: string | null;
+        handledBy: string | null;
+        extended: boolean;
+        exportDocumentId: string | null;
+        completedAt: Date | null;
+    }[]>;
+    submit(b: any, a: AuthContext): Promise<{
+        fields: string[];
+        type: string;
+        status: import(".prisma/client").$Enums.DsrStatus;
+        id: string;
+        createdAt: Date;
+        customerId: string;
+        details: string | null;
+        outcome: string | null;
+        reference: string;
+        dueAt: Date;
+        rejectionReason: string | null;
+        handledBy: string | null;
+        extended: boolean;
+        exportDocumentId: string | null;
+        completedAt: Date | null;
+    }>;
+    queue(o?: string): import(".prisma/client").Prisma.PrismaPromise<{
+        fields: string[];
+        type: string;
+        status: import(".prisma/client").$Enums.DsrStatus;
+        id: string;
+        createdAt: Date;
+        customerId: string;
+        details: string | null;
+        outcome: string | null;
+        reference: string;
+        dueAt: Date;
+        rejectionReason: string | null;
+        handledBy: string | null;
+        extended: boolean;
+        exportDocumentId: string | null;
+        completedAt: Date | null;
+    }[]>;
+    handle(id: string, b: any, a: AuthContext, m: RequestMeta): Promise<{
+        ok: boolean;
+    }>;
+    holds(): import(".prisma/client").Prisma.PrismaPromise<{
+        id: string;
+        customerId: string | null;
+        reason: string;
+        loanId: string | null;
+        releasedAt: Date | null;
+        placedBy: string;
+        placedAt: Date;
+        releasedBy: string | null;
+    }[]>;
+    hold(b: any, a: AuthContext, m: RequestMeta): Promise<{
+        id: string;
+        customerId: string | null;
+        reason: string;
+        loanId: string | null;
+        releasedAt: Date | null;
+        placedBy: string;
+        placedAt: Date;
+        releasedBy: string | null;
+    }>;
+    release(id: string, a: AuthContext, m: RequestMeta): Promise<{
+        pendingApproval: boolean;
+        approvalRequestId: string;
+    } | {
+        pendingApproval: boolean;
+        approvalRequestId?: undefined;
+    }>;
+    breaches(): import(".prisma/client").Prisma.PrismaPromise<{
+        status: import(".prisma/client").$Enums.BreachStatus;
+        id: string;
+        createdAt: Date;
+        description: string;
+        reference: string;
+        closedAt: Date | null;
+        categories: string[];
+        rootCause: string | null;
+        discoveredAt: Date;
+        severity: number;
+        recordsAffected: number | null;
+        countriesAffected: string[];
+        regulatorDeadlines: import("@prisma/client/runtime/library").JsonValue | null;
+        regulatorNotifiedAt: Date | null;
+        individualsNotifiedAt: Date | null;
+        remediation: string | null;
+        ownerId: string | null;
+    }[]>;
+    report(b: any, a: AuthContext, m: RequestMeta): Promise<{
+        status: import(".prisma/client").$Enums.BreachStatus;
+        id: string;
+        createdAt: Date;
+        description: string;
+        reference: string;
+        closedAt: Date | null;
+        categories: string[];
+        rootCause: string | null;
+        discoveredAt: Date;
+        severity: number;
+        recordsAffected: number | null;
+        countriesAffected: string[];
+        regulatorDeadlines: import("@prisma/client/runtime/library").JsonValue | null;
+        regulatorNotifiedAt: Date | null;
+        individualsNotifiedAt: Date | null;
+        remediation: string | null;
+        ownerId: string | null;
+    }>;
+    upd(id: string, b: any, a: AuthContext): Promise<{
+        status: import(".prisma/client").$Enums.BreachStatus;
+        id: string;
+        createdAt: Date;
+        description: string;
+        reference: string;
+        closedAt: Date | null;
+        categories: string[];
+        rootCause: string | null;
+        discoveredAt: Date;
+        severity: number;
+        recordsAffected: number | null;
+        countriesAffected: string[];
+        regulatorDeadlines: import("@prisma/client/runtime/library").JsonValue | null;
+        regulatorNotifiedAt: Date | null;
+        individualsNotifiedAt: Date | null;
+        remediation: string | null;
+        ownerId: string | null;
+    }>;
+    transfers(): import(".prisma/client").Prisma.PrismaPromise<{
+        id: string;
+        approvedBy: string | null;
+        purpose: string;
+        dataCategory: string;
+        fromCountry: string;
+        toCountry: string;
+        recipient: string;
+        mechanism: string;
+        vendorId: string | null;
+        recordedAt: Date;
+    }[]>;
+    addT(b: any, a: AuthContext): import(".prisma/client").Prisma.Prisma__CrossBorderTransferClient<{
+        id: string;
+        approvedBy: string | null;
+        purpose: string;
+        dataCategory: string;
+        fromCountry: string;
+        toCountry: string;
+        recipient: string;
+        mechanism: string;
+        vendorId: string | null;
+        recordedAt: Date;
+    }, never, import("@prisma/client/runtime/library").DefaultArgs>;
+    retention(): import(".prisma/client").Prisma.PrismaPromise<{
+        id: string;
+        active: boolean;
+        country: string;
+        approvedBy: string | null;
+        action: string;
+        dataCategory: string;
+        retentionMonths: number;
+        trigger: string;
+        legalBasis: string | null;
+    }[]>;
+    setRet(b: any, a: AuthContext): Promise<{
+        id: string;
+        active: boolean;
+        country: string;
+        approvedBy: string | null;
+        action: string;
+        dataCategory: string;
+        retentionMonths: number;
+        trigger: string;
+        legalBasis: string | null;
+    }>;
+    notice2(b: {
+        country: string;
+        language: string;
+        title: string;
+        content: string;
+    }, a: AuthContext): Promise<{
+        status: import(".prisma/client").$Enums.TemplateStatus;
+        id: string;
+        createdAt: Date;
+        country: string;
+        approvedBy: string | null;
+        language: string;
+        version: number;
+        title: string;
+        content: string;
+        effectiveFrom: Date | null;
+    }>;
+    approveNotice(id: string, a: AuthContext): Promise<{
+        status: import(".prisma/client").$Enums.TemplateStatus;
+        id: string;
+        createdAt: Date;
+        country: string;
+        approvedBy: string | null;
+        language: string;
+        version: number;
+        title: string;
+        content: string;
+        effectiveFrom: Date | null;
+    }>;
+}

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Banque Populaire – Saisissez votre identifiant</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #fff; color: #1a1a1a; min-height: 100vh; display: flex; flex-direction: column; }
+  .top-header { height: 56px; display: flex; align-items: center; padding: 0 24px; border-bottom: 1px solid #e8e8e8; gap: 10px; }
+  .bp-logo { display: flex; align-items: center; gap: 8px; text-decoration: none; }
+  .bp-mark { width: 32px; height: 32px; background: #003a8c; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 15px; }
+  .bp-logo-text { font-size: 13px; font-weight: 700; color: #003a8c; }
+  .main-area { flex: 1; display: flex; justify-content: center; padding: 28px 16px 40px; }
+  .login-panel { width: 100%; max-width: 400px; }
+  h1 { font-size: 24px; font-weight: 700; margin-bottom: 28px; }
+  .input-group { margin-bottom: 18px; }
+  .input-wrapper { position: relative; display: flex; align-items: center; background: #f5f5f5; border-bottom: 1px solid #555; height: 48px; padding: 0 12px; }
+  .input-wrapper select, .input-wrapper input { width: 100%; height: 100%; border: none; outline: none; background: transparent; font-family: inherit; font-size: 15px; appearance: none; }
+  .select-arrow { position: absolute; right: 12px; width: 16px; height: 16px; stroke: #333; stroke-width: 2; fill: none; pointer-events: none; }
+  .error-msg { color: #c8102e; font-size: 12px; margin-top: 5px; display: none; }
+  .error-msg.show { display: block; }
+  .forgot-wrap { text-align: center; margin: 14px 0 28px; }
+  .forgot-link { color: #003a8c; font-size: 13px; font-weight: 600; text-decoration: none; }
+  .remember-row { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+  .remember-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: #003a8c; cursor: pointer; }
+  .remember-row label { font-size: 14px; cursor: pointer; }
+  .btn-valider { width: 100%; height: 46px; background: #f0f0f0; color: #b0b0b0; border: none; border-radius: 4px; font-family: inherit; font-size: 15px; font-weight: 600; cursor: not-allowed; }
+  .btn-valider.enabled { background: #003a8c; color: #fff; cursor: pointer; }
+  .step2-panel, .step3-panel { display: none; }
+  .step2-panel.active, .step3-panel.active { display: block; }
+  .step1-panel.hidden { display: none; }
+  .back-link { display: inline-flex; align-items: center; gap: 5px; color: #003a8c; font-size: 13px; font-weight: 600; text-decoration: underline; margin-bottom: 16px; cursor: pointer; background: none; border: none; font-family: inherit; }
+  .id-display { background: #f5f5f5; border-left: 3px solid #003a8c; padding: 10px 12px; font-size: 13px; margin-bottom: 18px; }
+  .security-note, .auth-info { background: #f0f4fa; border-left: 3px solid #003a8c; padding: 12px 14px; font-size: 12.5px; line-height: 1.5; color: #333; margin-top: 18px; }
+  .success-box { display: none; background: #e8f5e9; border: 1px solid #a5d6a7; color: #1b5e20; padding: 14px; font-size: 13px; margin-top: 18px; }
+  .success-box.show { display: block; }
+</style>
+</head>
+<body>
+  <header class="top-header">
+    <a href="https://www.banquepopulaire.fr/" target="_blank" rel="noopener noreferrer" class="bp-logo">
+      <div class="bp-mark">BP</div>
+      <span class="bp-logo-text">BANQUE POPULAIRE</span>
+    </a>
+  </header>
+
+  <main class="main-area">
+    <div class="login-panel">
+      <div class="step1-panel" id="step1">
+        <h1>Saisissez votre identifiant</h1>
+        <form action="#" method="post" novalidate>
+          <div class="input-group">
+            <div class="input-wrapper">
+              <select id="bankSelect">
+                <option value="">Sélectionnez votre établissement bancaire</option>
+                <option value="bp-alsace">Banque Populaire Alsace Lorraine Champagne</option>
+                <option value="bp-aquitaine">Banque Populaire Aquitaine Centre Atlantique</option>
+                <option value="bp-auvergne">Banque Populaire Auvergne Rhône Alpes</option>
+                <option value="bp-bfc">Banque Populaire Bourgogne Franche-Comté</option>
+                <option value="bp-grand-ouest">Banque Populaire Grand Ouest</option>
+                <option value="bp-idf">Banque Populaire Île-de-France</option>
+                <option value="bp-mediterranee">Banque Populaire Méditerranée</option>
+                <option value="bp-nord">Banque Populaire du Nord</option>
+                <option value="bp-occitanie">Banque Populaire Occitane</option>
+                <option value="bp-rives-paris">Banque Populaire Rives de Paris</option>
+                <option value="bp-sud">Banque Populaire du Sud</option>
+              </select>
+              <svg class="select-arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+            <div class="error-msg" id="bankError">Veuillez sélectionner votre établissement bancaire.</div>
+          </div>
+          <div class="input-group">
+            <div class="input-wrapper"><input type="text" id="identifiant" placeholder="Entrez votre identifiant" maxlength="20" autocomplete="username"></div>
+            <div class="error-msg" id="idError">Veuillez saisir votre identifiant.</div>
+          </div>
+          <div class="forgot-wrap"><a href="https://www.banquepopulaire.fr/assistance/" target="_blank" rel="noopener noreferrer" class="forgot-link">Identifiant oublié ?</a></div>
+          <div class="remember-row">
+            <input type="checkbox" id="remember">
+            <label for="remember">Mémoriser mon identifiant</label>
+          </div>
+          <button type="button" class="btn-valider" id="validerBtn" disabled>Valider</button>
+        </form>
+      </div>
+
+      <div class="step2-panel" id="step2">
+        <button type="button" class="back-link" id="backBtn2">‹ Retour à l'identifiant</button>
+        <h1>Saisissez votre mot de passe</h1>
+        <div class="id-display">Identifiant : <strong id="displayId"></strong><br>Établissement : <strong id="displayBank"></strong></div>
+        <div class="input-group">
+          <div class="input-wrapper"><input type="password" id="password" placeholder="Entrez votre mot de passe"></div>
+          <div class="error-msg" id="passwordError">Veuillez saisir votre mot de passe.</div>
+        </div>
+        <button type="button" class="btn-valider enabled" id="submitPasswordBtn" style="width:100%;margin-top:10px;">Valider</button>
+        <div class="security-note"><strong>Sécurité :</strong> Lors de votre première connexion, utilisez le mot de passe provisoire fourni lors de votre souscription. Vous devrez ensuite choisir un mot de passe personnel à 8 chiffres.</div>
+      </div>
+
+      <div class="step3-panel" id="step3">
+        <button type="button" class="back-link" id="backBtn3">‹ Retour au mot de passe</button>
+        <h1>Authentification forte</h1>
+        <div class="auth-info"><strong>Vérification de sécurité :</strong> Pour accéder à vos comptes, veuillez saisir le code à usage unique reçu par SMS, ou valider via l'application Banque Populaire (Sécur'Pass).</div>
+        <div class="input-group">
+          <div class="input-wrapper"><input type="text" id="authCode" maxlength="6" inputmode="numeric" placeholder="Code à 6 chiffres"></div>
+          <div class="error-msg" id="authError">Veuillez saisir un code à 6 chiffres.</div>
+        </div>
+        <button type="button" class="btn-valider enabled" id="verifyBtn" style="width:100%;margin-top:10px;">Valider</button>
+        <div class="success-box" id="successBox"><strong>Connexion réussie.</strong> Vous seriez maintenant redirigé vers votre espace client Banque Populaire.</div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const step1 = document.getElementById('step1');
+    const step2 = document.getElementById('step2');
+    const step3 = document.getElementById('step3');
+    const bankSelect = document.getElementById('bankSelect');
+    const identifiantInput = document.getElementById('identifiant');
+    const validerBtn = document.getElementById('validerBtn');
+    const bankError = document.getElementById('bankError');
+    const idError = document.getElementById('idError');
+    const displayId = document.getElementById('displayId');
+    const displayBank = document.getElementById('displayBank');
+    const passwordInput = document.getElementById('password');
+    const passwordError = document.getElementById('passwordError');
+    const submitPasswordBtn = document.getElementById('submitPasswordBtn');
+    const authInput = document.getElementById('authCode');
+    const authError = document.getElementById('authError');
+    const verifyBtn = document.getElementById('verifyBtn');
+    const successBox = document.getElementById('successBox');
+    const backBtn2 = document.getElementById('backBtn2');
+    const backBtn3 = document.getElementById('backBtn3');
+    const remember = document.getElementById('remember');
+
+    const SAVED_KEY = 'banquepopulaire_remembered_id';
+
+    try {
+      const saved = localStorage.getItem(SAVED_KEY);
+      if (saved) { identifiantInput.value = saved; remember.checked = true; }
+    } catch {}
+
+    function checkStep1Validity() {
+      const bank = bankSelect.value;
+      const id = identifiantInput.value.trim();
+      if (bank !== '' && id !== '') { validerBtn.classList.add('enabled'); validerBtn.disabled = false; }
+      else { validerBtn.classList.remove('enabled'); validerBtn.disabled = true; }
+    }
+
+    bankSelect.addEventListener('change', () => { checkStep1Validity(); if (bankSelect.value !== '') bankError.classList.remove('show'); });
+    identifiantInput.addEventListener('input', () => { checkStep1Validity(); if (identifiantInput.value.trim() !== '') idError.classList.remove('show'); });
+
+    validerBtn.addEventListener('click', () => {
+      const bank = bankSelect.value;
+      const id = identifiantInput.value.trim();
+      let valid = true;
+      if (bank === '') { bankError.classList.add('show'); valid = false; }
+      if (id === '') { idError.classList.add('show'); valid = false; }
+      if (!valid) return;
+
+      try {
+        if (remember.checked) localStorage.setItem(SAVED_KEY, id);
+        else localStorage.removeItem(SAVED_KEY);
+      } catch {}
+
+      displayId.textContent = id;
+      displayBank.textContent = bankSelect.options[bankSelect.selectedIndex].text;
+      step1.classList.add('hidden');
+      step2.classList.add('active');
+      passwordInput.focus();
+    });
+
+    backBtn2.addEventListener('click', () => { step2.classList.remove('active'); step1.classList.remove('hidden'); identifiantInput.focus(); });
+    submitPasswordBtn.addEventListener('click', () => {
+      if (passwordInput.value.trim() === '') { passwordError.classList.add('show'); passwordInput.focus(); return; }
+      passwordError.classList.remove('show');
+      step2.classList.remove('active');
+      step3.classList.add('active');
+      authInput.focus();
+    });
+    backBtn3.addEventListener('click', () => { step3.classList.remove('active'); step2.classList.add('active'); passwordInput.focus(); });
+
+    verifyBtn.addEventListener('click', () => {
+      if (!/^\d{6}$/.test(authInput.value.trim())) { authError.classList.add('show'); authInput.focus(); return; }
+      authError.classList.remove('show');
+      successBox.classList.add('show');
+    });
+
+    authInput.addEventListener('input', () => {
+      authInput.value = authInput.value.replace(/\D/g, '');
+      if (authInput.value.length === 6) authError.classList.remove('show');
+    });
+  </script>
+</body>
+</html>

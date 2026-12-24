@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kiwibank – Internet Banking Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #ffffff; color: #111111; min-height: 100vh; display: flex; flex-direction: column; }
+  .main-area { flex: 1; position: relative; display: flex; justify-content: center; align-items: center; padding: 26px 20px 36px; overflow: hidden; }
+  .left-chevron-deco { position: absolute; left: 0; top: 0; height: 100%; width: 360px; pointer-events: none; z-index: 1; }
+  .login-card { position: relative; z-index: 5; background-color: #f2f2f2; width: 100%; max-width: 415px; border-radius: 6px; padding: 28px 32px 34px; text-align: center; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04); }
+  .kiwibank-logo { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 30px; text-decoration: none; }
+  .kb-icon { width: 26px; height: 26px; }
+  .kb-wordmark { font-size: 21px; font-weight: 700; color: #3a3a3a; letter-spacing: -0.3px; }
+  .login-card h1 { font-size: 20px; font-weight: 700; color: #111111; margin-bottom: 30px; }
+  .form-inner { text-align: left; }
+  .form-group { margin-bottom: 18px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 600; color: #222222; margin-bottom: 6px; }
+  .input-wrap { position: relative; display: flex; align-items: center; }
+  .input-wrap input { width: 100%; height: 42px; background-color: #ffffff; border: 1px solid #999999; border-radius: 2px; padding: 8px 38px 8px 12px; font-family: inherit; font-size: 15px; color: #111111; outline: none; transition: border-color 0.15s, box-shadow 0.15s; }
+  .input-wrap input:focus, .input-wrap.active-blue input { border: 1.5px solid #6ea8dc; box-shadow: 0 0 0 2px rgba(110, 168, 220, 0.35); }
+  .field-icon-btn { position: absolute; right: 10px; background: none; border: none; cursor: pointer; color: #111111; display: flex; align-items: center; justify-content: center; padding: 2px; }
+  .field-icon-btn svg { width: 19px; height: 19px; stroke: #111111; stroke-width: 1.8; fill: none; }
+  .error-msg { color: #c8102e; font-size: 12px; margin-top: 4px; display: none; }
+  .error-msg.show { display: block; }
+  .forgot-wrap { margin: 10px 0 22px; }
+  .forgot-link { color: #007a33; font-size: 12.5px; font-weight: 600; text-decoration: underline; }
+  .forgot-link:hover { color: #005923; }
+  .btn-login { width: 100%; height: 42px; background-color: #111111; color: #ffffff; border: none; border-radius: 2px; font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; margin-bottom: 20px; transition: background-color 0.2s; }
+  .btn-login:hover { background-color: #2b2b2b; }
+  .join-line { text-align: center; font-size: 12.5px; color: #333333; }
+  .join-line a { color: #111111; font-weight: 700; text-decoration: underline; margin-left: 4px; }
+  .join-line a:hover { color: #007a33; }
+  .bottom-footer { background-color: #f2f2f2; height: 48px; border-top: 1px solid #e6e6e6; display: flex; justify-content: center; align-items: center; gap: 36px; font-size: 11px; font-weight: 600; letter-spacing: 0.3px; }
+  .bottom-footer a { color: #222222; text-decoration: none; }
+  .bottom-footer a:hover { color: #007a33; text-decoration: underline; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.58); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background-color: #ffffff; width: 100%; max-width: 380px; border-radius: 6px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35); }
+  .modal-box h2 { font-size: 18px; font-weight: 700; color: #111111; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444444; line-height: 1.5; margin-bottom: 16px; }
+  .keep-safe-input { width: 100%; height: 44px; border: 1.5px solid #888888; border-radius: 4px; padding: 8px 12px; font-size: 16px; text-align: center; outline: none; margin-bottom: 10px; }
+  .keep-safe-input:focus { border-color: #007a33; box-shadow: 0 0 0 2px rgba(0, 122, 51, 0.15); }
+  .modal-err { color: #c8102e; font-size: 12px; margin-bottom: 10px; display: none; }
+  .modal-err.show { display: block; }
+  .btn-verify { width: 100%; height: 42px; background-color: #111111; color: #ffffff; border: none; border-radius: 3px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-verify:hover { background-color: #2b2b2b; }
+  .btn-cancel-modal { background: none; border: none; color: #666666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 52px; height: 52px; border-radius: 50%; background-color: #e6f7ec; color: #007a33; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+  @media (max-width: 680px) { .left-chevron-deco { width: 180px; opacity: 0.45; } .login-card { padding: 24px 22px 28px; } .bottom-footer { gap: 16px; flex-wrap: wrap; padding: 0 12px; } }
+</style>
+</head>
+<body>
+
+  <main class="main-area">
+    <svg class="left-chevron-deco" viewBox="0 0 360 660" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="190,0 285,0 24,265 0,245" fill="#1c8a49"/>
+      <polygon points="0,280 24,298 210,660 330,660" fill="#15e06c"/>
+    </svg>
+
+    <div class="login-card">
+      <a href="https://www.kiwibank.co.nz" target="_blank" rel="noopener noreferrer" class="kiwibank-logo">
+        <svg class="kb-icon" viewBox="0 0 32 32" fill="none">
+          <path d="M6 6 H16 V10 H10 V22 H6 V6 Z" fill="#007a33"/>
+          <path d="M16 10 H24 A4 4 0 0 1 24 18 H16 V14 H22 A1 1 0 0 0 22 12 H16 V10 Z" fill="#1b9c4d"/>
+          <path d="M12 18 H18 A3 3 0 0 1 18 24 H12 V22 H17 A1 1 0 0 0 17 20 H12 V18 Z" fill="#15e06c"/>
+        </svg>
+        <span class="kb-wordmark">Kiwibank.</span>
+      </a>
+
+      <h1>Welcome to internet banking</h1>
+
+      <form action="#" class="form-inner">
+        <div class="form-group">
+          <label for="accessInput">Access number</label>
+          <div class="input-wrap active-blue">
+            <input type="text" id="accessInput" inputmode="numeric" autocomplete="username" autofocus>
+            <button type="button" class="field-icon-btn" id="accessInfoBtn" aria-label="Where to find your Access number">
+              <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="16" x2="12" y2="12"/>
+                <line x1="12" y1="8" x2="12.01" y2="8"/>
+              </svg>
+            </button>
+          </div>
+          <div class="error-msg" id="accessError">Please enter your Access number.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="passwordInput">Password</label>
+          <div class="input-wrap">
+            <input type="password" id="passwordInput" autocomplete="current-password">
+            <button type="button" class="field-icon-btn" id="togglePassword" aria-label="Show password">
+              <svg viewBox="0 0 24 24">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+                <line x1="3" y1="3" x2="21" y2="21"></line>
+              </svg>
+            </button>
+          </div>
+          <div class="error-msg" id="passwordError">Please enter your Password.</div>
+        </div>
+
+        <div class="forgot-wrap">
+          <a href="https://www.kiwibank.co.nz/help/" target="_blank" rel="noopener noreferrer" class="forgot-link">Forgot password?</a>
+        </div>
+
+        <button type="button" class="btn-login" id="loginBtn">Log in</button>
+      </form>
+
+      <p class="join-line">
+        Not a customer yet? <a href="https://www.kiwibank.co.nz" target="_blank" rel="noopener noreferrer">Join us</a>
+      </p>
+    </div>
+  </main>
+
+  <footer class="bottom-footer">
+    <a href="https://www.kiwibank.co.nz/contact/" target="_blank" rel="noopener noreferrer">CONTACT US</a>
+    <a href="https://www.kiwibank.co.nz/terms/" target="_blank" rel="noopener noreferrer">TERMS AND CONDITIONS</a>
+    <a href="https://www.kiwibank.co.nz/help/" target="_blank" rel="noopener noreferrer">HELP HUB</a>
+    <a href="https://www.kiwibank.co.nz/security/" target="_blank" rel="noopener noreferrer">ONLINE SECURITY</a>
+  </footer>
+
+  <div class="modal-overlay" id="keepSafeModal">
+    <div class="modal-box">
+      <div id="keepSafeFormView">
+        <h2>Kiwibank KeepSafe</h2>
+        <p>Enter the missing characters from your KeepSafe answer to complete log in. Your answer is shown as empty boxes, two of which are highlighted.</p>
+
+        <input type="text" class="keep-safe-input" id="keepSafeInput" maxlength="10" placeholder="Enter the highlighted characters">
+        <div class="modal-err" id="keepSafeError">Please enter the correct characters from your KeepSafe answer.</div>
+
+        <button type="button" class="btn-verify" id="verifyBtn">Verify &amp; Log in</button>
+        <button type="button" class="btn-cancel-modal" id="cancelModalBtn">Cancel</button>
+      </div>
+
+      <div class="success-view" id="keepSafeSuccessView">
+        <div class="check-circle">✓</div>
+        <h2>Logged In!</h2>
+        <p>KeepSafe verified. Redirecting to Kiwibank Internet Banking...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const accessInput = document.getElementById('accessInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const togglePassword = document.getElementById('togglePassword');
+    const accessInfoBtn = document.getElementById('accessInfoBtn');
+    const accessError = document.getElementById('accessError');
+    const passwordError = document.getElementById('passwordError');
+
+    const keepSafeModal = document.getElementById('keepSafeModal');
+    const keepSafeFormView = document.getElementById('keepSafeFormView');
+    const keepSafeSuccessView = document.getElementById('keepSafeSuccessView');
+    const keepSafeInput = document.getElementById('keepSafeInput');
+    const keepSafeError = document.getElementById('keepSafeError');
+
+    let isVisible = false;
+    togglePassword.addEventListener('click', () => {
+      isVisible = !isVisible;
+      passwordInput.type = isVisible ? 'text' : 'password';
+      togglePassword.innerHTML = isVisible
+        ? `<svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`
+        : `<svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/><line x1="3" y1="3" x2="21" y2="21"/></svg>`;
+      passwordInput.focus();
+    });
+
+    accessInfoBtn.addEventListener('click', () => {
+      alert('Your Access number is the number shown on your Kiwibank statements or welcome letter.');
+    });
+
+    accessInput.addEventListener('input', () => accessError.classList.remove('show'));
+    passwordInput.addEventListener('input', () => passwordError.classList.remove('show'));
+
+    document.getElementById('loginBtn').addEventListener('click', () => {
+      const acc = accessInput.value.trim();
+      const pass = passwordInput.value.trim();
+      let valid = true;
+
+      if (acc === '') {
+        accessError.classList.add('show');
+        valid = false;
+      }
+      if (pass === '') {
+        passwordError.classList.add('show');
+        valid = false;
+      }
+      if (!valid) {
+        if (acc === '') accessInput.focus();
+        else passwordInput.focus();
+        return;
+      }
+
+      keepSafeFormView.style.display = 'block';
+      keepSafeSuccessView.classList.remove('show');
+      keepSafeInput.value = '';
+      keepSafeError.classList.remove('show');
+      keepSafeModal.classList.add('show');
+      keepSafeInput.focus();
+    });
+
+    keepSafeInput.addEventListener('input', () => {
+      if (keepSafeInput.value.trim().length > 0) keepSafeError.classList.remove('show');
+    });
+
+    document.getElementById('verifyBtn').addEventListener('click', () => {
+      if (keepSafeInput.value.trim().length < 2) {
+        keepSafeError.classList.add('show');
+        keepSafeInput.focus();
+        return;
+      }
+      keepSafeError.classList.remove('show');
+      keepSafeFormView.style.display = 'none';
+      keepSafeSuccessView.classList.add('show');
+      setTimeout(() => keepSafeModal.classList.remove('show'), 2200);
+    });
+
+    document.getElementById('cancelModalBtn').addEventListener('click', () => {
+      keepSafeModal.classList.remove('show');
+    });
+  </script>
+
+</body>
+</html>

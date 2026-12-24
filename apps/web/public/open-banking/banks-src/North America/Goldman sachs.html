@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marcus by Goldman Sachs – Secure Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #ffffff; color: #1f2937; display: flex; justify-content: center; padding: 24px 16px; min-height: 100vh; }
+  .container { width: 100%; max-width: 470px; }
+  .promo-banner { background-color: #edf1f8; border-radius: 2px; display: flex; align-items: center; justify-content: space-between; padding: 10px 16px 0 28px; height: 96px; overflow: hidden; margin-bottom: 28px; }
+  .promo-phone { width: 82px; height: 92px; background-color: #1e1e1e; border-radius: 12px 12px 0 0; border: 3px solid #333; border-bottom: none; position: relative; overflow: hidden; flex-shrink: 0; margin-right: 14px; display: flex; flex-direction: column; padding: 6px 6px 0; }
+  .phone-screen { background: #ffffff; height: 100%; border-radius: 4px 4px 0 0; padding: 4px; font-size: 6px; color: #333; position: relative; overflow: hidden; }
+  .phone-screen .logo { font-weight: 700; font-size: 8px; margin-bottom: 2px; }
+  .phone-screen .greeting { font-size: 5px; color: #666; margin-bottom: 3px; }
+  .phone-screen .card-box { background: #f0f4f8; border-radius: 2px; padding: 2px; font-size: 4.5px; margin-bottom: 3px; }
+  .phone-screen .chart-wave { position: absolute; bottom: 0; left: 0; right: 0; height: 18px; background: linear-gradient(135deg, #1b6b6b 0%, #2e8b8b 50%, #1a4e8a 100%); clip-path: polygon(0 40%, 25% 10%, 50% 50%, 75% 20%, 100% 45%, 100% 100%, 0 100%); }
+  .promo-text { flex: 1; }
+  .promo-text h3 { font-size: 15px; font-weight: 500; color: #1f2937; margin-bottom: 4px; }
+  .promo-text p { font-size: 13.5px; color: #4b5563; }
+  .qr-code { width: 68px; height: 68px; background-color: #ffffff; padding: 4px; flex-shrink: 0; display: flex; justify-content: center; align-items: center; }
+  .qr-code svg { width: 100%; height: 100%; }
+  h1 { font-size: 30px; font-weight: 400; color: #1a2b49; margin-bottom: 28px; letter-spacing: -0.3px; }
+  .form-group { margin-bottom: 22px; }
+  .form-group label { display: block; font-size: 13.5px; color: #1f2937; margin-bottom: 8px; }
+  .form-group input { width: 100%; height: 42px; border: 1px solid #7b8794; border-radius: 2px; padding: 8px 12px; font-size: 15px; outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
+  .form-group input:focus { border-color: #0069d9; box-shadow: 0 0 0 2px rgba(0, 105, 217, 0.15); }
+  .error-msg { color: #c8102e; font-size: 11.5px; margin-top: 4px; display: none; }
+  .error-msg.show { display: block; }
+  .actions-row { display: flex; align-items: center; gap: 24px; margin-top: 24px; margin-bottom: 16px; }
+  .btn-continue { background-color: #0069d9; color: #ffffff; border: none; border-radius: 3px; padding: 11px 22px; font-size: 14px; font-weight: 500; cursor: pointer; transition: background-color 0.2s; }
+  .btn-continue:hover { background-color: #0056b3; }
+  .reset-link { color: #0069d9; font-size: 14px; text-decoration: underline; }
+  .reset-link:hover { color: #004a99; }
+  .security-note { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: #6b7280; margin-top: 14px; }
+  .lock-icon { width: 15px; height: 15px; color: #6b7280; flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="promo-banner">
+      <div class="promo-phone">
+        <div class="phone-screen">
+          <div class="logo">M.</div>
+          <div class="greeting">Good Morning</div>
+          <div class="card-box">Your Marcus balance: $12,345.67</div>
+          <div>Accounts</div>
+          <div class="chart-wave"></div>
+        </div>
+      </div>
+      <div class="promo-text">
+        <h3>Get the Marcus app</h3>
+        <p>Scan to download or open the app</p>
+      </div>
+      <div class="qr-code">
+        <svg viewBox="0 0 60 60" fill="#111">
+          <rect x="2" y="2" width="16" height="16" fill="none" stroke="#111" stroke-width="3"/>
+          <rect x="7" y="7" width="6" height="6"/>
+          <rect x="42" y="2" width="16" height="16" fill="none" stroke="#111" stroke-width="3"/>
+          <rect x="47" y="7" width="6" height="6"/>
+          <rect x="2" y="42" width="16" height="16" fill="none" stroke="#111" stroke-width="3"/>
+          <rect x="7" y="47" width="6" height="6"/>
+          <rect x="22" y="4" width="4" height="4"/>
+          <rect x="30" y="4" width="4" height="4"/>
+          <rect x="22" y="12" width="4" height="4"/>
+          <rect x="34" y="12" width="4" height="4"/>
+          <rect x="22" y="22" width="4" height="4"/>
+          <rect x="30" y="22" width="4" height="4"/>
+          <rect x="42" y="22" width="4" height="4"/>
+          <rect x="50" y="22" width="4" height="4"/>
+          <rect x="4" y="22" width="4" height="4"/>
+          <rect x="12" y="22" width="4" height="4"/>
+          <rect x="4" y="30" width="4" height="4"/>
+          <rect x="34" y="30" width="4" height="4"/>
+          <rect x="46" y="30" width="4" height="4"/>
+          <rect x="54" y="30" width="4" height="4"/>
+          <rect x="22" y="42" width="4" height="4"/>
+          <rect x="30" y="42" width="4" height="4"/>
+          <rect x="42" y="42" width="16" height="16" fill="none" stroke="#111" stroke-width="3"/>
+          <rect x="47" y="47" width="6" height="6"/>
+          <rect x="22" y="52" width="4" height="4"/>
+          <rect x="34" y="50" width="4" height="4"/>
+        </svg>
+      </div>
+    </div>
+
+    <h1>Secure login</h1>
+
+    <form action="#" method="post">
+      <div class="form-group">
+        <label for="email">Email address</label>
+        <input type="email" id="email" name="email" autocomplete="username" autofocus>
+        <div class="error-msg" id="emailError">Please enter your email address.</div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" autocomplete="current-password">
+        <div class="error-msg" id="passwordError">Please enter your password.</div>
+      </div>
+
+      <div class="actions-row">
+        <button type="button" class="btn-continue" id="continueBtn">Continue</button>
+        <a href="https://www.marcus.com/us/en/contact" target="_blank" rel="noopener noreferrer" class="reset-link">Create or reset password</a>
+      </div>
+    </form>
+
+    <div class="security-note">
+      <svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="11" width="16" height="10" rx="2" ry="2"></rect>
+        <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+      </svg>
+      <span>Your information is protected with 128-bit SSL encryption.</span>
+    </div>
+  </div>
+
+  <script>
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const emailError = document.getElementById('emailError');
+    const passwordError = document.getElementById('passwordError');
+
+    emailInput.addEventListener('input', () => emailError.classList.remove('show'));
+    passwordInput.addEventListener('input', () => passwordError.classList.remove('show'));
+
+    document.getElementById('continueBtn').addEventListener('click', () => {
+      let valid = true;
+      const email = emailInput.value.trim();
+      if (email === '') { emailError.classList.add('show'); valid = false; }
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        emailError.textContent = 'Please enter a valid email address.';
+        emailError.classList.add('show');
+        valid = false;
+      }
+      if (passwordInput.value.trim() === '') { passwordError.classList.add('show'); valid = false; }
+      if (!valid) return;
+
+      alert('Login submitted. Access requires a valid email address and login credentials.');
+    });
+  </script>
+
+</body>
+</html>

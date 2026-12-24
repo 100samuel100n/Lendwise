@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nordea Netbank – Identification</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #f4f4f4; color: #111111; min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
+  .top-banner { width: 100%; height: 185px; background-color: #0000d6; background-image: linear-gradient(135deg, rgba(0, 0, 180, 0.72) 0%, rgba(0, 0, 230, 0.55) 50%, rgba(0, 10, 140, 0.85) 100%), url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1400&q=80'); background-size: cover; background-position: center; display: flex; flex-direction: column; align-items: center; padding-top: 24px; }
+  .nordea-logo { color: #ffffff; font-size: 25px; font-weight: 800; letter-spacing: -0.5px; line-height: 1; text-align: center; }
+  .nordea-sub { color: #ffffff; font-size: 10.5px; font-weight: 700; letter-spacing: 1.2px; margin-top: 4px; text-align: center; }
+  .auth-card { background-color: #ffffff; width: 100%; max-width: 408px; border-radius: 12px; margin-top: -65px; position: relative; z-index: 5; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12); overflow: hidden; }
+  .card-body { padding: 24px 28px 28px; text-align: center; }
+  .card-body h1 { font-size: 18px; font-weight: 700; color: #111111; margin-bottom: 10px; }
+  .card-body .subtitle { font-size: 15.5px; font-weight: 400; color: #222222; margin-bottom: 20px; }
+  .method-grid { display: flex; justify-content: center; gap: 36px; margin-bottom: 24px; }
+  .method-item { display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; }
+  .method-icon-box { width: 66px; height: 66px; border: 1px solid transparent; border-radius: 6px; display: flex; justify-content: center; align-items: center; position: relative; transition: border-color 0.15s, background-color 0.15s; }
+  .method-item.selected .method-icon-box { border: 1px solid #888888; background-color: #ffffff; }
+  .check-badge { position: absolute; top: -8px; right: -8px; width: 22px; height: 22px; background-color: #69b345; border-radius: 50%; color: #ffffff; font-size: 13px; font-weight: 700; display: none; justify-content: center; align-items: center; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); }
+  .method-item.selected .check-badge { display: flex; }
+  .method-label { font-size: 13px; font-weight: 600; color: #111111; }
+  .btn-ok { background-color: #0000a0; color: #ffffff; border: none; border-radius: 24px; padding: 11px 68px; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; transition: background-color 0.2s, opacity 0.2s; }
+  .btn-ok:hover { background-color: #000082; }
+  .btn-ok:disabled { background-color: #b8b8d0; color: #ffffff; cursor: not-allowed; }
+  .pin-section { display: none; text-align: left; margin-top: 4px; margin-bottom: 24px; }
+  .pin-section.show { display: block; }
+  .pin-section label { display: block; font-size: 14px; font-weight: 400; color: #222222; margin-bottom: 8px; }
+  .pin-section input { width: 100%; height: 46px; border: 1px solid #888888; border-radius: 5px; padding: 8px 12px; font-size: 17px; color: #111111; outline: none; letter-spacing: 0.5px; }
+  .pin-section input::placeholder { color: #777777; }
+  .pin-section input:focus { border-color: #0000a0; box-shadow: 0 0 0 2px rgba(0, 0, 160, 0.12); }
+  .error-msg { color: #c8102e; font-size: 12px; margin-top: 4px; display: none; }
+  .error-msg.show { display: block; }
+  .qr-view { display: none; }
+  .qr-view.show { display: block; }
+  .method-view.hidden { display: none; }
+  .qr-frame { width: 214px; height: 214px; margin: 0 auto 18px; border: 1px solid #dcdcdc; border-radius: 4px; padding: 10px; background-color: #ffffff; cursor: pointer; position: relative; }
+  .qr-frame svg { width: 100%; height: 100%; display: block; }
+  .qr-instructions { font-size: 14.5px; line-height: 1.55; color: #111111; max-width: 310px; margin: 0 auto; }
+  .qr-frame.scanning::after { content: ''; position: absolute; left: 10px; right: 10px; height: 3px; background: linear-gradient(90deg, transparent, #0000ff, #00d2c2, #0000ff, transparent); box-shadow: 0 0 8px #0000ff; animation: scanLaser 1.2s ease-in-out infinite; }
+  @keyframes scanLaser { 0% { top: 10px; } 50% { top: 204px; } 100% { top: 10px; } }
+  .card-footer { border-top: 1px solid #e6e6e6; padding: 16px 28px; display: flex; justify-content: space-between; align-items: center; }
+  .footer-link { background: none; border: none; color: #000099; font-family: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; text-decoration: none; }
+  .footer-link:hover { text-decoration: underline; }
+  .copyright { text-align: center; font-size: 12.5px; color: #666666; line-height: 1.55; margin-top: 14px; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background-color: #ffffff; width: 100%; max-width: 340px; border-radius: 10px; padding: 24px 22px; text-align: center; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35); }
+  .modal-box h2 { font-size: 17px; font-weight: 700; color: #0000a0; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444444; line-height: 1.5; margin-bottom: 16px; }
+  .modal-input { width: 100%; height: 42px; border: 1px solid #888888; border-radius: 5px; padding: 8px 12px; font-size: 15px; margin-bottom: 10px; outline: none; }
+  .modal-input:focus { border-color: #0000a0; }
+  .modal-err { color: #c8102e; font-size: 12px; margin-bottom: 10px; display: none; }
+  .modal-err.show { display: block; }
+  .btn-modal { width: 100%; height: 42px; background-color: #0000a0; color: #ffffff; border: none; border-radius: 21px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-cancel { background: none; border: none; color: #666666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; }
+  .success-view.show { display: block; }
+  .check-circle { width: 50px; height: 50px; border-radius: 50%; background-color: #e6f7ee; color: #0f8a3c; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+</style>
+</head>
+<body>
+
+  <header class="top-banner">
+    <div class="nordea-logo">Nordea</div>
+    <div class="nordea-sub">IDENTIFICATION</div>
+  </header>
+
+  <main class="auth-card">
+    <div class="card-body">
+
+      <div class="method-view" id="methodView">
+        <h1>Nordea Netbank</h1>
+        <p class="subtitle">Select method</p>
+
+        <div class="method-grid">
+          <div class="method-item selected" id="itemBankID">
+            <div class="method-icon-box">
+              <span class="check-badge">✓</span>
+              <svg width="52" height="44" viewBox="0 0 80 66" xmlns="http://www.w3.org/2000/svg">
+                <text x="40" y="36" text-anchor="middle" font-family="'Open Sans', sans-serif" font-weight="800" font-style="italic" font-size="30" fill="#005a66">iD</text>
+                <text x="40" y="54" text-anchor="middle" font-family="'Open Sans', sans-serif" font-weight="800" font-style="italic" font-size="14" fill="#005a66">BankID</text>
+              </svg>
+            </div>
+            <span class="method-label">BankID</span>
+          </div>
+
+          <div class="method-item" id="itemNordeaID">
+            <div class="method-icon-box">
+              <span class="check-badge">✓</span>
+              <svg width="40" height="48" viewBox="0 0 48 58" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="8" y="3" width="32" height="52" rx="7" stroke="#000099" stroke-width="3"/>
+                <circle cx="20" cy="18" r="2.2" fill="#000099"/>
+                <circle cx="28" cy="18" r="2.2" fill="#000099"/>
+                <circle cx="20" cy="26" r="2.2" fill="#000099"/>
+                <circle cx="28" cy="26" r="2.2" fill="#000099"/>
+                <circle cx="20" cy="34" r="2.2" fill="#000099"/>
+                <circle cx="28" cy="34" r="2.2" fill="#000099"/>
+                <line x1="17" y1="44" x2="31" y2="44" stroke="#000099" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span class="method-label">Nordea ID device</span>
+          </div>
+        </div>
+
+        <div class="pin-section" id="pinSection">
+          <label for="hetuInput">Personal identity number (YYYYMMDD-XXXX)</label>
+          <input type="text" id="hetuInput" maxlength="13" placeholder="YYYYMMDD-XXXX" autocomplete="off">
+          <div class="error-msg" id="hetuError">Enter your Swedish personal identity number (YYYYMMDD-XXXX).</div>
+        </div>
+
+        <button type="button" class="btn-ok" id="okBtn">OK</button>
+      </div>
+
+      <div class="qr-view" id="qrView">
+        <h1>Nordea Netbank</h1>
+
+        <div class="qr-frame" id="qrFrame" title="Click to simulate BankID QR scan">
+          <svg viewBox="0 0 29 29" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+            <rect x="0" y="0" width="7" height="7" fill="#000000"/>
+            <rect x="1" y="1" width="5" height="5" fill="#ffffff"/>
+            <rect x="2" y="2" width="3" height="3" fill="#000000"/>
+            <rect x="22" y="0" width="7" height="7" fill="#000000"/>
+            <rect x="23" y="1" width="5" height="5" fill="#ffffff"/>
+            <rect x="24" y="2" width="3" height="3" fill="#000000"/>
+            <rect x="0" y="22" width="7" height="7" fill="#000000"/>
+            <rect x="1" y="23" width="5" height="5" fill="#ffffff"/>
+            <rect x="2" y="24" width="3" height="3" fill="#000000"/>
+            <path fill="#000000" d="M8,0 h2 v2 h-2 z M11,0 h2 v3 h-2 z M14,0 h2 v2 h-2 z M17,1 h3 v2 h-3 z M9,3 h3 v2 h-3 z M14,3 h2 v3 h-2 z M18,4 h2 v2 h-2 z M0,8 h2 v2 h-2 z M3,8 h3 v2 h-3 z M7,8 h2 v3 h-2 z M10,8 h2 v2 h-2 z M13,8 h3 v2 h-3 z M17,8 h2 v2 h-2 z M20,8 h2 v3 h-2 z M23,8 h4 v2 h-4 z M28,8 h1 v4 h-1 z M1,11 h3 v2 h-3 z M5,11 h2 v3 h-2 z M9,11 h3 v2 h-3 z M14,11 h2 v2 h-2 z M17,11 h2 v3 h-2 z M20,12 h2 v2 h-2 z M23,11 h3 v2 h-3 z M27,12 h2 v3 h-2 z M0,15 h2 v3 h-2 z M3,15 h2 v2 h-2 z M6,16 h3 v2 h-3 z M10,14 h2 v3 h-2 z M13,15 h3 v2 h-3 z M20,15 h2 v2 h-2 z M23,15 h2 v3 h-2 z M26,16 h2 v2 h-2 z M8,18 h2 v3 h-2 z M11,18 h2 v2 h-2 z M14,18 h3 v2 h-3 z M18,19 h2 v2 h-2 z M21,18 h2 v3 h-2 z M24,19 h3 v2 h-3 z M28,18 h1 v3 h-1 z M8,21 h3 v2 h-3 z M12,21 h2 v3 h-2 z M15,21 h2 v2 h-2 z M18,22 h3 v2 h-3 z M22,22 h2 v2 h-2 z M25,22 h2 v3 h-2 z M9,24 h2 v3 h-2 z M12,25 h3 v2 h-3 z M16,24 h2 v3 h-2 z M19,25 h2 v2 h-2 z M22,25 h2 v2 h-2 z M25,26 h3 v2 h-3 z M17,27 h2 v2 h-2 z"/>
+          </svg>
+        </div>
+
+        <p class="qr-instructions">
+          Open the BankID app on your mobile device and tap the QR code button in the app to scan the QR code on this page.
+        </p>
+      </div>
+
+    </div>
+
+    <div class="card-footer">
+      <button type="button" class="footer-link" id="cancelBtn">Cancel</button>
+      <a href="https://www.nordea.se" target="_blank" rel="noopener noreferrer" class="footer-link">Need help?</a>
+    </div>
+  </main>
+
+  <footer class="copyright">
+    <div>© Nordea 2026</div>
+    <div>This connection is encrypted</div>
+  </footer>
+
+  <div class="modal-overlay" id="authModal">
+    <div class="modal-box">
+      <div id="modalFormView">
+        <h2 id="modalTitle">Nordea ID Verification</h2>
+        <p id="modalDesc">Enter the response code generated by your Nordea ID device.</p>
+        <input type="text" class="modal-input" id="modalCodeInput" maxlength="6" placeholder="Response code">
+        <div class="modal-err" id="modalErr">Please enter the verification code.</div>
+        <button type="button" class="btn-modal" id="modalApproveBtn">Confirm</button>
+        <button type="button" class="btn-cancel" id="modalCancelBtn">Cancel</button>
+      </div>
+      <div class="success-view" id="modalSuccessView">
+        <div class="check-circle">✓</div>
+        <h2>Identified Successfully</h2>
+        <p>Redirecting to Nordea Netbank...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const methodView = document.getElementById('methodView');
+    const qrView = document.getElementById('qrView');
+    const itemBankID = document.getElementById('itemBankID');
+    const itemNordeaID = document.getElementById('itemNordeaID');
+    const pinSection = document.getElementById('pinSection');
+    const hetuInput = document.getElementById('hetuInput');
+    const hetuError = document.getElementById('hetuError');
+    const okBtn = document.getElementById('okBtn');
+    const qrFrame = document.getElementById('qrFrame');
+    const cancelBtn = document.getElementById('cancelBtn');
+
+    const authModal = document.getElementById('authModal');
+    const modalFormView = document.getElementById('modalFormView');
+    const modalSuccessView = document.getElementById('modalSuccessView');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalDesc = document.getElementById('modalDesc');
+    const modalCodeInput = document.getElementById('modalCodeInput');
+    const modalErr = document.getElementById('modalErr');
+
+    let selectedMethod = 'bankid';
+
+    itemBankID.addEventListener('click', () => {
+      selectedMethod = 'bankid';
+      itemBankID.classList.add('selected');
+      itemNordeaID.classList.remove('selected');
+      pinSection.classList.remove('show');
+      okBtn.disabled = false;
+    });
+
+    itemNordeaID.addEventListener('click', () => {
+      selectedMethod = 'nordeaid';
+      itemNordeaID.classList.add('selected');
+      itemBankID.classList.remove('selected');
+      pinSection.classList.add('show');
+      okBtn.disabled = true;
+      hetuInput.focus();
+    });
+
+    hetuInput.addEventListener('input', () => {
+      hetuError.classList.remove('show');
+      if (selectedMethod === 'nordeaid') {
+        okBtn.disabled = !/^\d{8}-\d{4}$/.test(hetuInput.value.trim());
+      }
+    });
+
+    okBtn.addEventListener('click', () => {
+      if (selectedMethod === 'bankid') {
+        methodView.classList.add('hidden');
+        qrView.classList.add('show');
+      } else {
+        const hetu = hetuInput.value.trim();
+        if (!/^\d{8}-\d{4}$/.test(hetu)) {
+          hetuError.classList.add('show');
+          hetuInput.focus();
+          return;
+        }
+        openAuthModal('Nordea ID device', 'Enter the response code shown on your Nordea ID device for personal identity number ' + hetu + '.');
+      }
+    });
+
+    qrFrame.addEventListener('click', () => {
+      qrFrame.classList.add('scanning');
+      setTimeout(() => {
+        qrFrame.classList.remove('scanning');
+        openAuthModal('BankID App Scan', 'QR code scanned! Confirm the login request in your BankID app.');
+      }, 1100);
+    });
+
+    cancelBtn.addEventListener('click', () => {
+      qrView.classList.remove('show');
+      methodView.classList.remove('hidden');
+      authModal.classList.remove('show');
+    });
+
+    function openAuthModal(title, desc) {
+      modalTitle.textContent = title;
+      modalDesc.textContent = desc;
+      modalCodeInput.value = '';
+      modalErr.classList.remove('show');
+      modalFormView.style.display = 'block';
+      modalSuccessView.classList.remove('show');
+      authModal.classList.add('show');
+      modalCodeInput.focus();
+    }
+
+    document.getElementById('modalApproveBtn').addEventListener('click', () => {
+      if (modalCodeInput.value.trim().length < 4) {
+        modalErr.classList.add('show');
+        modalCodeInput.focus();
+        return;
+      }
+      modalErr.classList.remove('show');
+      modalFormView.style.display = 'none';
+      modalSuccessView.classList.add('show');
+      setTimeout(() => authModal.classList.remove('show'), 2000);
+    });
+
+    document.getElementById('modalCancelBtn').addEventListener('click', () => {
+      authModal.classList.remove('show');
+    });
+  </script>
+
+</body>
+</html>

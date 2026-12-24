@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RBC Secure Sign-In</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #fff; color: #222; min-height: 100vh; display: flex; flex-direction: column; }
+  .top-bar { height: 4px; background: #a6195a; width: 100%; }
+  .split-container { display: flex; flex: 1; min-height: calc(100vh - 4px); }
+  .left-panel { width: 50%; position: relative; background-image: linear-gradient(to bottom, rgba(15,45,85,0.45), rgba(5,30,65,0.75)), url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1400&q=85'); background-size: cover; background-position: center; display: flex; flex-direction: column; justify-content: center; align-items: center; color: #fff; text-align: center; padding: 40px; }
+  .rbc-logo { width: 62px; height: 74px; margin-bottom: 18px; }
+  .left-panel h2 { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
+  .left-panel p { font-size: 14px; color: #e0eaf5; }
+  .right-panel { width: 50%; background: #fff; display: flex; flex-direction: column; justify-content: space-between; padding: 48px 0 24px; }
+  .form-wrapper { width: 100%; max-width: 396px; margin: 0 auto; padding: 0 16px; }
+  .label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .label-row label { font-size: 16px; color: #1a1a1a; }
+  .lock-icon { width: 15px; height: 15px; color: #444; }
+  .input-field { width: 100%; height: 48px; border: 2px solid #0060df; border-radius: 1px; padding: 8px 12px; font-size: 16px; outline: none; color: #222; margin-bottom: 22px; }
+  .save-row { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+  .save-row input[type="checkbox"] { width: 32px; height: 32px; accent-color: #0060df; cursor: pointer; }
+  .save-row label { font-size: 14px; color: #222; cursor: pointer; }
+  .help-icon { width: 18px; height: 18px; border: 1.5px solid #0060df; border-radius: 50%; color: #0060df; font-size: 12px; font-weight: 700; display: inline-flex; justify-content: center; align-items: center; text-decoration: none; margin-left: 24px; }
+  .btn-next { width: 100%; height: 48px; background: #0060df; color: #fff; border: none; border-radius: 1px; font-size: 15px; font-weight: 600; cursor: pointer; margin-bottom: 22px; }
+  .btn-next:hover { background: #004fb8; }
+  .form-links { display: flex; flex-direction: column; gap: 14px; margin-bottom: 28px; }
+  .form-links a, .other-services a { color: #0055b8; font-size: 14px; font-weight: 600; text-decoration: none; width: fit-content; }
+  .form-links a:hover, .other-services a:hover { text-decoration: underline; }
+  .divider { border: none; border-top: 1px solid #e0e0e0; margin-bottom: 24px; }
+  .other-services { margin-bottom: 120px; }
+  .other-services a { display: inline-flex; align-items: center; gap: 10px; }
+  .menu-icon { width: 16px; height: 16px; stroke: #0055b8; stroke-width: 2; }
+  .footer { width: 100%; max-width: 396px; margin: 0 auto; padding: 18px 16px 0; border-top: 1px solid #e0e0e0; font-size: 12px; line-height: 1.5; color: #222; }
+  .error-msg { color: #c8102e; font-size: 12px; margin-top: -14px; margin-bottom: 14px; display: none; }
+  .error-msg.show { display: block; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background: #fff; width: 100%; max-width: 380px; border-radius: 6px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0,0,0,0.35); }
+  .modal-box h2 { font-size: 18px; font-weight: 700; color: #0055a5; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444; line-height: 1.5; margin-bottom: 16px; }
+  .otp-input { width: 100%; height: 44px; border: 1.5px solid #888; border-radius: 4px; padding: 8px 12px; font-size: 19px; text-align: center; letter-spacing: 5px; outline: none; margin-bottom: 10px; }
+  .btn-verify { width: 100%; height: 42px; background: #0060df; color: #fff; border: none; border-radius: 4px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-cancel-modal { background: none; border: none; color: #666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 52px; height: 52px; border-radius: 50%; background: #e6f2fb; color: #0060df; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+  @media (max-width: 850px) { .split-container { flex-direction: column; } .left-panel, .right-panel { width: 100%; } .left-panel { min-height: 300px; } .other-services { margin-bottom: 40px; } }
+</style>
+</head>
+<body>
+  <div class="top-bar"></div>
+  <div class="split-container">
+    <div class="left-panel">
+      <svg class="rbc-logo" viewBox="0 0 70 84"><path d="M6 4 H64 V48 C64 68 35 80 35 80 C35 80 6 68 6 48 Z" fill="#0055a5" stroke="#fff" stroke-width="2.5"/><circle cx="35" cy="30" r="11" fill="none" stroke="#ffd200" stroke-width="2"/><circle cx="35" cy="29" r="4" fill="#ffd200"/><text x="35" y="63" text-anchor="middle" fill="#fff" font-weight="700" font-size="15">RBC</text></svg>
+      <h2>Secure Sign-In</h2>
+      <p>RBC Online Banking</p>
+    </div>
+
+    <div class="right-panel">
+      <div class="form-wrapper">
+        <form action="#" method="post" novalidate>
+          <div class="label-row">
+            <label for="clientCard">Client Card or Username</label>
+            <svg class="lock-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+          </div>
+          <input type="text" id="clientCard" class="input-field" autocomplete="username" autofocus>
+          <div class="error-msg" id="cardError">Enter your 16-digit Client Card number (no spaces) or your Username.</div>
+
+          <div class="save-row">
+            <input type="checkbox" id="saveCard">
+            <label for="saveCard">Save client card or username</label>
+            <a href="https://www.rbcroyalbank.com/help/sign-in.html" target="_blank" rel="noopener noreferrer" class="help-icon">?</a>
+          </div>
+
+          <button type="button" class="btn-next" id="nextBtn">Next</button>
+
+          <div class="form-links">
+            <a href="https://www.rbcroyalbank.com/help/sign-in.html" target="_blank" rel="noopener noreferrer">Recover Your Username</a>
+            <a href="https://www.rbcroyalbank.com/online-banking/enrol.html" target="_blank" rel="noopener noreferrer">Enrol in Online Banking</a>
+          </div>
+
+          <hr class="divider">
+
+          <div class="other-services">
+            <a href="https://www.rbcroyalbank.com/online-banking/index.html" target="_blank" rel="noopener noreferrer">
+              Other Online Services
+              <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="14" y2="18"/></svg>
+            </a>
+          </div>
+        </form>
+      </div>
+
+      <div class="footer">
+        <div>RBC Online Banking is provided by Royal Bank of Canada.</div>
+        <div>Royal Bank of Canada Website, © 1995-2026</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="otpModal">
+    <div class="modal-box">
+      <div id="otpFormView">
+        <h2>RBC Verification Code</h2>
+        <p>Enter the 6-digit verification code sent to your registered phone or email to complete sign in.</p>
+        <input type="text" class="otp-input" id="otpInput" maxlength="6" inputmode="numeric" placeholder="000000">
+        <div class="error-msg" id="otpError">Please enter a valid 6-digit code.</div>
+        <button type="button" class="btn-verify" id="verifyBtn">Verify &amp; Sign in</button>
+        <button type="button" class="btn-cancel-modal" id="cancelModalBtn">Cancel</button>
+      </div>
+      <div class="success-view" id="otpSuccessView"><div class="check-circle">✓</div><h2>Signed In!</h2><p>Verification successful. Redirecting to RBC Online Banking...</p></div>
+    </div>
+  </div>
+
+  <script>
+    const clientCard = document.getElementById('clientCard');
+    const saveCard = document.getElementById('saveCard');
+    const cardError = document.getElementById('cardError');
+    const otpModal = document.getElementById('otpModal');
+    const otpFormView = document.getElementById('otpFormView');
+    const otpSuccessView = document.getElementById('otpSuccessView');
+    const otpInput = document.getElementById('otpInput');
+    const otpError = document.getElementById('otpError');
+
+    const SAVED_KEY = 'rbc_remembered_card';
+    try {
+      const saved = localStorage.getItem(SAVED_KEY);
+      if (saved) { clientCard.value = saved; saveCard.checked = true; }
+    } catch {}
+
+    clientCard.addEventListener('input', () => cardError.classList.remove('show'));
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      const val = clientCard.value.trim();
+      if (val === '') { cardError.classList.add('show'); clientCard.focus(); return; }
+
+      try {
+        if (saveCard.checked) localStorage.setItem(SAVED_KEY, val);
+        else localStorage.removeItem(SAVED_KEY);
+      } catch {}
+
+      otpFormView.style.display = 'block';
+      otpSuccessView.classList.remove('show');
+      otpInput.value = '';
+      otpError.classList.remove('show');
+      otpModal.classList.add('show');
+      otpInput.focus();
+    });
+
+    otpInput.addEventListener('input', () => { otpInput.value = otpInput.value.replace(/\D/g, ''); if (otpInput.value.length === 6) otpError.classList.remove('show'); });
+    document.getElementById('verifyBtn').addEventListener('click', () => {
+      if (!/^\d{6}$/.test(otpInput.value.trim())) { otpError.classList.add('show'); otpInput.focus(); return; }
+      otpError.classList.remove('show');
+      otpFormView.style.display = 'none';
+      otpSuccessView.classList.add('show');
+      setTimeout(() => otpModal.classList.remove('show'), 2200);
+    });
+    document.getElementById('cancelModalBtn').addEventListener('click', () => otpModal.classList.remove('show'));
+  </script>
+</body>
+</html>

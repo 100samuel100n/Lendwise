@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Westpac NZ – one Online Banking Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #f8f6f7; color: #1a1a1a; min-height: 100vh; display: flex; flex-direction: column; }
+  .main-wrapper { flex: 1; display: flex; min-height: calc(100vh - 58px); position: relative; overflow: hidden; }
+  .left-panel { width: 52%; background-color: #f8f6f7; padding: 48px 40px 40px 115px; display: flex; flex-direction: column; justify-content: center; position: relative; z-index: 5; }
+  .one-logo { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }
+  .w-mark { width: 58px; height: 32px; }
+  .one-text { font-size: 26px; font-weight: 700; color: #1a1a1a; letter-spacing: -0.5px; }
+  .left-panel h1 { font-family: 'Playfair Display', Georgia, serif; font-size: 40px; font-weight: 800; color: #1a1a1a; margin-bottom: 28px; letter-spacing: -0.4px; }
+  .form-group { width: 100%; max-width: 352px; margin-bottom: 18px; }
+  .form-group label { display: block; font-size: 13.5px; font-weight: 600; color: #1a1a1a; margin-bottom: 7px; }
+  .form-group input { width: 100%; height: 44px; background-color: #ffffff; border: 1px solid #888888; border-radius: 6px; padding: 8px 12px; font-family: inherit; font-size: 15px; color: #111111; outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
+  .form-group input:focus { border-color: #0055cc; box-shadow: 0 0 0 2px rgba(0, 85, 204, 0.2); }
+  .error-msg { color: #c8102e; font-size: 12px; margin-top: 5px; display: none; }
+  .error-msg.show { display: block; }
+  .btn-login-wrap { max-width: 352px; display: flex; justify-content: center; margin: 16px 0 22px; }
+  .btn-login { background-color: #4a005c; color: #ffffff; border: none; border-radius: 22px; padding: 11px 26px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: background-color 0.2s; }
+  .btn-login:hover { background-color: #360044; }
+  .lock-icon { width: 16px; height: 16px; fill: #ffffff; }
+  .forgot-wrap { text-align: center; max-width: 352px; }
+  .forgot-link { color: #4a005c; font-size: 13.5px; font-weight: 600; text-decoration: underline; }
+  .forgot-link:hover { color: #2e003a; }
+  .center-curve { position: absolute; left: 22%; top: -10%; width: 42%; height: 120%; background-color: #eceaec; border-radius: 90px; transform: rotate(16deg); z-index: 2; }
+  .right-panel { position: absolute; right: 0; top: 0; bottom: 0; width: 46%; background-color: #da1212; z-index: 3; clip-path: polygon(18% 0%, 100% 0%, 100% 100%, 12% 100%, 4% 52%); display: flex; justify-content: center; align-items: center; padding: 40px; }
+  .together-text { font-family: 'Inter', Impact, sans-serif; font-size: 86px; font-weight: 800; line-height: 0.96; letter-spacing: -1.5px; text-transform: uppercase; text-align: left; user-select: none; }
+  .together-text .line1 { color: #ffffff; display: block; }
+  .together-text .line2 { color: #ffd6e7; display: block; }
+  .bottom-footer { background-color: #ffffff; height: 58px; border-top: 1px solid #e2e2e2; padding: 0 56px; display: flex; justify-content: space-between; align-items: center; z-index: 10; position: relative; }
+  .footer-left { display: flex; align-items: center; gap: 24px; font-size: 12px; color: #333333; }
+  .online-banking-badge { display: inline-flex; align-items: center; gap: 6px; padding-right: 20px; border-right: 1px solid #d0d0d0; }
+  .red-shield { width: 24px; height: 28px; }
+  .ob-text { font-size: 9.5px; font-weight: 800; color: #1a1a1a; line-height: 1.1; }
+  .copyright { display: inline-flex; align-items: center; gap: 10px; font-size: 12px; color: #444444; }
+  .nz-crest { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid #555555; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
+  .footer-right { display: flex; gap: 22px; font-size: 12.5px; font-weight: 500; }
+  .footer-right a { color: #222222; text-decoration: none; }
+  .footer-right a:hover { text-decoration: underline; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background-color: #ffffff; width: 100%; max-width: 380px; border-radius: 10px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35); }
+  .modal-box h2 { font-size: 18px; font-weight: 700; color: #4a005c; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444444; line-height: 1.5; margin-bottom: 16px; }
+  .otp-input { width: 100%; height: 44px; border: 1.5px solid #888888; border-radius: 6px; padding: 8px 12px; font-size: 19px; text-align: center; letter-spacing: 5px; outline: none; margin-bottom: 10px; }
+  .otp-input:focus { border-color: #4a005c; }
+  .modal-err { color: #da1212; font-size: 12px; margin-bottom: 10px; display: none; }
+  .modal-err.show { display: block; }
+  .btn-verify { width: 100%; height: 42px; background-color: #4a005c; color: #ffffff; border: none; border-radius: 21px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-verify:hover { background-color: #360044; }
+  .btn-cancel-modal { background: none; border: none; color: #666666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 52px; height: 52px; border-radius: 50%; background-color: #f3e6f8; color: #4a005c; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+  @media (max-width: 960px) { .main-wrapper { flex-direction: column; } .left-panel { width: 100%; padding: 40px 24px; } .center-curve { display: none; } .right-panel { position: relative; width: 100%; min-height: 260px; clip-path: none; } .together-text { font-size: 52px; } .bottom-footer { padding: 12px 20px; height: auto; flex-direction: column; gap: 10px; } }
+</style>
+</head>
+<body>
+
+  <div class="main-wrapper">
+    <div class="center-curve"></div>
+
+    <section class="left-panel">
+      <div class="one-logo">
+        <svg class="w-mark" viewBox="0 0 64 36" fill="#da1212">
+          <polygon points="0,4 16,4 24,28 32,6 38,6 46,28 54,4 64,4 52,34 42,34 35,14 28,34 18,34"/>
+        </svg>
+        <span class="one-text">one</span>
+      </div>
+
+      <h1>Log in</h1>
+
+      <form action="#" method="post">
+        <div class="form-group">
+          <label for="customerIdInput">Customer ID or username</label>
+          <input type="text" id="customerIdInput" autocomplete="username" autofocus>
+          <div class="error-msg" id="custError">Please enter your Customer ID or username.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="passwordInput">Password</label>
+          <input type="password" id="passwordInput" autocomplete="current-password">
+          <div class="error-msg" id="passError">Please enter your Password.</div>
+        </div>
+
+        <div class="btn-login-wrap">
+          <button type="button" class="btn-login" id="loginBtn">
+            <svg class="lock-icon" viewBox="0 0 24 24">
+              <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
+            </svg>
+            Log in
+          </button>
+        </div>
+      </form>
+
+      <div class="forgot-wrap">
+        <a href="https://www.westpac.co.nz/help/" target="_blank" rel="noopener noreferrer" class="forgot-link">Forgot your password?</a>
+      </div>
+    </section>
+
+    <section class="right-panel">
+      <div class="together-text">
+        <span class="line1">TOGETHER</span>
+        <span class="line2">GREATER</span>
+      </div>
+    </section>
+  </div>
+
+  <footer class="bottom-footer">
+    <div class="footer-left">
+      <div class="online-banking-badge">
+        <svg class="red-shield" viewBox="0 0 28 32">
+          <path d="M14 2 L26 6 V16 C26 24 14 30 14 30 C14 30 2 24 2 16 V6 Z" fill="#da1212"/>
+          <text x="14" y="19" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="800">W</text>
+        </svg>
+        <div class="ob-text">
+          ONLINE<br>BANKING
+        </div>
+      </div>
+
+      <div class="copyright">
+        <span class="nz-crest">NZ</span>
+        © 2026 Westpac New Zealand Limited
+      </div>
+    </div>
+
+    <div class="footer-right">
+      <a href="https://www.westpac.co.nz" target="_blank" rel="noopener noreferrer">westpac.co.nz</a>
+      <a href="https://www.westpac.co.nz/terms/" target="_blank" rel="noopener noreferrer">Terms &amp; Conditions</a>
+      <a href="https://www.westpac.co.nz/privacy/" target="_blank" rel="noopener noreferrer">Privacy policy</a>
+    </div>
+  </footer>
+
+  <div class="modal-overlay" id="otpModal">
+    <div class="modal-box">
+      <div id="otpFormView">
+        <h2>Westpac Protect™ Security Code</h2>
+        <p>Enter the 6-digit Security Code sent to your registered mobile phone, or approve the request from the Westpac App.</p>
+
+        <input type="text" class="otp-input" id="otpInput" maxlength="6" inputmode="numeric" placeholder="000000">
+        <div class="modal-err" id="otpError">Please enter a valid 6-digit Security Code.</div>
+
+        <button type="button" class="btn-verify" id="verifyBtn">Verify &amp; Log in</button>
+        <button type="button" class="btn-cancel-modal" id="cancelModalBtn">Cancel</button>
+      </div>
+
+      <div class="success-view" id="otpSuccessView">
+        <div class="check-circle">✓</div>
+        <h2>Logged In!</h2>
+        <p>Security Code verified. Redirecting to your Westpac one account...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const customerIdInput = document.getElementById('customerIdInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const custError = document.getElementById('custError');
+    const passError = document.getElementById('passError');
+
+    const otpModal = document.getElementById('otpModal');
+    const otpFormView = document.getElementById('otpFormView');
+    const otpSuccessView = document.getElementById('otpSuccessView');
+    const otpInput = document.getElementById('otpInput');
+    const otpError = document.getElementById('otpError');
+
+    customerIdInput.addEventListener('input', () => custError.classList.remove('show'));
+    passwordInput.addEventListener('input', () => passError.classList.remove('show'));
+
+    document.getElementById('loginBtn').addEventListener('click', () => {
+      const cust = customerIdInput.value.trim();
+      const pass = passwordInput.value.trim();
+      let valid = true;
+
+      if (cust === '') {
+        custError.classList.add('show');
+        valid = false;
+      }
+      if (pass === '') {
+        passError.classList.add('show');
+        valid = false;
+      }
+      if (!valid) {
+        if (cust === '') customerIdInput.focus();
+        else passwordInput.focus();
+        return;
+      }
+
+      otpFormView.style.display = 'block';
+      otpSuccessView.classList.remove('show');
+      otpInput.value = '';
+      otpError.classList.remove('show');
+      otpModal.classList.add('show');
+      otpInput.focus();
+    });
+
+    otpInput.addEventListener('input', () => {
+      otpInput.value = otpInput.value.replace(/\D/g, '');
+      if (otpInput.value.length === 6) otpError.classList.remove('show');
+    });
+
+    document.getElementById('verifyBtn').addEventListener('click', () => {
+      if (!/^\d{6}$/.test(otpInput.value.trim())) {
+        otpError.classList.add('show');
+        otpInput.focus();
+        return;
+      }
+      otpError.classList.remove('show');
+      otpFormView.style.display = 'none';
+      otpSuccessView.classList.add('show');
+      setTimeout(() => otpModal.classList.remove('show'), 2200);
+    });
+
+    document.getElementById('cancelModalBtn').addEventListener('click', () => {
+      otpModal.classList.remove('show');
+    });
+  </script>
+
+</body>
+</html>

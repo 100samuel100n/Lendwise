@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SMBC Direct Banking – Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #ffffff; color: #222222; min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; padding: 28px 20px 50px; }
+  .smbc-container { width: 100%; max-width: 790px; position: relative; }
+  .lang-switch { display: flex; justify-content: flex-end; gap: 6px; margin-bottom: 10px; }
+  .lang-btn { background: none; border: 1px solid #005a3c; color: #005a3c; font-family: inherit; font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 3px; cursor: pointer; }
+  .lang-btn.active { background-color: #005a3c; color: #ffffff; }
+  .tabs-nav { display: flex; border-bottom: 1px solid #e2e6ea; margin-bottom: 26px; }
+  .tab-btn { flex: 1; background: none; border: none; border-bottom: 3px solid transparent; padding: 10px 8px 12px; font-family: inherit; font-size: 14.5px; font-weight: 600; color: #555555; cursor: pointer; text-align: center; }
+  .tab-btn.active { color: #005a3c; font-weight: 700; border-bottom: 3px solid #005a3c; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .branch-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .branch-row .store-input { width: 350px; max-width: 48%; }
+  .branch-row .account-input { flex: 1; }
+  .dash-sep { color: #444444; font-weight: 600; }
+  .smbc-input { width: 100%; height: 42px; background-color: #f7f7f7; border: 1px solid #d0d5dd; border-radius: 3px; padding: 8px 12px; font-family: inherit; font-size: 14.5px; color: #111111; outline: none; }
+  .smbc-input:focus { border-color: #005a3c; background-color: #ffffff; box-shadow: 0 0 0 2px rgba(0, 90, 60, 0.15); }
+  .password-row { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+  .password-row .smbc-input { flex: 1; height: 44px; }
+  .btn-softkbd { background-color: #ffffff; border: 1px solid #b8c4d0; border-radius: 22px; padding: 9px 16px; display: inline-flex; align-items: center; gap: 8px; font-family: inherit; font-size: 13.5px; font-weight: 600; color: #111111; cursor: pointer; white-space: nowrap; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06); }
+  .kbd-svg { width: 20px; height: 18px; stroke: #005a3c; stroke-width: 1.8; fill: none; }
+  .what-pass-row { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; color: #222222; margin-bottom: 10px; }
+  .help-dot { width: 18px; height: 18px; border-radius: 50%; background-color: #005a3c; color: #ffffff; border: none; font-family: inherit; font-size: 11.5px; font-weight: 700; display: inline-flex; justify-content: center; align-items: center; cursor: pointer; }
+  .notes-block { font-size: 12px; line-height: 1.6; color: #222222; margin-bottom: 16px; }
+  .notes-block ul { list-style: disc; padding-left: 34px; }
+  .help-links { display: flex; flex-direction: column; gap: 8px; margin-bottom: 26px; }
+  .help-links a { color: #005a3c; font-size: 13.5px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; width: fit-content; }
+  .error-msg { color: #c8102e; font-size: 12px; margin-bottom: 12px; display: none; }
+  .error-msg.show { display: block; }
+  .btn-login-wrap { display: flex; justify-content: center; margin-top: 14px; }
+  .btn-login { width: 335px; max-width: 100%; height: 46px; background-color: #f38000; color: #ffffff; border: none; border-radius: 23px; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 10px rgba(243, 128, 0, 0.35); }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.58); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background-color: #ffffff; width: 100%; max-width: 370px; border-radius: 8px; padding: 22px 20px; text-align: center; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35); }
+  .modal-box h2 { font-size: 17px; font-weight: 700; color: #005a3c; margin-bottom: 8px; }
+  .modal-box p { font-size: 12.5px; color: #444444; line-height: 1.45; margin-bottom: 14px; }
+  .vk-display { width: 100%; height: 40px; border: 1.5px solid #005a3c; border-radius: 4px; margin-bottom: 10px; font-size: 18px; letter-spacing: 4px; display: flex; justify-content: center; align-items: center; background-color: #f4faf7; color: #111111; }
+  .vk-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
+  .vk-key { height: 38px; background-color: #f2f4f7; border: 1px solid #cfd6df; border-radius: 4px; font-family: inherit; font-size: 15px; font-weight: 700; color: #111111; cursor: pointer; }
+  .btn-vk-confirm { width: 100%; height: 42px; background-color: #f38000; color: #ffffff; border: none; border-radius: 21px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-cancel-modal { background: none; border: none; color: #666666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 50px; height: 50px; border-radius: 50%; background-color: #e6f4ee; color: #005a3c; font-size: 25px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+  @media (max-width: 620px) { .branch-row { flex-direction: column; align-items: stretch; } .branch-row .store-input { width: 100%; max-width: 100%; } .dash-sep { display: none; } .password-row { flex-direction: column; align-items: stretch; } }
+</style>
+</head>
+<body>
+  <div class="smbc-container">
+    <div class="lang-switch">
+      <button type="button" class="lang-btn active" data-lang="en">EN</button>
+      <button type="button" class="lang-btn" data-lang="ja">日本語</button>
+    </div>
+    <div class="tabs-nav">
+      <button type="button" class="tab-btn active" id="tabBranch">Branch number / Account number(Savings account)</button>
+      <button type="button" class="tab-btn" id="tabContract">Contract number</button>
+    </div>
+    <form action="#" method="post" novalidate>
+      <div class="tab-panel active" id="panelBranch">
+        <div class="branch-row">
+          <input type="text" id="storeInput" class="smbc-input store-input" placeholder="Store number (3 digits)" maxlength="3" inputmode="numeric" autocomplete="username">
+          <span class="dash-sep">-</span>
+          <input type="text" id="accountInput" class="smbc-input account-input" placeholder="account number (7 digits)" maxlength="7" inputmode="numeric">
+        </div>
+      </div>
+      <div class="tab-panel" id="panelContract">
+        <div class="branch-row">
+          <input type="text" id="contractInput" class="smbc-input" placeholder="Contract number (10 digits)" maxlength="10" inputmode="numeric">
+        </div>
+      </div>
+      <div class="password-row">
+        <input type="password" id="passwordInput" class="smbc-input" placeholder="Login password (4-8 alphanumeric)" maxlength="8" autocomplete="current-password">
+        <button type="button" class="btn-softkbd" id="softKbdBtn"><svg class="kbd-svg" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="6" y1="9" x2="6" y2="9"/><line x1="10" y1="9" x2="10" y2="9"/><line x1="14" y1="9" x2="14" y2="9"/><line x1="18" y1="9" x2="18" y2="9"/><line x1="6" y1="13" x2="6" y2="13"/><line x1="10" y1="13" x2="10" y2="13"/><line x1="14" y1="13" x2="14" y2="13"/><line x1="18" y1="13" x2="18" y2="13"/><line x1="8" y1="16" x2="16" y2="16"/></svg><span id="softKbdLabel">SoftwareKeyboard</span></button>
+      </div>
+      <div class="what-pass-row"><span id="whatPassLabel">What is a login password?</span><button type="button" class="help-dot" onclick="alert('First-time users: enter your cash card PIN (4 digits). Olive Flexible Pay users must use the SMBC app.')">?</button></div>
+      <div class="notes-block" id="notesBlock"><p>＊ If you are using Olive Flexible Pay, which does not include a branch number or account number, please use the Sumitomo Mitsui Banking Corporation app.</p><p>＊ Customers who have not yet completed the SMBC Direct service activation procedure should enter the following information.</p><ul><li>Customers with a regular savings account: ATM card PIN</li><li>Customers who only have a dedicated card loan card: PIN for the dedicated card loan card</li></ul></div>
+      <div class="help-links" id="helpLinks"><a href="https://www.smbc.co.jp/" target="_blank" rel="noopener noreferrer">If you do not know your login password, please click here.</a><a href="https://www.smbc.co.jp/" target="_blank" rel="noopener noreferrer">If the screen does not display correctly, please check here.</a><a href="https://www.smbc.co.jp/" target="_blank" rel="noopener noreferrer">Customers experiencing login issues, please click here.</a></div>
+      <div class="error-msg" id="formError">Please enter your branch/account (or contract) number and login password.</div>
+      <div class="btn-login-wrap"><button type="button" class="btn-login" id="loginBtn">Log in</button></div>
+    </form>
+  </div>
+
+  <div class="modal-overlay" id="vkModal">
+    <div class="modal-box">
+      <div id="vkFormView">
+        <h2 id="vkHeading">One-Time Password / Software Keyboard</h2>
+        <p id="vkDesc">Enter your one-time password or login password using the software keyboard below.</p>
+        <div class="vk-display" id="vkDisplay"></div>
+        <div class="vk-grid" id="vkGrid">
+          <button type="button" class="vk-key" data-k="1">1</button><button type="button" class="vk-key" data-k="2">2</button><button type="button" class="vk-key" data-k="3">3</button>
+          <button type="button" class="vk-key" data-k="4">4</button><button type="button" class="vk-key" data-k="5">5</button><button type="button" class="vk-key" data-k="6">6</button>
+          <button type="button" class="vk-key" data-k="7">7</button><button type="button" class="vk-key" data-k="8">8</button><button type="button" class="vk-key" data-k="9">9</button>
+          <button type="button" class="vk-key" data-k="DEL">⌫</button><button type="button" class="vk-key" data-k="0">0</button><button type="button" class="vk-key" data-k="CLR">C</button>
+        </div>
+        <button type="button" class="btn-vk-confirm" id="vkConfirmBtn">Confirm</button>
+        <button type="button" class="btn-cancel-modal" id="vkCancelBtn">Cancel</button>
+      </div>
+      <div class="success-view" id="vkSuccessView">
+        <div class="check-circle">✓</div>
+        <h2 id="successHeading">Logged In!</h2>
+        <p id="successDesc">Authentication successful. Redirecting to SMBC Direct Banking...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const i18n = {
+      en: {
+        tab1: 'Branch number / Account number(Savings account)',
+        tab2: 'Contract number',
+        phStore: 'Store number (3 digits)',
+        phAccount: 'account number (7 digits)',
+        phContract: 'Contract number (10 digits)',
+        phPassword: 'Login password (4-8 alphanumeric)',
+        softKbd: 'SoftwareKeyboard',
+        whatPass: 'What is a login password?',
+        notesHtml: '<p>＊ If you are using Olive Flexible Pay, which does not include a branch number or account number, please use the Sumitomo Mitsui Banking Corporation app.</p><p>＊ Customers who have not yet completed the SMBC Direct service activation procedure should enter the following information.</p><ul><li>Customers with a regular savings account: ATM card PIN</li><li>Customers who only have a dedicated card loan card: PIN for the dedicated card loan card</li></ul>',
+        help1: 'If you do not know your login password, please click here.',
+        help2: 'If the screen does not display correctly, please check here.',
+        help3: 'Customers experiencing login issues, please click here.',
+        loginBtn: 'Log in',
+        vkHeading: 'One-Time Password / Software Keyboard',
+        vkDesc: 'Enter your one-time password or login password using the software keyboard below.',
+        vkConfirm: 'Confirm',
+        vkCancel: 'Cancel',
+        successHeading: 'Logged In!',
+        successDesc: 'Authentication successful. Redirecting to SMBC Direct Banking...'
+      },
+      ja: {
+        tab1: '店番号・口座番号（普通預金）',
+        tab2: '契約者番号',
+        phStore: '店番号（3桁）',
+        phAccount: '口座番号（7桁）',
+        phContract: '契約者番号（10桁）',
+        phPassword: 'ログイン暗証（4～8桁英数字）',
+        softKbd: 'ソフトウェアキーボード',
+        whatPass: 'ログイン暗証とは？',
+        notesHtml: '<p>※ 店番号・口座番号の記載のないOliveフレキシブルペイをご利用の場合、三井住友銀行アプリをご利用ください。</p><p>※ SMBCダイレクトの利用開始手続をされていないお客さまは以下を入力してください。</p><ul><li>普通預金をお持ちのお客さま　キャッシュカードの暗証番号</li><li>カードローン専用カードのみお持ちのお客さま　カードローン専用カードの暗証番号</li></ul>',
+        help1: 'ログイン暗証がお分かりにならないお客さまはこちら',
+        help2: '画面が正しく表示されない場合はこちらをご確認ください。',
+        help3: 'ログインでお困りのお客さまはこちら',
+        loginBtn: 'ログイン',
+        vkHeading: 'ワンタイムパスワード / ソフトウェアキーボード',
+        vkDesc: 'ソフトウェアキーボードでワンタイムパスワードまたはログイン暗証を入力してください。',
+        vkConfirm: '確認',
+        vkCancel: 'キャンセル',
+        successHeading: 'ログイン成功！',
+        successDesc: '認証が完了しました。SMBCダイレクトへ遷移しています...'
+      }
+    };
+
+    let currentLang = 'en';
+
+    function setLang(lang) {
+      currentLang = lang;
+      const t = i18n[lang];
+      document.getElementById('tabBranch').textContent = t.tab1;
+      document.getElementById('tabContract').textContent = t.tab2;
+      document.getElementById('storeInput').placeholder = t.phStore;
+      document.getElementById('accountInput').placeholder = t.phAccount;
+      document.getElementById('contractInput').placeholder = t.phContract;
+      document.getElementById('passwordInput').placeholder = t.phPassword;
+      document.getElementById('softKbdLabel').textContent = t.softKbd;
+      document.getElementById('whatPassLabel').textContent = t.whatPass;
+      document.getElementById('notesBlock').innerHTML = t.notesHtml;
+      const links = document.getElementById('helpLinks').querySelectorAll('a');
+      links[0].textContent = t.help1;
+      links[1].textContent = t.help2;
+      links[2].textContent = t.help3;
+      document.getElementById('loginBtn').textContent = t.loginBtn;
+      document.getElementById('vkHeading').textContent = t.vkHeading;
+      document.getElementById('vkDesc').textContent = t.vkDesc;
+      document.getElementById('vkConfirmBtn').textContent = t.vkConfirm;
+      document.getElementById('vkCancelBtn').textContent = t.vkCancel;
+      document.getElementById('successHeading').textContent = t.successHeading;
+      document.getElementById('successDesc').textContent = t.successDesc;
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-lang') === lang));
+    }
+
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => setLang(btn.getAttribute('data-lang')));
+    });
+
+    const tabBranch = document.getElementById('tabBranch');
+    const tabContract = document.getElementById('tabContract');
+    const panelBranch = document.getElementById('panelBranch');
+    const panelContract = document.getElementById('panelContract');
+
+    tabBranch.addEventListener('click', () => {
+      tabBranch.classList.add('active'); tabContract.classList.remove('active');
+      panelBranch.classList.add('active'); panelContract.classList.remove('active');
+    });
+    tabContract.addEventListener('click', () => {
+      tabContract.classList.add('active'); tabBranch.classList.remove('active');
+      panelContract.classList.add('active'); panelBranch.classList.remove('active');
+    });
+
+    const storeInput = document.getElementById('storeInput');
+    const accountInput = document.getElementById('accountInput');
+    const contractInput = document.getElementById('contractInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const formError = document.getElementById('formError');
+    const vkModal = document.getElementById('vkModal');
+    const vkFormView = document.getElementById('vkFormView');
+    const vkSuccessView = document.getElementById('vkSuccessView');
+    const vkDisplay = document.getElementById('vkDisplay');
+
+    let vkCode = '';
+
+    function openVkb(e) {
+      if (e) e.preventDefault();
+      vkCode = '';
+      vkDisplay.textContent = '';
+      vkFormView.style.display = 'block';
+      vkSuccessView.classList.remove('show');
+      vkModal.classList.add('show');
+    }
+
+    document.getElementById('softKbdBtn').addEventListener('click', openVkb);
+
+    document.querySelectorAll('.vk-key').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const k = btn.getAttribute('data-k');
+        if (k === 'DEL') vkCode = vkCode.slice(0, -1);
+        else if (k === 'CLR') vkCode = '';
+        else if (vkCode.length < 16) vkCode += k;
+        vkDisplay.textContent = vkCode;
+      });
+    });
+
+    document.getElementById('vkConfirmBtn').addEventListener('click', () => {
+      if (vkCode === '') { alert('Please enter your password / OTP using the software keyboard.'); return; }
+      if (passwordInput.value.trim() === '') passwordInput.value = vkCode;
+      vkFormView.style.display = 'none';
+      vkSuccessView.classList.add('show');
+      setTimeout(() => vkModal.classList.remove('show'), 2200);
+    });
+
+    document.getElementById('vkCancelBtn').addEventListener('click', () => vkModal.classList.remove('show'));
+
+    [storeInput, accountInput, contractInput, passwordInput].forEach(inp => {
+      inp.addEventListener('input', () => formError.classList.remove('show'));
+    });
+
+    document.getElementById('loginBtn').addEventListener('click', () => {
+      const isBranchTab = tabBranch.classList.contains('active');
+      const pass = passwordInput.value.trim();
+      let valid = true;
+      if (isBranchTab) {
+        if (storeInput.value.length !== 3 || accountInput.value.length !== 7) valid = false;
+      } else {
+        if (contractInput.value.length !== 10) valid = false;
+      }
+      if (pass.length < 4 || pass.length > 8) valid = false;
+      if (!valid) { formError.classList.add('show'); return; }
+      formError.classList.remove('show');
+      openVkb();
+    });
+  </script>
+</body>
+</html>

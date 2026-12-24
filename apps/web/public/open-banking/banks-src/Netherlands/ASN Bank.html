@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASN Bank – Online Banking Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Lora:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #fdf3e7; color: #1a1a1a; min-height: 100vh; }
+  .top-header { background-color: #ffffff; height: 60px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; border-bottom: 1px solid #f0e6d8; }
+  .asn-logo { display: flex; align-items: center; gap: 4px; text-decoration: none; font-size: 24px; color: #333333; font-weight: 400; }
+  .asn-logo .bird { color: #e94e1b; font-weight: 700; font-size: 26px; }
+  .lang-switcher { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
+  .lang-btn { background: none; border: none; font-family: inherit; font-size: 13px; font-weight: 600; color: #777777; cursor: pointer; padding: 4px 6px; border-radius: 3px; }
+  .lang-btn:hover { color: #007a5e; }
+  .lang-btn.active { color: #007a5e; background-color: #e6f2ee; text-decoration: underline; }
+  .lang-sep { color: #cccccc; }
+  .main-area { display: flex; justify-content: center; padding: 38px 16px 60px; }
+  .login-card { background-color: #ffffff; width: 100%; max-width: 430px; border: 1px solid #e6e6e6; border-radius: 6px; padding: 24px 28px 30px; }
+  .notice-box { background-color: #fdf8ef; border: 1px solid #f0a830; border-radius: 2px; padding: 12px 14px; position: relative; margin-bottom: 20px; font-size: 13px; line-height: 1.5; color: #222222; }
+  .notice-box.hidden { display: none; }
+  .notice-box strong { font-weight: 700; }
+  .notice-box a { color: #7a1c1c; text-decoration: underline; font-weight: 600; }
+  .notice-close { position: absolute; top: 8px; right: 10px; background: none; border: none; font-size: 18px; color: #333333; cursor: pointer; line-height: 1; padding: 2px 4px; }
+  .notice-close:hover { color: #c8102e; }
+  .tabs-nav { display: flex; gap: 20px; border-bottom: 1px solid #e0e0e0; margin-bottom: 20px; }
+  .tab-btn { background: none; border: none; border-bottom: 3px solid transparent; padding: 6px 2px 10px; font-family: inherit; font-size: 13.5px; font-weight: 600; color: #444444; cursor: pointer; transition: color 0.15s, border-color 0.15s; }
+  .tab-btn:hover { color: #007a5e; }
+  .tab-btn.active { color: #007a5e; border-bottom: 3px solid #007a5e; }
+  h1 { font-family: 'Lora', Georgia, serif; font-size: 22px; font-weight: 400; color: #007a5e; margin-bottom: 10px; }
+  .subtitle { font-size: 14px; font-weight: 700; color: #1a1a1a; margin-bottom: 20px; line-height: 1.45; }
+  .method-buttons { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; margin-bottom: 22px; }
+  .btn-method { background-color: #007a5e; color: #ffffff; border: none; border-radius: 24px; padding: 11px 22px; font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; transition: background-color 0.2s; }
+  .btn-method:hover { background-color: #005f49; }
+  .btn-method svg { width: 18px; height: 18px; stroke: #ffffff; stroke-width: 1.8; fill: none; flex-shrink: 0; }
+  .help-link { display: inline-block; color: #7a1c1c; font-size: 13px; font-weight: 600; text-decoration: underline; }
+  .help-link:hover { color: #521010; }
+  .form-view { display: none; }
+  .form-view.active { display: block; }
+  .methods-view.hidden { display: none; }
+  .back-link { display: inline-flex; align-items: center; gap: 5px; color: #007a5e; font-size: 13px; font-weight: 600; text-decoration: underline; margin-bottom: 14px; cursor: pointer; background: none; border: none; font-family: inherit; padding: 0; }
+  .back-link:hover { color: #00523c; }
+  .form-group { margin-bottom: 16px; }
+  .form-group input { width: 100%; height: 46px; border: 1px solid #888888; border-radius: 3px; padding: 8px 12px; font-size: 14.5px; color: #1a1a1a; outline: none; background-color: #ffffff; transition: border-color 0.2s, box-shadow 0.2s; }
+  .form-group input::placeholder { color: #666666; }
+  .form-group input:focus { border-color: #007a5e; box-shadow: 0 0 0 2px rgba(0, 122, 94, 0.15); }
+  .error-msg { color: #c8102e; font-size: 12px; margin-top: 5px; display: none; }
+  .error-msg.show { display: block; }
+  .remember-row { display: flex; align-items: center; gap: 10px; margin: 16px 0 22px; }
+  .remember-row input[type="checkbox"] { width: 19px; height: 19px; border: 1px solid #888888; border-radius: 2px; accent-color: #007a5e; cursor: pointer; }
+  .remember-row label { font-size: 14px; color: #1a1a1a; cursor: pointer; }
+  .btn-login { background-color: #007a5e; color: #ffffff; border: none; border-radius: 24px; padding: 12px 26px; font-family: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; transition: background-color 0.2s; }
+  .btn-login:hover { background-color: #005f49; }
+  .code-view { display: none; }
+  .code-view.active { display: block; }
+  .code-info { background-color: #f2f8f6; border-left: 3px solid #007a5e; padding: 12px 14px; font-size: 13px; line-height: 1.5; color: #333333; margin-bottom: 18px; }
+  .code-input { width: 100%; height: 46px; border: 1px solid #888888; border-radius: 3px; padding: 8px 12px; font-size: 20px; letter-spacing: 6px; text-align: center; outline: none; margin-bottom: 8px; }
+  .code-input:focus { border-color: #007a5e; box-shadow: 0 0 0 2px rgba(0, 122, 94, 0.15); }
+  .success-box { display: none; background-color: #e8f5e9; border: 1px solid #a5d6a7; color: #1b5e20; padding: 14px; font-size: 13px; margin-top: 18px; border-radius: 4px; }
+  .success-box.show { display: block; }
+  .digipas-panel { display: none; }
+  .digipas-panel.active { display: block; }
+</style>
+</head>
+<body>
+
+  <header class="top-header">
+    <a href="https://www.asnbank.nl" target="_blank" rel="noopener noreferrer" class="asn-logo">
+      asn <span class="bird">🐦</span> bank
+    </a>
+    <div class="lang-switcher">
+      <button type="button" class="lang-btn" id="langEN">EN</button>
+      <span class="lang-sep">|</span>
+      <button type="button" class="lang-btn active" id="langNL">NL</button>
+    </div>
+  </header>
+
+  <main class="main-area">
+    <div class="login-card">
+
+      <div class="notice-box" id="noticeBox">
+        <button type="button" class="notice-close" id="closeNotice" aria-label="Close">×</button>
+        <div id="noticeText">
+          <strong>Customer of SNS, RegioBank or BLG Wonen?</strong><br>
+          Then log in to <a href="https://www.snsbank.nl" target="_blank" rel="noopener noreferrer">Mijn SNS</a>, <a href="https://www.regiobank.nl" target="_blank" rel="noopener noreferrer">Mijn RegioBank</a> and <a href="https://www.blgwonen.nl" target="_blank" rel="noopener noreferrer">Mijn BLG</a>.
+        </div>
+      </div>
+
+      <div class="tabs-nav" role="tablist">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true">ASN Bank</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false">SNS</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false">Regional Bank</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false">BLG</button>
+      </div>
+
+      <div class="methods-view" id="methodsView">
+        <h1 id="headingMethod">Log in to ASN Online Banking</h1>
+        <p class="subtitle" id="subMethod">Choose how you want to log in</p>
+
+        <div class="method-buttons">
+          <button type="button" class="btn-method" id="methodApp">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7"></rect>
+              <rect x="14" y="3" width="7" height="7"></rect>
+              <rect x="3" y="14" width="7" height="7"></rect>
+              <line x1="14" y1="14" x2="21" y2="14"></line>
+              <line x1="14" y1="18" x2="21" y2="18"></line>
+              <line x1="14" y1="21" x2="18" y2="21"></line>
+            </svg>
+            <span id="labelApp">ASN Bank app</span>
+          </button>
+
+          <button type="button" class="btn-method" id="methodPass">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="14" rx="2"></rect>
+              <circle cx="12" cy="11" r="2.5"></circle>
+              <path d="M8 18v2h8v-2"></path>
+            </svg>
+            <span id="labelPass">Password + Security Code</span>
+          </button>
+
+          <button type="button" class="btn-method" id="methodDigipas">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="7" y="3" width="10" height="18" rx="2"></rect>
+              <line x1="10" y1="7" x2="14" y2="7"></line>
+              <line x1="10" y1="11" x2="14" y2="11"></line>
+            </svg>
+            <span id="labelDigipas">Digipas</span>
+          </button>
+        </div>
+
+        <a href="https://www.asnbank.nl/klantenservice" target="_blank" rel="noopener noreferrer" class="help-link" id="helpLink1">Help with logging in</a>
+      </div>
+
+      <div class="form-view" id="formView">
+        <button type="button" class="back-link" id="backToMethods">‹ Back to login methods</button>
+
+        <h1 id="headingForm">Log in to ASN Online Banking</h1>
+        <p class="subtitle" id="subForm">
+          Log in with your username, password and the security code sent via SMS.
+        </p>
+
+        <div class="form-group">
+          <input type="text" id="username" placeholder="Toegangsnaam" autocomplete="username">
+          <div class="error-msg" id="usernameError">Please enter your username.</div>
+        </div>
+
+        <div class="form-group">
+          <input type="password" id="password" placeholder="Wachtwoord" autocomplete="current-password">
+          <div class="error-msg" id="passwordError">Please enter your password.</div>
+        </div>
+
+        <div class="remember-row">
+          <input type="checkbox" id="remember">
+          <label for="remember" id="rememberLabel">Onthoud mijn toegangsnaam</label>
+        </div>
+
+        <button type="button" class="btn-login" id="loginBtn">Inloggen</button>
+      </div>
+
+      <div class="code-view" id="codeView">
+        <button type="button" class="back-link" id="backToForm">‹ Back</button>
+
+        <h1 id="headingCode">Security Code</h1>
+        <p class="subtitle" id="subCode">Enter the security code sent via SMS</p>
+
+        <div class="code-info" id="codeInfo">
+          A security code has been sent via SMS to the phone number registered with ASN Bank. Enter it below to complete login.
+        </div>
+
+        <input type="text" class="code-input" id="securityCode" maxlength="6" inputmode="numeric" placeholder="000000">
+        <div class="error-msg" id="codeError">Please enter a valid 6-digit security code.</div>
+
+        <button type="button" class="btn-login" id="verifyBtn" style="margin-top: 16px; width: 100%;">Verify &amp; Log In</button>
+
+        <div class="success-box" id="successBox">
+          <strong>Login successful.</strong> You would now be redirected to your ASN Online Banking overview.
+        </div>
+      </div>
+
+      <div class="digipas-panel" id="digipasPanel">
+        <button type="button" class="back-link" id="backFromDigipas">‹ Back to login methods</button>
+        <h1 id="digipasTitle">Log in with ASN Digipas</h1>
+        <div class="code-info" id="digipasInfo">
+          The ASN Digipas is a red device. Enter your personal security code on the Digipas to generate a response code, then enter it below.
+        </div>
+        <div class="form-group">
+          <input type="text" id="digipasCode" placeholder="Response code from Digipas" maxlength="8" inputmode="numeric">
+        </div>
+        <button type="button" class="btn-login" id="digipasSubmit" style="width:100%;">Log in</button>
+        <div class="success-box" id="digipasSuccess">Digipas verified. Redirecting...</div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    const langEN = document.getElementById('langEN');
+    const langNL = document.getElementById('langNL');
+
+    const translations = {
+      en: {
+        notice: '<strong>Customer of SNS, RegioBank or BLG Wonen?</strong><br>Then log in to <a href="https://www.snsbank.nl" target="_blank" rel="noopener noreferrer">Mijn SNS</a>, <a href="https://www.regiobank.nl" target="_blank" rel="noopener noreferrer">Mijn RegioBank</a> and <a href="https://www.blgwonen.nl" target="_blank" rel="noopener noreferrer">Mijn BLG</a>.',
+        headingMethod: 'Log in to ASN Online Banking',
+        subMethod: 'Choose how you want to log in',
+        labelApp: 'ASN Bank app',
+        labelPass: 'Password + Security Code',
+        labelDigipas: 'Digipas',
+        helpLink: 'Help with logging in',
+        headingForm: 'Log in to ASN Online Banking',
+        subForm: 'Log in with your username, password and the security code sent via SMS.',
+        placeholderUser: 'Username',
+        placeholderPass: 'Password',
+        rememberLabel: 'Remember my username',
+        loginBtn: 'Log in',
+        headingCode: 'Security Code',
+        subCode: 'Enter the security code sent via SMS',
+        codeInfo: 'A security code has been sent via SMS to the phone number registered with ASN Bank. Enter it below to complete login.',
+        verifyBtn: 'Verify & Log In',
+        successMsg: '<strong>Login successful.</strong> You would now be redirected to your ASN Online Banking overview.',
+        digipasTitle: 'Log in with ASN Digipas',
+        digipasInfo: 'The ASN Digipas is a red device. Enter your personal security code on the Digipas to generate a response code, then enter it below.'
+      },
+      nl: {
+        notice: '<strong>Klant van SNS, RegioBank of BLG Wonen?</strong><br>Log dan in op <a href="https://www.snsbank.nl" target="_blank" rel="noopener noreferrer">Mijn SNS</a>, <a href="https://www.regiobank.nl" target="_blank" rel="noopener noreferrer">Mijn RegioBank</a> en <a href="https://www.blgwonen.nl" target="_blank" rel="noopener noreferrer">Mijn BLG</a>.',
+        headingMethod: 'Inloggen op ASN Online Bankieren',
+        subMethod: 'Kies hoe je wilt inloggen',
+        labelApp: 'ASN Bank app',
+        labelPass: 'Wachtwoord + Beveiligingscode',
+        labelDigipas: 'Digipas',
+        helpLink: 'Hulp bij inloggen',
+        headingForm: 'Inloggen op ASN Online Bankieren',
+        subForm: 'Log in met je toegangsnaam, wachtwoord en de beveiligingscode via sms.',
+        placeholderUser: 'Toegangsnaam',
+        placeholderPass: 'Wachtwoord',
+        rememberLabel: 'Onthoud mijn toegangsnaam',
+        loginBtn: 'Inloggen',
+        headingCode: 'Beveiligingscode',
+        subCode: 'Voer de beveiligingscode in die je via sms hebt ontvangen',
+        codeInfo: 'Er is een beveiligingscode via sms verzonden naar het telefoonnummer dat bij ASN Bank bekend is. Voer deze hieronder in om in te loggen.',
+        verifyBtn: 'Verifiëren & Inloggen',
+        successMsg: '<strong>Inloggen gelukt.</strong> Je wordt nu doorgestuurd naar je ASN Online Bankieren overzicht.',
+        digipasTitle: 'Inloggen met ASN Digipas',
+        digipasInfo: 'De ASN Digipas is een rood apparaatje. Voer je persoonlijke beveiligingscode in op de Digipas om een responsecode te genereren en vul deze hieronder in.'
+      }
+    };
+
+    function setLanguage(lang) {
+      const t = translations[lang];
+      document.getElementById('noticeText').innerHTML = t.notice;
+      document.getElementById('headingMethod').textContent = t.headingMethod;
+      document.getElementById('subMethod').textContent = t.subMethod;
+      document.getElementById('labelApp').textContent = t.labelApp;
+      document.getElementById('labelPass').textContent = t.labelPass;
+      document.getElementById('labelDigipas').textContent = t.labelDigipas;
+      document.getElementById('helpLink1').textContent = t.helpLink;
+      document.getElementById('headingForm').textContent = t.headingForm;
+      document.getElementById('subForm').textContent = t.subForm;
+      document.getElementById('username').placeholder = t.placeholderUser;
+      document.getElementById('password').placeholder = t.placeholderPass;
+      document.getElementById('rememberLabel').textContent = t.rememberLabel;
+      document.getElementById('loginBtn').textContent = t.loginBtn;
+      document.getElementById('headingCode').textContent = t.headingCode;
+      document.getElementById('subCode').textContent = t.subCode;
+      document.getElementById('codeInfo').textContent = t.codeInfo;
+      document.getElementById('verifyBtn').textContent = t.verifyBtn;
+      document.getElementById('successBox').innerHTML = t.successMsg;
+      document.getElementById('digipasTitle').textContent = t.digipasTitle;
+      document.getElementById('digipasInfo').textContent = t.digipasInfo;
+      langEN.classList.toggle('active', lang === 'en');
+      langNL.classList.toggle('active', lang === 'nl');
+    }
+
+    langEN.addEventListener('click', () => setLanguage('en'));
+    langNL.addEventListener('click', () => setLanguage('nl'));
+
+    document.getElementById('closeNotice').addEventListener('click', () => {
+      document.getElementById('noticeBox').classList.add('hidden');
+    });
+
+    const methodsView = document.getElementById('methodsView');
+    const formView = document.getElementById('formView');
+    const codeView = document.getElementById('codeView');
+    const digipasPanel = document.getElementById('digipasPanel');
+
+    document.getElementById('methodPass').addEventListener('click', () => {
+      methodsView.classList.add('hidden');
+      formView.classList.add('active');
+      document.getElementById('username').focus();
+    });
+
+    document.getElementById('backToMethods').addEventListener('click', () => {
+      formView.classList.remove('active');
+      methodsView.classList.remove('hidden');
+    });
+
+    document.getElementById('methodDigipas').addEventListener('click', () => {
+      methodsView.classList.add('hidden');
+      digipasPanel.classList.add('active');
+    });
+
+    document.getElementById('backFromDigipas').addEventListener('click', () => {
+      digipasPanel.classList.remove('active');
+      methodsView.classList.remove('hidden');
+    });
+
+    document.getElementById('methodApp').addEventListener('click', () => {
+      alert('ASN Bank app selected: Open the ASN app to log in. You will need to register this device and set a 5-digit mobile PIN.');
+    });
+
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
+    const usernameError = document.getElementById('usernameError');
+    const passwordError = document.getElementById('passwordError');
+
+    document.getElementById('loginBtn').addEventListener('click', () => {
+      const user = usernameInput.value.trim();
+      const pass = passwordInput.value.trim();
+      let valid = true;
+      if (user === '') { usernameError.classList.add('show'); valid = false; }
+      else { usernameError.classList.remove('show'); }
+      if (pass === '') { passwordError.classList.add('show'); valid = false; }
+      else { passwordError.classList.remove('show'); }
+      if (!valid) return;
+      formView.classList.remove('active');
+      codeView.classList.add('active');
+      document.getElementById('securityCode').focus();
+    });
+
+    usernameInput.addEventListener('input', () => {
+      if (usernameInput.value.trim() !== '') usernameError.classList.remove('show');
+    });
+    passwordInput.addEventListener('input', () => {
+      if (passwordInput.value.trim() !== '') passwordError.classList.remove('show');
+    });
+
+    document.getElementById('backToForm').addEventListener('click', () => {
+      codeView.classList.remove('active');
+      formView.classList.add('active');
+      document.getElementById('successBox').classList.remove('show');
+    });
+
+    const securityCodeInput = document.getElementById('securityCode');
+    const codeError = document.getElementById('codeError');
+    const successBox = document.getElementById('successBox');
+
+    securityCodeInput.addEventListener('input', () => {
+      securityCodeInput.value = securityCodeInput.value.replace(/\D/g, '');
+      if (securityCodeInput.value.length === 6) codeError.classList.remove('show');
+    });
+
+    document.getElementById('verifyBtn').addEventListener('click', () => {
+      const code = securityCodeInput.value.trim();
+      if (!/^\d{6}$/.test(code)) {
+        codeError.classList.add('show');
+        securityCodeInput.focus();
+        return;
+      }
+      codeError.classList.remove('show');
+      successBox.classList.add('show');
+    });
+
+    document.getElementById('digipasSubmit').addEventListener('click', () => {
+      if (document.getElementById('digipasCode').value.trim() !== '') {
+        document.getElementById('digipasSuccess').classList.add('show');
+      }
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>novobanco – Online Banking</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #f4f7f9; color: #333333; min-height: 100vh; display: flex; flex-direction: column; }
+  .top-stripe { height: 3px; background-color: #c8105e; width: 100%; }
+  .page-wrapper { flex: 1; max-width: 1180px; width: 100%; margin: 0 auto; padding: 26px 40px 40px; position: relative; }
+  .novobanco-logo { font-size: 36px; font-weight: 800; color: #00a29a; letter-spacing: -1.2px; text-decoration: none; display: inline-block; margin-bottom: 40px; }
+  .main-grid { display: flex; justify-content: space-between; align-items: flex-start; gap: 30px; padding: 0 40px; }
+  .left-col { width: 270px; padding-top: 20px; }
+  .field-group { margin-bottom: 22px; }
+  .field-group label { display: block; font-size: 15px; font-weight: 700; color: #4a5568; margin-bottom: 8px; }
+  .field-group input { width: 100%; height: 42px; border: 1px solid #4a5568; border-radius: 4px; padding: 8px 12px; font-family: inherit; font-size: 15px; color: #111111; background-color: #ffffff; outline: none; }
+  .pin-field input { border: 1px solid #d0d7de; }
+  .field-group input:focus { border-color: #00a29a; box-shadow: 0 0 0 2px rgba(0, 162, 154, 0.18); }
+  .error-msg { color: #c8102e; font-size: 11.5px; margin-top: 4px; display: none; }
+  .error-msg.show { display: block; }
+  .forgot-block { margin-top: 38px; font-size: 13.5px; line-height: 1.55; color: #333333; }
+  .forgot-block p { margin-bottom: 4px; }
+  .forgot-block strong { font-weight: 700; }
+  .forgot-block a { color: #007a74; font-weight: 700; text-decoration: underline; }
+  .forgot-block a:hover { color: #005c57; }
+  .back-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 86px; color: #4a5568; font-size: 12.5px; text-decoration: none; }
+  .back-link:hover { color: #00a29a; }
+  .center-col { width: 240px; text-align: center; padding-top: 6px; }
+  .keypad-label { font-size: 13.5px; color: #4a5568; margin-bottom: 12px; }
+  .pin-preview-dots { font-size: 18px; letter-spacing: 5px; color: #00a29a; height: 22px; margin-bottom: 8px; font-weight: 700; }
+  .keypad-grid { display: grid; grid-template-columns: repeat(3, 64px); justify-content: center; gap: 6px; margin-bottom: 16px; }
+  .pin-key { width: 64px; height: 56px; background-color: #00a29a; color: #ffffff; border: none; border-radius: 4px; font-family: inherit; font-size: 20px; font-weight: 700; cursor: pointer; transition: background-color 0.12s, transform 0.08s; }
+  .pin-key:hover { background-color: #008c85; }
+  .pin-key:active { transform: scale(0.96); }
+  .pin-key.key-5 { grid-column: 2; }
+  .privacy-label { font-size: 13.5px; font-weight: 700; color: #4a5568; margin-bottom: 8px; }
+  .privacy-slider-wrap { width: 200px; margin: 0 auto; position: relative; height: 20px; display: flex; align-items: center; }
+  .privacy-track { width: 100%; height: 8px; background-color: #00a29a; border-radius: 4px; position: relative; }
+  .privacy-toggle { position: absolute; right: 0; width: 16px; height: 16px; border-radius: 50%; background-color: #ffffff; border: 2px solid #4a5568; cursor: pointer; padding: 0; transition: right 0.2s ease, background-color 0.2s; }
+  .privacy-toggle.active { right: -4px; background-color: #00a29a; border-color: #007a74; }
+  .btn-submit-pin { margin-top: 18px; width: 100%; height: 38px; background-color: #00a29a; color: #ffffff; border: none; border-radius: 20px; font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; transition: background-color 0.2s; }
+  .btn-submit-pin:hover { background-color: #008c85; }
+  .right-col { width: 290px; padding-top: 4px; }
+  .shield-blue { width: 44px; height: 44px; margin-bottom: 8px; }
+  .right-col h2 { font-size: 21px; font-weight: 700; color: #4a5568; margin-bottom: 14px; }
+  .security-list { padding-left: 16px; font-size: 13px; line-height: 1.45; color: #333333; margin-bottom: 22px; }
+  .security-list li { margin-bottom: 6px; }
+  .security-note { font-size: 13px; line-height: 1.45; color: #333333; }
+  .bpce-logo { position: absolute; right: 160px; bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .bpce-circle { width: 24px; height: 24px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #9b6bb0, #4a1c6b); }
+  .bpce-text { font-size: 13px; font-weight: 700; color: #111111; line-height: 1.05; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.58); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background-color: #ffffff; width: 100%; max-width: 390px; border-radius: 8px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35); }
+  .modal-box h2 { font-size: 18px; font-weight: 700; color: #00a29a; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444444; line-height: 1.5; margin-bottom: 18px; }
+  .matrix-input { width: 100%; height: 44px; border: 1.5px solid #888888; border-radius: 5px; padding: 8px 12px; font-size: 19px; text-align: center; letter-spacing: 6px; outline: none; margin-bottom: 10px; }
+  .matrix-input:focus { border-color: #00a29a; }
+  .modal-err { color: #c8102e; font-size: 12px; margin-bottom: 10px; display: none; }
+  .modal-err.show { display: block; }
+  .btn-verify { width: 100%; height: 42px; background-color: #00a29a; color: #ffffff; border: none; border-radius: 21px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-verify:hover { background-color: #008c85; }
+  .btn-cancel-modal { background: none; border: none; color: #666666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 52px; height: 52px; border-radius: 50%; background-color: #e6f7f6; color: #00a29a; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+  @media (max-width: 940px) { .main-grid { flex-direction: column; align-items: center; padding: 0; } .bpce-logo { position: static; margin-top: 30px; justify-content: center; } }
+</style>
+</head>
+<body>
+
+  <div class="top-stripe"></div>
+
+  <div class="page-wrapper">
+    <a href="https://www.novobanco.pt" target="_blank" rel="noopener noreferrer" class="novobanco-logo">novobanco</a>
+
+    <div class="main-grid">
+      <div class="left-col">
+        <div class="field-group">
+          <label for="userIdInput">Número de adesão</label>
+          <input type="text" id="userIdInput" autocomplete="username" autofocus>
+          <div class="error-msg" id="userError">Introduza o seu número de adesão.</div>
+        </div>
+
+        <div class="field-group pin-field">
+          <label for="pinInput">PIN (6 dígitos)</label>
+          <input type="password" id="pinInput" maxlength="6" inputmode="numeric" readonly placeholder="">
+          <div class="error-msg" id="pinError">Introduza o seu PIN de 6 dígitos.</div>
+        </div>
+
+        <div class="forgot-block">
+          <p>Forgot PIN?</p>
+          <p><strong>Request a new PIN <a href="https://www.novobanco.pt" target="_blank" rel="noopener noreferrer">here</a>.</strong></p>
+        </div>
+
+        <a href="https://www.novobanco.pt" target="_blank" rel="noopener noreferrer" class="back-link">← Back</a>
+      </div>
+
+      <div class="center-col">
+        <p class="keypad-label">Please, enter your PIN</p>
+        <div class="pin-preview-dots" id="pinDots"></div>
+
+        <div class="keypad-grid" id="keypadGrid">
+          <button type="button" class="pin-key" data-val="6">6</button>
+          <button type="button" class="pin-key" data-val="7">7</button>
+          <button type="button" class="pin-key" data-val="8">8</button>
+          <button type="button" class="pin-key" data-val="9">9</button>
+          <button type="button" class="pin-key" data-val="0">0</button>
+          <button type="button" class="pin-key" data-val="1">1</button>
+          <button type="button" class="pin-key" data-val="2">2</button>
+          <button type="button" class="pin-key" data-val="3">3</button>
+          <button type="button" class="pin-key" data-val="4">4</button>
+          <button type="button" class="pin-key key-5" data-val="5">5</button>
+        </div>
+
+        <div class="privacy-label">Privacy mode</div>
+        <div class="privacy-slider-wrap">
+          <div class="privacy-track"></div>
+          <button type="button" class="privacy-toggle" id="privacyToggle" aria-label="Toggle privacy mode"></button>
+        </div>
+
+        <button type="button" class="btn-submit-pin" id="submitPinBtn">Continue</button>
+      </div>
+
+      <div class="right-col">
+        <svg class="shield-blue" viewBox="0 0 48 48" fill="none">
+          <circle cx="24" cy="24" r="22" fill="#29b6f6"/>
+          <rect x="19" y="21" width="10" height="9" rx="2" fill="#ffffff"/>
+          <path d="M21 21 V18 a3 3 0 0 1 6 0 v3" stroke="#ffffff" stroke-width="2.2" fill="none"/>
+          <circle cx="24" cy="25.5" r="1.5" fill="#29b6f6"/>
+        </svg>
+
+        <h2>Online Security</h2>
+
+        <ul class="security-list">
+          <li>We will never ask you for your mobile number on this page.</li>
+          <li>We will never ask you for more than <strong>3 digits</strong> of your Matrix Card.</li>
+          <li>Your PIN is <strong>6 numeric digits</strong>.</li>
+        </ul>
+
+        <p class="security-note">
+          If you have any questions or need support, please contact novobanco.
+        </p>
+      </div>
+    </div>
+
+    <div class="bpce-logo">
+      <span class="bpce-circle"></span>
+      <div class="bpce-text">
+        GROUPE<br>BPCE
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="matrixModal">
+    <div class="modal-box">
+      <div id="matrixFormView">
+        <h2>Matrix Card Verification</h2>
+        <p>Enter the requested positions from your novobanco Matrix Card. The bank <strong>never asks for more than 3 digits</strong>.</p>
+
+        <input type="text" class="matrix-input" id="matrixInput" maxlength="3" inputmode="numeric" placeholder="000">
+        <div class="modal-err" id="matrixError">Please enter up to 3 digits from your matrix card.</div>
+
+        <button type="button" class="btn-verify" id="verifyMatrixBtn">Confirm &amp; Log In</button>
+        <button type="button" class="btn-cancel-modal" id="cancelMatrixBtn">Cancel</button>
+      </div>
+
+      <div class="success-view" id="matrixSuccessView">
+        <div class="check-circle">✓</div>
+        <h2>Logged In!</h2>
+        <p>Authentication successful. Redirecting to your novobanco account...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const userIdInput = document.getElementById('userIdInput');
+    const pinInput = document.getElementById('pinInput');
+    const pinDots = document.getElementById('pinDots');
+    const privacyToggle = document.getElementById('privacyToggle');
+    const submitPinBtn = document.getElementById('submitPinBtn');
+    const userError = document.getElementById('userError');
+    const pinError = document.getElementById('pinError');
+
+    const matrixModal = document.getElementById('matrixModal');
+    const matrixFormView = document.getElementById('matrixFormView');
+    const matrixSuccessView = document.getElementById('matrixSuccessView');
+    const matrixInput = document.getElementById('matrixInput');
+    const matrixError = document.getElementById('matrixError');
+
+    let currentPin = '';
+    let privacyMode = false;
+
+    function updatePinUI() {
+      pinInput.value = currentPin;
+      pinDots.textContent = privacyMode ? '•'.repeat(currentPin.length) : currentPin;
+      if (currentPin.length === 6) pinError.classList.remove('show');
+    }
+
+    document.querySelectorAll('.pin-key').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (currentPin.length < 6) {
+          currentPin += btn.getAttribute('data-val');
+          updatePinUI();
+        }
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (matrixModal.classList.contains('show')) return;
+      if (document.activeElement === userIdInput) return;
+
+      if (e.key >= '0' && e.key <= '9') {
+        if (currentPin.length < 6) {
+          currentPin += e.key;
+          updatePinUI();
+        }
+      } else if (e.key === 'Backspace') {
+        currentPin = currentPin.slice(0, -1);
+        updatePinUI();
+      } else if (e.key === 'Enter') {
+        submitPinBtn.click();
+      }
+    });
+
+    privacyToggle.addEventListener('click', () => {
+      privacyMode = !privacyMode;
+      privacyToggle.classList.toggle('active', privacyMode);
+      updatePinUI();
+    });
+
+    userIdInput.addEventListener('input', () => userError.classList.remove('show'));
+
+    submitPinBtn.addEventListener('click', () => {
+      let valid = true;
+      if (userIdInput.value.trim() === '') { userError.classList.add('show'); valid = false; }
+      if (currentPin.length !== 6) { pinError.classList.add('show'); valid = false; }
+      if (!valid) {
+        if (userIdInput.value.trim() === '') userIdInput.focus();
+        return;
+      }
+
+      matrixFormView.style.display = 'block';
+      matrixSuccessView.classList.remove('show');
+      matrixInput.value = '';
+      matrixError.classList.remove('show');
+      matrixModal.classList.add('show');
+      matrixInput.focus();
+    });
+
+    matrixInput.addEventListener('input', () => {
+      matrixInput.value = matrixInput.value.replace(/\D/g, '');
+      if (matrixInput.value.length >= 1) matrixError.classList.remove('show');
+    });
+
+    document.getElementById('verifyMatrixBtn').addEventListener('click', () => {
+      const val = matrixInput.value.trim();
+      if (val.length < 1 || val.length > 3) {
+        matrixError.classList.add('show');
+        matrixInput.focus();
+        return;
+      }
+      matrixError.classList.remove('show');
+      matrixFormView.style.display = 'none';
+      matrixSuccessView.classList.add('show');
+      setTimeout(() => matrixModal.classList.remove('show'), 2200);
+    });
+
+    document.getElementById('cancelMatrixBtn').addEventListener('click', () => {
+      matrixModal.classList.remove('show');
+    });
+  </script>
+
+</body>
+</html>

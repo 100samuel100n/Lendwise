@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deutsche Bank – Online-Banking Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #fff; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; color: #1a1a1a; }
+  .outer-bg { background-color: #5b9bd5; width: 100%; max-width: 560px; padding: 40px 28px; position: relative; overflow: hidden; }
+  .outer-bg::before { content: ''; position: absolute; bottom: -40px; left: -30px; width: 200px; height: 300px; background: #004b93; transform: rotate(-15deg); opacity: 0.7; }
+  .outer-bg::after { content: ''; position: absolute; bottom: -60px; right: -40px; width: 180px; height: 280px; background: #e6007e; transform: rotate(25deg); opacity: 0.6; }
+  .login-card { background: #fff; width: 100%; padding: 28px 30px 38px; position: relative; z-index: 2; box-shadow: 0 8px 30px rgba(0,0,0,0.15); }
+  .db-logo { display: flex; align-items: center; gap: 8px; margin-bottom: 28px; }
+  .db-logo-text { font-size: 15px; font-weight: 700; color: #001b48; }
+  .db-logo-icon { width: 20px; height: 20px; border: 2px solid #001b48; display: flex; align-items: center; justify-content: center; }
+  .db-logo-icon::before { content: ''; width: 10px; height: 2px; background: #001b48; transform: rotate(45deg); }
+  h1 { font-size: 26px; font-weight: 700; color: #001b48; margin-bottom: 12px; }
+  .subtitle { font-size: 14px; color: #333; margin-bottom: 24px; }
+  .input-group { margin-bottom: 8px; }
+  .input-group label { display: block; font-size: 13px; color: #8b1a1a; margin-bottom: 6px; font-weight: 600; }
+  .input-group input { width: 100%; height: 44px; border: 1.5px solid #8b1a1a; border-radius: 2px; padding: 8px 12px; font-size: 15px; outline: none; }
+  .error-msg { color: #c8102e; font-size: 12px; margin-top: 6px; display: none; }
+  .error-msg.show { display: block; }
+  .spacer { height: 110px; }
+  .bottom-row { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+  .forgot-link { color: #001b48; font-size: 13px; font-weight: 600; text-decoration: underline; }
+  .btn-weiter { background: #004b93; color: #fff; border: none; border-radius: 2px; padding: 11px 24px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .step2-panel { display: none; }
+  .step2-panel.active { display: block; }
+  .step1-panel.hidden { display: none; }
+  .back-link { display: inline-flex; align-items: center; gap: 4px; color: #004b93; font-size: 13px; font-weight: 600; text-decoration: underline; margin-bottom: 20px; cursor: pointer; background: none; border: none; font-family: inherit; }
+  .id-display { background: #f2f5f9; border: 1px solid #dce1e6; padding: 10px 12px; font-size: 13px; margin-bottom: 18px; }
+  .security-note { background: #f8f9fb; border-left: 3px solid #004b93; padding: 12px 14px; font-size: 12.5px; line-height: 1.5; color: #333; margin-top: 18px; }
+  .success-box { display: none; background: #e8f5e9; border: 1px solid #a5d6a7; color: #1b5e20; padding: 14px; font-size: 13px; margin-top: 18px; }
+  .success-box.show { display: block; }
+</style>
+</head>
+<body>
+  <div class="outer-bg">
+    <div class="login-card">
+      <div class="step1-panel" id="step1">
+        <div class="db-logo"><span class="db-logo-text">Deutsche Bank</span><span class="db-logo-icon"></span></div>
+        <h1>Guten Abend</h1>
+        <p class="subtitle">Bitte geben Sie Ihre Zugangsdaten ein.</p>
+        <form action="#" method="post" novalidate>
+          <div class="input-group">
+            <label for="dbId">Deutsche Bank ID</label>
+            <input type="text" id="dbId" autocomplete="username" autofocus>
+            <div class="error-msg" id="dbIdError">Bitte geben Sie Ihre Deutsche Bank ID ein.</div>
+          </div>
+          <div class="spacer"></div>
+          <div class="bottom-row">
+            <a href="https://www.deutsche-bank.de/pk/service/kontakt.html" target="_blank" rel="noopener noreferrer" class="forgot-link">Zugangsdaten vergessen?</a>
+            <button type="button" class="btn-weiter" id="weiterBtn">Weiter</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="step2-panel" id="step2">
+        <button type="button" class="back-link" id="backBtn">‹ Zurück zur Deutsche Bank ID</button>
+        <h1>Passwort eingeben</h1>
+        <p class="subtitle">Bitte geben Sie Ihr Passwort ein.</p>
+        <div class="id-display">Deutsche Bank ID: <strong id="displayId"></strong></div>
+        <form action="#" method="post" novalidate>
+          <div class="input-group">
+            <label for="password">Passwort</label>
+            <input type="password" id="password" autocomplete="current-password">
+            <div class="error-msg" id="passwordError">Bitte geben Sie Ihr Passwort ein.</div>
+          </div>
+          <div class="security-note"><strong>Hinweis:</strong> Nach der Passworteingabe bestätigen Sie den Login mit Ihrem Sicherheitsverfahren (BestSign oder photoTAN).</div>
+          <div class="spacer" style="height: 60px;"></div>
+          <div class="bottom-row">
+            <a href="https://www.deutsche-bank.de/pk/service/kontakt.html" target="_blank" rel="noopener noreferrer" class="forgot-link">Passwort vergessen?</a>
+            <button type="button" class="btn-weiter" id="loginBtn">Einloggen</button>
+          </div>
+        </form>
+        <div class="success-box" id="successBox"><strong>Login erfolgreich simuliert.</strong> In der Realität würden Sie nun zur BestSign-/photoTAN-Bestätigung weitergeleitet.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const step1 = document.getElementById('step1');
+    const step2 = document.getElementById('step2');
+    const dbIdInput = document.getElementById('dbId');
+    const dbIdError = document.getElementById('dbIdError');
+    const weiterBtn = document.getElementById('weiterBtn');
+    const backBtn = document.getElementById('backBtn');
+    const displayId = document.getElementById('displayId');
+    const passwordInput = document.getElementById('password');
+    const passwordError = document.getElementById('passwordError');
+    const loginBtn = document.getElementById('loginBtn');
+    const successBox = document.getElementById('successBox');
+
+    weiterBtn.addEventListener('click', () => {
+      const dbId = dbIdInput.value.trim();
+      if (dbId === '') { dbIdError.classList.add('show'); dbIdInput.focus(); return; }
+      dbIdError.classList.remove('show');
+      displayId.textContent = dbId;
+      step1.classList.add('hidden');
+      step2.classList.add('active');
+      passwordInput.focus();
+    });
+
+    backBtn.addEventListener('click', () => {
+      step2.classList.remove('active');
+      step1.classList.remove('hidden');
+      successBox.classList.remove('show');
+      dbIdInput.focus();
+    });
+
+    loginBtn.addEventListener('click', () => {
+      if (passwordInput.value.trim() === '') { passwordError.classList.add('show'); passwordInput.focus(); return; }
+      passwordError.classList.remove('show');
+      successBox.classList.add('show');
+    });
+  </script>
+</body>
+</html>

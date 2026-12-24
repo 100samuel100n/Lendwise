@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CaixaBankNow – Access</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #ffffff; color: #1a1a1a; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
+  .login-modal { position: relative; background-color: #ffffff; width: 100%; max-width: 540px; padding: 36px 44px 42px; border-radius: 6px; box-shadow: 0 6px 30px rgba(0, 0, 0, 0.08); }
+  .close-btn { position: absolute; top: 18px; right: 22px; background: none; border: none; font-size: 26px; font-weight: 700; color: #cccccc; cursor: pointer; line-height: 1; }
+  .close-btn:hover { color: #777777; }
+  .header-row { display: flex; align-items: center; margin-bottom: 26px; gap: 40px; }
+  .lang-selector { display: inline-flex; align-items: center; gap: 4px; font-size: 13.5px; color: #0067b8; font-weight: 600; cursor: pointer; text-decoration: underline; position: relative; }
+  .globe-icon { width: 14px; height: 14px; stroke: #333333; stroke-width: 1.8; fill: none; }
+  .lang-caret { width: 8px; height: 8px; border-right: 1.5px solid #555; border-bottom: 1.5px solid #555; transform: rotate(45deg); margin-top: -3px; margin-left: 3px; }
+  .lang-menu { position: absolute; top: calc(100% + 6px); left: 0; background-color: #ffffff; border: 1px solid #dcdcdc; border-radius: 6px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14); min-width: 120px; display: none; z-index: 20; }
+  .lang-menu.show { display: block; }
+  .lang-opt { width: 100%; background: none; border: none; padding: 8px 12px; text-align: left; font-family: inherit; font-size: 13px; color: #222222; cursor: pointer; }
+  .lang-opt:hover { background-color: #f2f7fc; color: #0067b8; }
+  h1 { font-size: 24px; font-weight: 600; color: #0067b8; letter-spacing: -0.2px; }
+  .form-group { margin-bottom: 20px; }
+  .label-row { display: flex; align-items: baseline; gap: 14px; margin-bottom: 8px; }
+  .label-row label { font-size: 14px; font-weight: 600; color: #222222; }
+  .forgot-link { color: #0067b8; font-size: 12px; text-decoration: underline; }
+  .forgot-link:hover { color: #004e8c; }
+  .input-box { position: relative; display: flex; align-items: center; }
+  .input-box input { width: 100%; height: 44px; background-color: #f7f7f7; border: none; border-bottom: 1px solid #444444; border-radius: 4px 4px 0 0; padding: 8px 12px; font-family: inherit; font-size: 15px; color: #111111; outline: none; }
+  .input-box input:focus { background-color: #ffffff; border-bottom: 2px solid #0067b8; box-shadow: 0 2px 6px rgba(0, 103, 184, 0.12); }
+  .error-msg { color: #c8102e; font-size: 11.5px; margin-top: 4px; display: none; }
+  .error-msg.show { display: block; }
+  .save-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  .save-row input[type="checkbox"] { width: 16px; height: 16px; border: 1px solid #777777; border-radius: 2px; accent-color: #0067b8; cursor: pointer; }
+  .save-row label { font-size: 13px; color: #222222; cursor: pointer; }
+  .btn-enter { width: 100%; height: 44px; background-color: #0067b8; color: #ffffff; border: none; border-radius: 22px; font-family: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; margin-top: 4px; margin-bottom: 28px; transition: background-color 0.2s; }
+  .btn-enter:hover { background-color: #005494; }
+  .client-prompt { text-align: center; font-size: 14px; color: #222222; margin-bottom: 16px; }
+  .btn-make-client-wrap { text-align: center; margin-bottom: 26px; }
+  .btn-make-client { background-color: #f5c400; color: #222222; border: none; border-radius: 22px; padding: 11px 24px; font-family: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: background-color 0.2s; }
+  .btn-make-client:hover { background-color: #e0b200; }
+  .bottom-links { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; }
+  .bottom-links a { color: #0067b8; font-size: 13.5px; text-decoration: underline; }
+  .bottom-links a:hover { color: #004e8c; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .otp-modal-box { background-color: #ffffff; width: 100%; max-width: 360px; border-radius: 10px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35); }
+  .otp-modal-box h2 { font-size: 18px; font-weight: 700; color: #0067b8; margin-bottom: 8px; }
+  .otp-modal-box p { font-size: 13px; color: #444444; line-height: 1.5; margin-bottom: 16px; }
+  .otp-input { width: 100%; height: 44px; border: 1.5px solid #888888; border-radius: 6px; padding: 8px 12px; font-size: 19px; text-align: center; letter-spacing: 5px; outline: none; margin-bottom: 10px; }
+  .otp-input:focus { border-color: #0067b8; }
+  .modal-err { color: #c8102e; font-size: 12px; margin-bottom: 10px; display: none; }
+  .modal-err.show { display: block; }
+  .btn-verify { width: 100%; height: 42px; background-color: #0067b8; color: #ffffff; border: none; border-radius: 21px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-verify:hover { background-color: #005494; }
+  .btn-cancel-modal { background: none; border: none; color: #666666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 52px; height: 52px; border-radius: 50%; background-color: #e6f7ee; color: #0f8a3c; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+  @media (max-width: 560px) { .login-modal { padding: 28px 20px 32px; } .header-row { flex-direction: column; align-items: flex-start; gap: 12px; } }
+</style>
+</head>
+<body>
+
+  <div class="login-modal">
+    <button type="button" class="close-btn" aria-label="Close" onclick="resetForm()">×</button>
+
+    <div class="header-row">
+      <div class="lang-selector" id="langTrigger">
+        <svg class="globe-icon" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="2" y1="12" x2="22" y2="12"/>
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+        </svg>
+        <span id="currentLangText">English</span>
+        <span class="lang-caret"></span>
+
+        <div class="lang-menu" id="langMenu">
+          <button type="button" class="lang-opt" data-lang="en">English</button>
+          <button type="button" class="lang-opt" data-lang="es">Español</button>
+          <button type="button" class="lang-opt" data-lang="ca">Català</button>
+        </div>
+      </div>
+
+      <h1 id="headingText">Access to CaixaBankNow</h1>
+    </div>
+
+    <form action="#" method="post">
+      <div class="form-group">
+        <div class="label-row">
+          <label for="identifierInput" id="labelIdentifier">Identifier (8–12 digits)</label>
+        </div>
+        <div class="input-box">
+          <input type="text" id="identifierInput" maxlength="12" inputmode="numeric" autocomplete="username" autofocus>
+        </div>
+        <div class="error-msg" id="idError">Identifier must be 8–12 numeric characters (usually your DNI without the letter).</div>
+        <div class="save-row">
+          <input type="checkbox" id="saveIdentifier">
+          <label for="saveIdentifier" id="labelSave">Save identifier</label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="label-row">
+          <label for="passwordInput" id="labelPassword">Password (max 10 chars)</label>
+          <a href="https://www.caixabank.es" target="_blank" rel="noopener noreferrer" class="forgot-link" id="forgotText">Have you forgotten your access keys?</a>
+        </div>
+        <div class="input-box">
+          <input type="password" id="passwordInput" maxlength="10" autocomplete="current-password">
+        </div>
+        <div class="error-msg" id="passError">Password must be max 10 characters, alphanumeric recommended, no spaces.</div>
+      </div>
+
+      <button type="button" class="btn-enter" id="enterBtn">Enter CaixaBankNow</button>
+    </form>
+
+    <p class="client-prompt" id="clientPrompt">Are you still not a CaixaBank customer?</p>
+
+    <div class="btn-make-client-wrap">
+      <button type="button" class="btn-make-client" id="makeClientBtn">Make me a client</button>
+    </div>
+
+    <div class="bottom-links">
+      <a href="https://www.caixabank.es" target="_blank" rel="noopener noreferrer" id="linkReg">Registration in CaixaBankNow</a>
+      <a href="https://www.caixabank.es" target="_blank" rel="noopener noreferrer" id="linkSec">Security</a>
+      <a href="https://www.caixabank.es" target="_blank" rel="noopener noreferrer" id="linkProt">CaixaBankProtect</a>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="otpModal">
+    <div class="otp-modal-box">
+      <div id="otpFormView">
+        <h2 id="otpHeading">Security Verification</h2>
+        <p id="otpDesc">Enter the 6-digit verification code sent to your mobile phone to access CaixaBankNow.</p>
+
+        <input type="text" class="otp-input" id="otpInput" maxlength="6" inputmode="numeric" placeholder="000000">
+        <div class="modal-err" id="otpError">Please enter a valid 6-digit code.</div>
+
+        <button type="button" class="btn-verify" id="verifyOtpBtn">Verify &amp; Enter</button>
+        <button type="button" class="btn-cancel-modal" id="cancelOtpBtn">Cancel</button>
+      </div>
+
+      <div class="success-view" id="otpSuccessView">
+        <div class="check-circle">✓</div>
+        <h2>Access Granted!</h2>
+        <p>Verification successful. Redirecting to CaixaBankNow...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const langTrigger = document.getElementById('langTrigger');
+    const langMenu = document.getElementById('langMenu');
+    const currentLangText = document.getElementById('currentLangText');
+
+    const i18n = {
+      en: {
+        lang: 'English',
+        heading: 'Access to CaixaBankNow',
+        identifier: 'Identifier (8–12 digits)',
+        save: 'Save identifier',
+        password: 'Password (max 10 chars)',
+        forgot: 'Have you forgotten your access keys?',
+        enter: 'Enter CaixaBankNow',
+        prompt: 'Are you still not a CaixaBank customer?',
+        client: 'Make me a client',
+        reg: 'Registration in CaixaBankNow',
+        sec: 'Security',
+        prot: 'CaixaBankProtect'
+      },
+      es: {
+        lang: 'Español',
+        heading: 'Acceso a CaixaBankNow',
+        identifier: 'Identificador (8–12 dígitos)',
+        save: 'Guardar identificador',
+        password: 'Contraseña (máx. 10 caracteres)',
+        forgot: '¿Has olvidado tus claves de acceso?',
+        enter: 'Entrar en CaixaBankNow',
+        prompt: '¿Aún no eres cliente de CaixaBank?',
+        client: 'Hazte cliente',
+        reg: 'Registro en CaixaBankNow',
+        sec: 'Seguridad',
+        prot: 'CaixaBankProtect'
+      },
+      ca: {
+        lang: 'Català',
+        heading: 'Accés a CaixaBankNow',
+        identifier: 'Identificador (8–12 dígits)',
+        save: 'Desar identificador',
+        password: 'Contrasenya (màx. 10 caràcters)',
+        forgot: 'Has oblidat les claus d\'accés?',
+        enter: 'Entrar a CaixaBankNow',
+        prompt: 'Encara no ets client de CaixaBank?',
+        client: 'Fes-te client',
+        reg: 'Registre a CaixaBankNow',
+        sec: 'Seguretat',
+        prot: 'CaixaBankProtect'
+      }
+    };
+
+    langTrigger.addEventListener('click', (e) => {
+      if (e.target.tagName !== 'BUTTON') {
+        e.stopPropagation();
+        langMenu.classList.toggle('show');
+      }
+    });
+
+    document.addEventListener('click', () => langMenu.classList.remove('show'));
+
+    document.querySelectorAll('.lang-opt').forEach(opt => {
+      opt.addEventListener('click', () => {
+        const lang = opt.getAttribute('data-lang');
+        const t = i18n[lang];
+
+        currentLangText.textContent = t.lang;
+        document.getElementById('headingText').textContent = t.heading;
+        document.getElementById('labelIdentifier').textContent = t.identifier;
+        document.getElementById('labelSave').textContent = t.save;
+        document.getElementById('labelPassword').textContent = t.password;
+        document.getElementById('forgotText').textContent = t.forgot;
+        document.getElementById('enterBtn').textContent = t.enter;
+        document.getElementById('clientPrompt').textContent = t.prompt;
+        document.getElementById('makeClientBtn').textContent = t.client;
+        document.getElementById('linkReg').textContent = t.reg;
+        document.getElementById('linkSec').textContent = t.sec;
+        document.getElementById('linkProt').textContent = t.prot;
+
+        langMenu.classList.remove('show');
+      });
+    });
+
+    const identifierInput = document.getElementById('identifierInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const idError = document.getElementById('idError');
+    const passError = document.getElementById('passError');
+
+    const otpModal = document.getElementById('otpModal');
+    const otpFormView = document.getElementById('otpFormView');
+    const otpSuccessView = document.getElementById('otpSuccessView');
+    const otpInput = document.getElementById('otpInput');
+    const otpError = document.getElementById('otpError');
+
+    identifierInput.addEventListener('input', () => {
+      identifierInput.value = identifierInput.value.replace(/\D/g, '');
+      idError.classList.remove('show');
+    });
+    passwordInput.addEventListener('input', () => passError.classList.remove('show'));
+
+    document.getElementById('enterBtn').addEventListener('click', () => {
+      const id = identifierInput.value.trim();
+      const pw = passwordInput.value.trim();
+      let valid = true;
+
+      // Official CaixaBank rule: Identifier is 8-12 numeric characters, usually DNI without letter [citation:8][citation:15]
+      if (!/^\d{8,12}$/.test(id)) {
+        idError.classList.add('show');
+        valid = false;
+      }
+
+      // Official CaixaBank rule: Password max 10 characters, alphanumeric recommended, no spaces [citation:5]
+      if (pw.length < 1 || pw.length > 10 || /\s/.test(pw)) {
+        passError.classList.add('show');
+        valid = false;
+      }
+
+      if (!valid) {
+        if (!/^\d{8,12}$/.test(id)) identifierInput.focus();
+        else passwordInput.focus();
+        return;
+      }
+
+      idError.classList.remove('show');
+      passError.classList.remove('show');
+
+      otpFormView.style.display = 'block';
+      otpSuccessView.classList.remove('show');
+      otpInput.value = '';
+      otpError.classList.remove('show');
+      otpModal.classList.add('show');
+      otpInput.focus();
+    });
+
+    otpInput.addEventListener('input', () => {
+      otpInput.value = otpInput.value.replace(/\D/g, '');
+      if (otpInput.value.length === 6) otpError.classList.remove('show');
+    });
+
+    document.getElementById('verifyOtpBtn').addEventListener('click', () => {
+      if (!/^\d{6}$/.test(otpInput.value.trim())) {
+        otpError.classList.add('show');
+        otpInput.focus();
+        return;
+      }
+      otpError.classList.remove('show');
+      otpFormView.style.display = 'none';
+      otpSuccessView.classList.add('show');
+      setTimeout(() => otpModal.classList.remove('show'), 2200);
+    });
+
+    document.getElementById('cancelOtpBtn').addEventListener('click', () => {
+      otpModal.classList.remove('show');
+    });
+
+    document.getElementById('makeClientBtn').addEventListener('click', () => {
+      alert('Redirecting to CaixaBank new customer registration...');
+    });
+
+    function resetForm() {
+      identifierInput.value = '';
+      passwordInput.value = '';
+      document.getElementById('saveIdentifier').checked = false;
+      idError.classList.remove('show');
+      passError.classList.remove('show');
+      identifierInput.focus();
+    }
+  </script>
+
+</body>
+</html>

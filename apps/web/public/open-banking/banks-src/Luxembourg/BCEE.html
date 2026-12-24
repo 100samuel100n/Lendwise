@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LuxTrust – S-Net Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #ffffff; color: #111111; min-height: 100vh; border-top: 4px solid #1f3a6c; position: relative; }
+  .top-login-label { position: absolute; top: 40px; left: 16px; font-size: 14.5px; color: #223a5e; }
+  .lang-bar { display: flex; justify-content: center; align-items: center; gap: 18px; padding-top: 34px; margin-bottom: 24px; }
+  .flag-btn { width: 46px; height: 46px; border-radius: 50%; border: 1.5px solid #cccccc; background: #ffffff; display: flex; justify-content: center; align-items: center; cursor: pointer; padding: 0; overflow: hidden; }
+  .flag-btn.active { border-color: #c8102e; box-shadow: 0 0 0 2px rgba(200, 16, 46, 0.2); }
+  .flag-btn svg { width: 36px; height: 36px; border-radius: 50%; }
+  .notice-banner { max-width: 720px; margin: 0 auto 36px; background-color: #e4e9f0; border-radius: 8px; padding: 14px 22px; display: flex; align-items: flex-start; gap: 14px; font-size: 12.5px; line-height: 1.5; color: #111111; }
+  .info-icon { width: 20px; height: 20px; border-radius: 50%; background-color: #223a5e; color: #ffffff; font-size: 13px; font-weight: 700; display: inline-flex; justify-content: center; align-items: center; flex-shrink: 0; margin-top: 2px; }
+  .main-content { max-width: 680px; margin: 0 auto; padding: 0 20px 50px; }
+  .luxtrust-logo-wrap { display: flex; flex-direction: column; align-items: flex-end; padding-right: 12px; margin-bottom: 14px; }
+  .luxtrust-wordmark { font-size: 21px; font-weight: 700; color: #111111; letter-spacing: 1.2px; }
+  .luxtrust-wordmark span { color: #00a2ff; }
+  .luxtrust-tagline { font-size: 9.5px; color: #555555; margin-top: 1px; }
+  .select-heading { text-align: center; font-size: 11.5px; font-weight: 700; color: #111111; letter-spacing: 0.3px; text-transform: uppercase; margin-bottom: 18px; }
+  .device-grid { display: grid; grid-template-columns: repeat(4, 118px); justify-content: center; gap: 14px; margin-bottom: 26px; }
+  .device-tile { width: 118px; height: 112px; background-color: #ffffff; border: 1px solid #dcdcdc; border-radius: 3px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 10px 6px 8px; cursor: pointer; }
+  .device-tile:hover { border-color: #0055b8; box-shadow: 0 4px 12px rgba(0, 85, 184, 0.15); transform: translateY(-2px); }
+  .device-tile svg { max-height: 70px; }
+  .device-label { font-size: 11px; color: #111111; text-align: center; font-weight: 500; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background-color: #ffffff; width: 100%; max-width: 410px; border-radius: 8px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35); position: relative; }
+  .modal-close { position: absolute; top: 10px; right: 14px; background: none; border: none; font-size: 22px; color: #777777; cursor: pointer; }
+  .modal-box h2 { font-size: 18px; font-weight: 700; color: #1f3a6c; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444444; line-height: 1.5; margin-bottom: 16px; }
+  .qr-frame { width: 190px; height: 190px; margin: 0 auto 14px; border: 1px solid #dcdcdc; padding: 10px; cursor: pointer; position: relative; background-color: #ffffff; }
+  .qr-frame svg { width: 100%; height: 100%; display: block; }
+  .qr-frame.scanning::after { content: ''; position: absolute; left: 10px; right: 10px; height: 3px; background: linear-gradient(90deg, transparent, #00a2ff, #1f3a6c, #00a2ff, transparent); animation: scanLaser 1.2s ease-in-out infinite; }
+  @keyframes scanLaser { 0% { top: 10px; } 50% { top: 180px; } 100% { top: 10px; } }
+  .otp-input { width: 100%; height: 44px; border: 1.5px solid #888888; border-radius: 4px; padding: 8px 12px; font-size: 19px; text-align: center; letter-spacing: 5px; outline: none; margin-bottom: 10px; }
+  .otp-input:focus { border-color: #0055b8; }
+  .modal-err { color: #c8102e; font-size: 12px; margin-bottom: 10px; display: none; }
+  .modal-err.show { display: block; }
+  .btn-verify { width: 100%; height: 42px; background-color: #1f3a6c; color: #ffffff; border: none; border-radius: 4px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-cancel-modal { background: none; border: none; color: #666666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 52px; height: 52px; border-radius: 50%; background-color: #e8f5e9; color: #2e7d32; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+  @media (max-width: 560px) { .device-grid { grid-template-columns: repeat(2, 118px); } }
+</style>
+</head>
+<body>
+  <div class="top-login-label">Login</div>
+  <div class="lang-bar">
+    <button type="button" class="flag-btn active" data-lang="fr" title="Français"><svg viewBox="0 0 36 36"><rect x="0" y="0" width="12" height="36" fill="#002654"/><rect x="12" y="0" width="12" height="36" fill="#ffffff"/><rect x="24" y="0" width="12" height="36" fill="#ce1126"/></svg></button>
+    <button type="button" class="flag-btn" data-lang="de" title="Deutsch"><svg viewBox="0 0 36 36"><rect x="0" y="0" width="36" height="12" fill="#000000"/><rect x="0" y="12" width="36" height="12" fill="#dd0000"/><rect x="0" y="24" width="36" height="12" fill="#ffce00"/></svg></button>
+    <button type="button" class="flag-btn" data-lang="en" title="English"><svg viewBox="0 0 36 36"><rect width="36" height="36" fill="#012169"/><path d="M0 0 L36 36 M36 0 L0 36" stroke="#ffffff" stroke-width="5"/><path d="M0 0 L36 36 M36 0 L0 36" stroke="#c8102e" stroke-width="2.5"/><path d="M18 0 V36 M0 18 H36" stroke="#ffffff" stroke-width="8"/><path d="M18 0 V36 M0 18 H36" stroke="#c8102e" stroke-width="4.5"/></svg></button>
+  </div>
+  <div class="notice-banner">
+    <span class="info-icon">i</span>
+    <div id="noticeText"><strong>Change of S-Net Desktop login with LuxTrust Mobile.</strong><br>To log in or validate an S-Net transaction on Desktop, you must scan a QR code via the LuxTrust Mobile app.<br>You no longer receive push notifications from LuxTrust Mobile when you log in to S-Net Desktop.<br>For more information, please visit our page on <strong>www.spuerkeess.lu</strong>.</div>
+  </div>
+  <main class="main-content">
+    <div class="luxtrust-logo-wrap">
+      <div class="luxtrust-wordmark">LUX<span>T</span>RUST</div>
+      <div class="luxtrust-tagline">Enabling a digital world</div>
+    </div>
+    <div class="select-heading" id="selectHeading">SELECTIONNEZ VOTRE DISPOSITIF</div>
+    <div class="device-grid">
+      <div class="device-tile" data-device="eid"><svg width="82" height="54" viewBox="0 0 90 60"><g transform="rotate(-22 45 30)"><rect x="6" y="10" width="78" height="48" rx="4" fill="#f5e6c8" stroke="#c8a878" stroke-width="1.5"/><circle cx="28" cy="36" r="11" fill="#d9b68c"/><line x1="46" y1="20" x2="76" y2="20" stroke="#8b5e34" stroke-width="2"/><line x1="46" y1="28" x2="72" y2="28" stroke="#8b5e34" stroke-width="1.5"/><line x1="46" y1="36" x2="68" y2="36" stroke="#8b5e34" stroke-width="1.5"/></g></svg><span class="device-label">eID Luxembourgeoise</span></div>
+      <div class="device-tile" data-device="smartcard"><svg width="82" height="54" viewBox="0 0 90 60"><g transform="rotate(-28 45 30)"><rect x="8" y="10" width="74" height="46" rx="5" fill="#e8ecf2" stroke="#cbd5e1" stroke-width="1.5"/><polygon points="8,10 42,10 24,56 8,56" fill="#1976d2"/><rect x="42" y="20" width="26" height="18" rx="2" fill="#d4af37"/></g></svg><span class="device-label">Smartcard</span></div>
+      <div class="device-tile" data-device="scan"><svg width="64" height="66" viewBox="0 0 68 72"><g transform="rotate(22 34 36)"><rect x="10" y="6" width="46" height="60" rx="5" fill="#dcdcdc" stroke="#aaa" stroke-width="1.5"/><rect x="16" y="14" width="34" height="24" fill="#4a5568"/><text x="33" y="52" text-anchor="middle" font-size="6.5" font-weight="700" fill="#0055b8">LUXTRUST</text></g></svg><span class="device-label">LuxTrust Scan</span></div>
+      <div class="device-tile" data-device="stick"><svg width="84" height="46" viewBox="0 0 94 50"><g transform="rotate(-28 47 25)"><rect x="14" y="15" width="64" height="22" rx="5" fill="#cfd8e3" stroke="#888" stroke-width="1.5"/><rect x="22" y="19" width="42" height="14" fill="#1f3a6c"/><text x="43" y="29" text-anchor="middle" font-size="6.5" fill="#ffffff" font-weight="700">LUXTRUST</text><rect x="6" y="19" width="8" height="14" fill="#c0a060"/></g></svg><span class="device-label">Signing Stick</span></div>
+      <div class="device-tile" data-device="mobile"><svg width="52" height="68" viewBox="0 0 56 74"><g transform="rotate(24 28 37)"><rect x="8" y="4" width="38" height="66" rx="6" fill="#222222"/><rect x="11" y="8" width="32" height="58" fill="#ffffff"/><rect x="15" y="12" width="24" height="16" fill="#0055b8"/><text x="27" y="40" text-anchor="middle" font-size="6" font-weight="700" fill="#0055b8">LUXTRUST</text></g></svg><span class="device-label">LuxTrust Mobile</span></div>
+    </div>
+  </main>
+
+  <div class="modal-overlay" id="authModal">
+    <div class="modal-box">
+      <button type="button" class="modal-close" onclick="closeModal()">×</button>
+      <div id="qrView">
+        <h2 id="modalTitle">LuxTrust Mobile</h2>
+        <p id="modalDesc">Scan this QR code with the LuxTrust Mobile app, confirm on your smartphone, and enter the 6-digit code below.</p>
+        <div class="qr-frame" id="qrFrame" title="Click to simulate scanning"><svg viewBox="0 0 29 29" shape-rendering="crispEdges"><rect x="0" y="0" width="7" height="7" fill="#1f3a6c"/><rect x="1" y="1" width="5" height="5" fill="#fff"/><rect x="2" y="2" width="3" height="3" fill="#1f3a6c"/><rect x="22" y="0" width="7" height="7" fill="#1f3a6c"/><rect x="23" y="1" width="5" height="5" fill="#fff"/><rect x="24" y="2" width="3" height="3" fill="#1f3a6c"/><rect x="0" y="22" width="7" height="7" fill="#1f3a6c"/><rect x="1" y="23" width="5" height="5" fill="#fff"/><rect x="2" y="24" width="3" height="3" fill="#1f3a6c"/><path fill="#1f3a6c" d="M9,1 h3 v2 h-3 z M14,0 h2 v4 h-2 z M18,2 h2 v2 h-2 z M8,8 h2 v3 h-2 z M12,8 h3 v2 h-3 z M17,9 h3 v2 h-3 z M23,8 h4 v2 h-4 z M2,12 h4 v2 h-4 z M9,13 h2 v2 h-2 z M14,12 h3 v3 h-3 z M19,13 h2 v2 h-2 z M25,13 h3 v2 h-3 z M8,17 h3 v2 h-3 z M13,17 h2 v3 h-2 z M17,18 h3 v2 h-3 z M23,17 h3 v3 h-3 z M9,22 h2 v3 h-2 z M13,23 h4 v2 h-4 z M19,22 h3 v3 h-3 z M24,23 h3 v2 h-3 z M9,26 h3 v2 h-3 z M15,26 h2 v3 h-2 z M19,27 h4 v2 h-4 z"/></svg></div>
+        <input type="text" class="otp-input" id="otpInput" maxlength="6" inputmode="numeric" placeholder="000000">
+        <div class="modal-err" id="otpError">Please enter the 6-digit code shown in the LuxTrust app.</div>
+        <button type="button" class="btn-verify" id="verifyBtn">Verify &amp; Log In</button>
+        <button type="button" class="btn-cancel-modal" onclick="closeModal()">Cancel</button>
+      </div>
+      <div id="pinView" style="display: none;">
+        <h2 id="pinTitle">Device PIN Verification</h2>
+        <p id="pinDesc">Connect your device/card and enter your PIN code to log in.</p>
+        <input type="password" class="otp-input" id="pinInput" maxlength="8" inputmode="numeric" placeholder="PIN">
+        <div class="modal-err" id="pinError">Please enter your PIN code.</div>
+        <button type="button" class="btn-verify" id="verifyPinBtn">Verify PIN &amp; Log In</button>
+        <button type="button" class="btn-cancel-modal" onclick="closeModal()">Cancel</button>
+      </div>
+      <div class="success-view" id="successView">
+        <div class="check-circle">✓</div>
+        <h2>Authenticated!</h2>
+        <p>Redirecting to your Spuerkeess S-Net account...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const i18n = {
+      fr: { heading: 'SELECTIONNEZ VOTRE DISPOSITIF', notice: `<strong>Modification de la connexion S-Net Desktop avec LuxTrust Mobile.</strong><br>Pour vous connecter ou valider une transaction S-Net sur Desktop, vous devez scanner un QR code via l'application LuxTrust Mobile.<br>Vous ne recevez plus de notifications push de LuxTrust Mobile lors de votre connexion à S-Net Desktop.<br>Pour plus d'informations, veuillez consulter notre page sur <strong>www.spuerkeess.lu</strong>.` },
+      de: { heading: 'WÄHLEN SIE IHR GERÄT', notice: `<strong>Änderung der S-Net Desktop-Anmeldung mit LuxTrust Mobile.</strong><br>Um sich anzumelden oder eine S-Net-Transaktion auf dem Desktop zu bestätigen, müssen Sie einen QR-Code über die LuxTrust Mobile App scannen.<br>Sie erhalten keine Push-Benachrichtigungen mehr von LuxTrust Mobile.<br>Weitere Informationen finden Sie auf <strong>www.spuerkeess.lu</strong>.` },
+      en: { heading: 'SELECT YOUR DEVICE', notice: `<strong>Change of S-Net Desktop login with LuxTrust Mobile.</strong><br>To log in or validate an S-Net transaction on Desktop, you must scan a QR code via the LuxTrust Mobile app.<br>You no longer receive push notifications from LuxTrust Mobile when you log in to S-Net Desktop.<br>For more information, please visit our page on <strong>www.spuerkeess.lu</strong>.` }
+    };
+    document.querySelectorAll('.flag-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const lang = btn.getAttribute('data-lang');
+        document.querySelectorAll('.flag-btn').forEach(b => b.classList.toggle('active', b === btn));
+        document.getElementById('selectHeading').textContent = i18n[lang].heading;
+        document.getElementById('noticeText').innerHTML = i18n[lang].notice;
+      });
+    });
+    const authModal = document.getElementById('authModal');
+    const qrView = document.getElementById('qrView');
+    const pinView = document.getElementById('pinView');
+    const successView = document.getElementById('successView');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalDesc = document.getElementById('modalDesc');
+    const qrFrame = document.getElementById('qrFrame');
+    const otpInput = document.getElementById('otpInput');
+    const otpError = document.getElementById('otpError');
+    const pinTitle = document.getElementById('pinTitle');
+    const pinDesc = document.getElementById('pinDesc');
+    const pinInput = document.getElementById('pinInput');
+    const pinError = document.getElementById('pinError');
+    document.querySelectorAll('.device-tile').forEach(tile => {
+      tile.addEventListener('click', () => {
+        const dev = tile.getAttribute('data-device');
+        qrView.style.display = 'none'; pinView.style.display = 'none'; successView.classList.remove('show');
+        otpError.classList.remove('show'); pinError.classList.remove('show');
+        otpInput.value = ''; pinInput.value = '';
+        if (dev === 'mobile' || dev === 'scan') {
+          qrView.style.display = 'block';
+          modalTitle.textContent = dev === 'mobile' ? 'LuxTrust Mobile' : 'LuxTrust Scan';
+          modalDesc.textContent = 'Scan this QR code with your LuxTrust app, confirm the request, and enter the 6-digit code below.';
+          otpInput.focus();
+        } else {
+          pinView.style.display = 'block';
+          const names = { eid: 'eID Luxembourgeoise', smartcard: 'Smartcard', stick: 'Signing Stick' };
+          pinTitle.textContent = names[dev] + ' PIN';
+          pinDesc.textContent = `Insert your ${names[dev]} and enter your PIN code to authenticate.`;
+          pinInput.focus();
+        }
+        authModal.classList.add('show');
+      });
+    });
+    qrFrame.addEventListener('click', () => { qrFrame.classList.add('scanning'); setTimeout(() => { qrFrame.classList.remove('scanning'); otpInput.focus(); }, 1200); });
+    otpInput.addEventListener('input', () => { otpInput.value = otpInput.value.replace(/\D/g, ''); if (otpInput.value.length === 6) otpError.classList.remove('show'); });
+    document.getElementById('verifyBtn').addEventListener('click', () => { if (!/^\d{6}$/.test(otpInput.value.trim())) { otpError.classList.add('show'); otpInput.focus(); return; } otpError.classList.remove('show'); qrView.style.display = 'none'; successView.classList.add('show'); setTimeout(closeModal, 2200); });
+    pinInput.addEventListener('input', () => { pinInput.value = pinInput.value.replace(/\D/g, ''); if (pinInput.value.length >= 4) pinError.classList.remove('show'); });
+    document.getElementById('verifyPinBtn').addEventListener('click', () => { if (pinInput.value.trim().length < 4) { pinError.classList.add('show'); pinInput.focus(); return; } pinError.classList.remove('show'); pinView.style.display = 'none'; successView.classList.add('show'); setTimeout(closeModal, 2200); });
+    function closeModal() { authModal.classList.remove('show'); }
+  </script>
+</body>
+</html>

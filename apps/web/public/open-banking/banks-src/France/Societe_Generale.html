@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Société Générale – WebCLEAR Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #fff; color: #1a1a1a; min-height: 100vh; display: flex; flex-direction: column; }
+  .top-header { height: 72px; display: flex; align-items: center; padding: 0 32px; border-bottom: 1px solid #e0e0e0; gap: 24px; }
+  .sg-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .sg-mark { display: flex; flex-direction: column; gap: 2px; }
+  .sg-mark .red-bar { width: 28px; height: 8px; background: #e60028; }
+  .sg-mark .black-bar { width: 28px; height: 8px; background: #1a1a1a; }
+  .sg-logo-text { font-size: 14px; font-weight: 700; color: #1a1a1a; line-height: 1.15; }
+  .tagline { font-size: 9px; font-weight: 600; color: #333; line-height: 1.2; border-left: 2px solid #1a1a1a; padding-left: 8px; }
+  .webclear-title { margin-left: auto; font-size: 18px; font-weight: 400; }
+  .webclear-title strong { font-weight: 700; }
+  .main-area { flex: 1; display: flex; justify-content: center; align-items: center; padding: 32px 20px; background: #f0f4f8; }
+  .login-card { background: #fff; width: 100%; max-width: 680px; display: flex; box-shadow: 0 6px 24px rgba(0,0,0,0.12); border-radius: 2px; overflow: hidden; }
+  .welcome-panel { width: 300px; padding: 24px 20px 30px; border-right: 1px solid #e0e0e0; flex-shrink: 0; }
+  .welcome-badge { display: inline-block; background: #666; color: #fff; font-size: 13px; font-weight: 600; padding: 3px 12px; margin-bottom: 8px; }
+  .welcome-line { border-bottom: 1px solid #ccc; margin-bottom: 18px; }
+  .welcome-image { width: 100%; height: 160px; object-fit: cover; display: block; margin-bottom: 14px; }
+  .welcome-text { font-size: 12px; line-height: 1.55; color: #333; }
+  .form-panel { flex: 1; padding: 22px 28px 28px; }
+  .form-panel h1 { font-size: 20px; font-weight: 400; margin-bottom: 18px; }
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; font-size: 12.5px; color: #333; margin-bottom: 4px; }
+  .required-star { color: #e60028; font-weight: 700; }
+  .input-wrapper { position: relative; display: flex; align-items: center; }
+  .input-wrapper input { width: 100%; height: 36px; border: 1px solid #999; border-radius: 3px; padding: 6px 34px 6px 10px; font-size: 13.5px; outline: none; }
+  .clear-btn { position: absolute; right: 8px; width: 18px; height: 18px; border-radius: 50%; background: #888; color: #fff; border: none; cursor: pointer; }
+  .remember-row { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+  .remember-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: #e60028; cursor: pointer; }
+  .remember-row label { font-size: 12.5px; cursor: pointer; }
+  .secret-label { font-size: 12.5px; color: #333; margin-bottom: 10px; }
+  .code-dots { display: flex; justify-content: center; gap: 14px; margin-bottom: 14px; }
+  .code-dot { width: 14px; height: 3px; background: #1a1a1a; border-radius: 1px; }
+  .code-dot.filled { background: #e60028; }
+  .keypad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; max-width: 240px; margin: 0 auto 16px; }
+  .key-btn { height: 38px; background: #666; color: #fff; border: none; border-radius: 2px; font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+  .btn-login { width: 100%; height: 40px; background: #e60028; color: #fff; border: none; border-radius: 2px; font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; margin-bottom: 16px; }
+  .bottom-links { display: flex; flex-direction: column; gap: 6px; }
+  .bottom-links a { color: #1a1a1a; font-size: 11.5px; font-weight: 600; text-decoration: none; }
+  .error-msg { color: #e60028; font-size: 11px; margin-top: 4px; display: none; }
+  .error-msg.show { display: block; }
+  .step2-panel { display: none; }
+  .step2-panel.active { display: block; }
+  .step1-panel.hidden { display: none; }
+  .back-link { display: inline-flex; align-items: center; gap: 4px; color: #e60028; font-size: 12px; font-weight: 600; text-decoration: underline; margin-bottom: 14px; cursor: pointer; background: none; border: none; font-family: inherit; }
+  .secure-info { background: #f2f5f9; border-left: 3px solid #e60028; padding: 10px 12px; font-size: 12px; line-height: 1.5; color: #333; margin-bottom: 16px; }
+  .sms-input-group { margin-bottom: 16px; }
+  .sms-input-group label { display: block; font-size: 12.5px; color: #333; margin-bottom: 4px; }
+  .sms-input-group input { width: 100%; height: 38px; border: 1px solid #999; border-radius: 3px; padding: 6px 10px; font-size: 16px; letter-spacing: 3px; text-align: center; outline: none; }
+  .btn-verify { width: 100%; height: 40px; background: #e60028; color: #fff; border: none; border-radius: 2px; font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+  .success-box { display: none; background: #e8f5e9; border: 1px solid #a5d6a7; color: #1b5e20; padding: 12px; font-size: 12.5px; margin-top: 14px; border-radius: 3px; }
+  .success-box.show { display: block; }
+</style>
+</head>
+<body>
+  <header class="top-header">
+    <a href="https://www.societegenerale.fr/" target="_blank" rel="noopener noreferrer" class="sg-logo">
+      <div class="sg-mark"><div class="red-bar"></div><div class="black-bar"></div></div>
+      <span class="sg-logo-text">SOCIETE<br>GENERALE</span>
+    </a>
+    <span class="tagline">BUILDING TEAM SPIRIT<br>TOGETHER</span>
+    <div class="webclear-title">WEB<strong>CLEAR</strong></div>
+  </header>
+
+  <main class="main-area">
+    <div class="login-card">
+      <div class="welcome-panel">
+        <div class="welcome-badge">Welcome</div>
+        <div class="welcome-line"></div>
+        <img class="welcome-image" src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=600&q=80" alt="Welcome">
+        <p class="welcome-text">Available 24/7, WebClear helps you visualize your accounts and provides you with a complete and large range of services.</p>
+      </div>
+
+      <div class="form-panel">
+        <div class="step1-panel" id="step1">
+          <h1>Log in to your account</h1>
+          <form action="#" method="post" novalidate>
+            <div class="form-group">
+              <label for="userId">User ID <span class="required-star">*</span></label>
+              <div class="input-wrapper">
+                <input type="text" id="userId" placeholder="User ID" autocomplete="username" autofocus>
+                <button type="button" class="clear-btn" id="clearUserId">×</button>
+              </div>
+              <div class="error-msg" id="userIdError">Please enter your User ID.</div>
+            </div>
+            <div class="remember-row">
+              <input type="checkbox" id="remember" checked>
+              <label for="remember">Remember my User ID</label>
+            </div>
+            <div class="secret-label">Secret Code <span class="required-star">*</span></div>
+            <div class="code-dots" id="codeDots">
+              <span class="code-dot"></span><span class="code-dot"></span><span class="code-dot"></span>
+              <span class="code-dot"></span><span class="code-dot"></span><span class="code-dot"></span>
+            </div>
+            <div class="keypad">
+              <button type="button" class="key-btn" data-val="7">7</button>
+              <button type="button" class="key-btn" data-val="5">5</button>
+              <button type="button" class="key-btn" data-val="6">6</button>
+              <button type="button" class="key-btn" data-val="3">3</button>
+              <button type="button" class="key-btn" data-val="9">9</button>
+              <button type="button" class="key-btn" data-val="2">2</button>
+              <button type="button" class="key-btn" data-val="4">4</button>
+              <button type="button" class="key-btn" data-val="8">8</button>
+              <button type="button" class="key-btn" data-val="0">0</button>
+              <button type="button" class="key-btn" data-val="1">1</button>
+            </div>
+            <div class="error-msg" id="codeError" style="text-align:center;margin-bottom:10px;">Please enter your 6-digit Secret Code.</div>
+            <button type="button" class="btn-login" id="loginBtn">LOG IN</button>
+          </form>
+          <div class="bottom-links">
+            <a href="https://www.societegenerale.fr/faq" target="_blank" rel="noopener noreferrer">› Do you have an activation code ?</a>
+            <a href="https://www.societegenerale.fr/faq" target="_blank" rel="noopener noreferrer">› Can't acces your account ?</a>
+          </div>
+        </div>
+
+        <div class="step2-panel" id="step2">
+          <button type="button" class="back-link" id="backBtn">‹ Back to login</button>
+          <h1>Secure Access</h1>
+          <div class="secure-info"><strong>Authentication required:</strong> A one-time Code Sécurité has been sent by SMS to your registered phone number. Enter it below to validate your login.</div>
+          <div class="sms-input-group">
+            <label for="smsCode">Code Sécurité (6 digits)</label>
+            <input type="text" id="smsCode" maxlength="6" inputmode="numeric" placeholder="000000">
+            <div class="error-msg" id="smsError">Please enter a valid 6-digit code.</div>
+          </div>
+          <button type="button" class="btn-verify" id="verifyBtn">Validate &amp; Log In</button>
+          <div class="success-box" id="successBox"><strong>Login successful.</strong> You would now be redirected to your WebCLEAR dashboard.</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const step1 = document.getElementById('step1');
+    const step2 = document.getElementById('step2');
+    const userIdInput = document.getElementById('userId');
+    const clearUserId = document.getElementById('clearUserId');
+    const userIdError = document.getElementById('userIdError');
+    const codeDots = document.querySelectorAll('.code-dot');
+    const codeError = document.getElementById('codeError');
+    const loginBtn = document.getElementById('loginBtn');
+    const backBtn = document.getElementById('backBtn');
+    const smsInput = document.getElementById('smsCode');
+    const smsError = document.getElementById('smsError');
+    const verifyBtn = document.getElementById('verifyBtn');
+    const successBox = document.getElementById('successBox');
+    const remember = document.getElementById('remember');
+
+    const SAVED_KEY = 'sg_webclear_remembered_userid';
+    let secretCode = '';
+
+    try {
+      const saved = localStorage.getItem(SAVED_KEY);
+      if (saved) { userIdInput.value = saved; remember.checked = true; }
+    } catch {}
+
+    clearUserId.addEventListener('click', () => { userIdInput.value = ''; userIdInput.focus(); userIdError.classList.remove('show'); });
+
+    document.querySelectorAll('.key-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (secretCode.length < 6) {
+          secretCode += btn.getAttribute('data-val');
+          updateDots();
+          codeError.classList.remove('show');
+        }
+      });
+    });
+
+    function updateDots() {
+      codeDots.forEach((dot, index) => dot.classList.toggle('filled', index < secretCode.length));
+    }
+
+    loginBtn.addEventListener('click', () => {
+      const uid = userIdInput.value.trim();
+      let valid = true;
+      if (uid === '') { userIdError.classList.add('show'); valid = false; } else userIdError.classList.remove('show');
+      if (secretCode.length !== 6) { codeError.classList.add('show'); valid = false; } else codeError.classList.remove('show');
+      if (!valid) return;
+
+      // Autosave User ID only when Remember my User ID is checked
+      try {
+        if (remember.checked) localStorage.setItem(SAVED_KEY, uid);
+        else localStorage.removeItem(SAVED_KEY);
+      } catch {}
+
+      step1.classList.add('hidden');
+      step2.classList.add('active');
+      smsInput.focus();
+    });
+
+    backBtn.addEventListener('click', () => {
+      step2.classList.remove('active');
+      step1.classList.remove('hidden');
+      successBox.classList.remove('show');
+      secretCode = '';
+      updateDots();
+    });
+
+    verifyBtn.addEventListener('click', () => {
+      if (!/^\d{6}$/.test(smsInput.value.trim())) { smsError.classList.add('show'); smsInput.focus(); return; }
+      smsError.classList.remove('show');
+      successBox.classList.add('show');
+    });
+
+    smsInput.addEventListener('input', () => {
+      smsInput.value = smsInput.value.replace(/\D/g, '');
+      if (smsInput.value.length === 6) smsError.classList.remove('show');
+    });
+  </script>
+</body>
+</html>

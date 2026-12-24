@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ABANCA Portugal – Online Banking</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #f4f6f9; color: #1a1a1a; min-height: 100vh; display: flex; flex-direction: column; }
+  .top-bar { height: 4px; background-color: #004b8d; width: 100%; }
+  .top-header { background-color: #ffffff; height: 68px; display: flex; justify-content: space-between; align-items: center; padding: 0 40px; border-bottom: 1px solid #e2e6ea; }
+  .abanca-logo { display: flex; align-items: center; gap: 8px; text-decoration: none; }
+  .abanca-mark { width: 34px; height: 34px; background-color: #004b8d; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: #ffffff; font-weight: 800; font-size: 18px; }
+  .abanca-text { font-size: 20px; font-weight: 800; color: #004b8d; letter-spacing: -0.3px; }
+  .header-right { display: flex; align-items: center; gap: 20px; font-size: 13px; font-weight: 600; }
+  .lang-switch { display: flex; gap: 6px; }
+  .lang-btn { background: none; border: 1px solid #004b8d; color: #004b8d; font-family: inherit; font-size: 11.5px; font-weight: 700; padding: 3px 8px; border-radius: 3px; cursor: pointer; }
+  .lang-btn.active { background-color: #004b8d; color: #ffffff; }
+  .main-area { flex: 1; display: flex; justify-content: center; align-items: center; padding: 40px 20px 60px; }
+  .login-card { background-color: #ffffff; width: 100%; max-width: 440px; border-radius: 10px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08); padding: 34px 36px 32px; }
+  .login-card h1 { font-size: 22px; font-weight: 700; color: #004b8d; margin-bottom: 6px; }
+  .subtitle { font-size: 13px; color: #555555; margin-bottom: 26px; line-height: 1.45; }
+  .form-group { margin-bottom: 18px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 600; color: #222222; margin-bottom: 6px; }
+  .form-group input { width: 100%; height: 44px; border: 1px solid #c0c8d2; border-radius: 4px; padding: 8px 12px; font-family: inherit; font-size: 15px; color: #111111; outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
+  .form-group input:focus { border-color: #004b8d; box-shadow: 0 0 0 2px rgba(0, 75, 141, 0.15); }
+  .error-msg { color: #c8102e; font-size: 12px; margin-top: 5px; display: none; }
+  .error-msg.show { display: block; }
+  .btn-login { width: 100%; height: 46px; background-color: #004b8d; color: #ffffff; border: none; border-radius: 4px; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 6px; margin-bottom: 18px; transition: background-color 0.2s; }
+  .btn-login:hover { background-color: #003a6e; }
+  .help-links { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+  .help-links a { color: #004b8d; font-size: 13px; font-weight: 600; text-decoration: none; }
+  .help-links a:hover { text-decoration: underline; }
+  .support-note { background-color: #f2f6fa; border-left: 3px solid #004b8d; padding: 12px 14px; font-size: 12px; line-height: 1.5; color: #444444; border-radius: 0 4px 4px 0; }
+  .support-note strong { color: #004b8d; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background-color: #ffffff; width: 100%; max-width: 380px; border-radius: 8px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35); }
+  .modal-box h2 { font-size: 18px; font-weight: 700; color: #004b8d; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444444; line-height: 1.5; margin-bottom: 18px; }
+  .otp-input { width: 100%; height: 44px; border: 1.5px solid #888888; border-radius: 4px; padding: 8px 12px; font-size: 19px; text-align: center; letter-spacing: 5px; outline: none; margin-bottom: 10px; }
+  .otp-input:focus { border-color: #004b8d; }
+  .modal-err { color: #c8102e; font-size: 12px; margin-bottom: 10px; display: none; }
+  .modal-err.show { display: block; }
+  .btn-verify { width: 100%; height: 42px; background-color: #004b8d; color: #ffffff; border: none; border-radius: 4px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-verify:hover { background-color: #003a6e; }
+  .btn-cancel-modal { background: none; border: none; color: #666666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 52px; height: 52px; border-radius: 50%; background-color: #e6f2fb; color: #004b8d; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+  @media (max-width: 520px) { .top-header { padding: 0 16px; } .login-card { padding: 26px 20px; } }
+</style>
+</head>
+<body>
+
+  <div class="top-bar"></div>
+
+  <header class="top-header">
+    <a href="https://www.abanca.pt" target="_blank" rel="noopener noreferrer" class="abanca-logo">
+      <div class="abanca-mark">A</div>
+      <span class="abanca-text">ABANCA</span>
+    </a>
+    <div class="header-right">
+      <div class="lang-switch">
+        <button type="button" class="lang-btn active" data-lang="pt">PT</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-area">
+    <div class="login-card">
+      <h1 id="loginHeading">Online Banking</h1>
+      <p class="subtitle" id="loginSubtitle">
+        Introduza o seu número de Cartão de Cidadão ou NIF e o seu código PIN.
+      </p>
+
+      <form action="#" method="post">
+        <div class="form-group">
+          <label for="userIdInput" id="labelUserId">Número de Cartão de Cidadão ou NIF</label>
+          <input type="text" id="userIdInput" autocomplete="username" autofocus>
+          <div class="error-msg" id="userError">Introduza o seu número de Cartão de Cidadão ou NIF.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="pinInput" id="labelPin">Código PIN</label>
+          <input type="password" id="pinInput" maxlength="8" inputmode="numeric" autocomplete="current-password">
+          <div class="error-msg" id="pinError">Introduza o seu código PIN.</div>
+        </div>
+
+        <button type="button" class="btn-login" id="loginBtn">Entrar</button>
+      </form>
+
+      <div class="help-links">
+        <a href="https://www.abanca.pt" target="_blank" rel="noopener noreferrer" id="linkForgotPin">Esqueceu-se do PIN?</a>
+        <a href="https://www.abanca.pt" target="_blank" rel="noopener noreferrer" id="linkBlocked">Bloqueou o acesso?</a>
+      </div>
+
+      <div class="support-note">
+        <strong>Precisa de ajuda?</strong> Ligue para <strong>+351 21 000 13 00</strong> (dias úteis, 08h30–20h00) ou dirija-se a qualquer balcão ABANCA.
+      </div>
+    </div>
+  </main>
+
+  <div class="modal-overlay" id="otpModal">
+    <div class="modal-box">
+      <div id="otpFormView">
+        <h2 id="otpHeading">Código de Segurança</h2>
+        <p id="otpDesc">Introduza o código de segurança enviado para o seu telemóvel para validar a sua identidade.</p>
+
+        <input type="text" class="otp-input" id="otpInput" maxlength="6" inputmode="numeric" placeholder="000000">
+        <div class="modal-err" id="otpError">Introduza um código válido.</div>
+
+        <button type="button" class="btn-verify" id="verifyOtpBtn">Confirmar &amp; Entrar</button>
+        <button type="button" class="btn-cancel-modal" id="cancelOtpBtn">Cancelar</button>
+      </div>
+
+      <div class="success-view" id="otpSuccessView">
+        <div class="check-circle">✓</div>
+        <h2 id="successHeading">Sessão Iniciada!</h2>
+        <p id="successDesc">Autenticação concluída. A redirecionar para a sua Área Cliente ABANCA...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const i18n = {
+      pt: {
+        heading: 'Online Banking',
+        subtitle: 'Introduza o seu número de Cartão de Cidadão ou NIF e o seu código PIN.',
+        labelUser: 'Número de Cartão de Cidadão ou NIF',
+        labelPin: 'Código PIN',
+        loginBtn: 'Entrar',
+        forgotPin: 'Esqueceu-se do PIN?',
+        blocked: 'Bloqueou o acesso?',
+        userError: 'Introduza o seu número de Cartão de Cidadão ou NIF.',
+        pinError: 'Introduza o seu código PIN.',
+        otpHeading: 'Código de Segurança',
+        otpDesc: 'Introduza o código de segurança enviado para o seu telemóvel para validar a sua identidade.',
+        otpError: 'Introduza um código válido.',
+        verifyBtn: 'Confirmar & Entrar',
+        cancelBtn: 'Cancelar',
+        successHeading: 'Sessão Iniciada!',
+        successDesc: 'Autenticação concluída. A redirecionar para a sua Área Cliente ABANCA...'
+      },
+      en: {
+        heading: 'Online Banking',
+        subtitle: 'Enter your Citizen Card or NIF number and your PIN code.',
+        labelUser: 'Citizen Card or NIF Number',
+        labelPin: 'PIN Code',
+        loginBtn: 'Login',
+        forgotPin: 'Forgot your PIN?',
+        blocked: 'Blocked access?',
+        userError: 'Please enter your Citizen Card or NIF number.',
+        pinError: 'Please enter your PIN code.',
+        otpHeading: 'Security Code',
+        otpDesc: 'Enter the security code sent to your mobile phone to validate your identity.',
+        otpError: 'Please enter a valid code.',
+        verifyBtn: 'Confirm & Login',
+        cancelBtn: 'Cancel',
+        successHeading: 'Logged In!',
+        successDesc: 'Authentication complete. Redirecting to your ABANCA Client Area...'
+      }
+    };
+
+    let currentLang = 'pt';
+
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentLang = btn.getAttribute('data-lang');
+        document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b === btn));
+        applyLang();
+      });
+    });
+
+    function applyLang() {
+      const t = i18n[currentLang];
+      document.getElementById('loginHeading').textContent = t.heading;
+      document.getElementById('loginSubtitle').textContent = t.subtitle;
+      document.getElementById('labelUserId').textContent = t.labelUser;
+      document.getElementById('labelPin').textContent = t.labelPin;
+      document.getElementById('loginBtn').textContent = t.loginBtn;
+      document.getElementById('linkForgotPin').textContent = t.forgotPin;
+      document.getElementById('linkBlocked').textContent = t.blocked;
+      document.getElementById('userError').textContent = t.userError;
+      document.getElementById('pinError').textContent = t.pinError;
+      document.getElementById('otpHeading').textContent = t.otpHeading;
+      document.getElementById('otpDesc').textContent = t.otpDesc;
+      document.getElementById('otpError').textContent = t.otpError;
+      document.getElementById('verifyOtpBtn').textContent = t.verifyBtn;
+      document.getElementById('cancelOtpBtn').textContent = t.cancelBtn;
+      document.getElementById('successHeading').textContent = t.successHeading;
+      document.getElementById('successDesc').textContent = t.successDesc;
+    }
+
+    const userIdInput = document.getElementById('userIdInput');
+    const pinInput = document.getElementById('pinInput');
+    const userError = document.getElementById('userError');
+    const pinError = document.getElementById('pinError');
+
+    const otpModal = document.getElementById('otpModal');
+    const otpFormView = document.getElementById('otpFormView');
+    const otpSuccessView = document.getElementById('otpSuccessView');
+    const otpInput = document.getElementById('otpInput');
+    const otpError = document.getElementById('otpError');
+
+    userIdInput.addEventListener('input', () => userError.classList.remove('show'));
+    pinInput.addEventListener('input', () => pinError.classList.remove('show'));
+
+    document.getElementById('loginBtn').addEventListener('click', () => {
+      const user = userIdInput.value.trim();
+      const pin = pinInput.value.trim();
+      let valid = true;
+
+      if (user === '') { userError.classList.add('show'); valid = false; }
+      if (pin === '') { pinError.classList.add('show'); valid = false; }
+
+      if (!valid) {
+        if (user === '') userIdInput.focus();
+        else pinInput.focus();
+        return;
+      }
+
+      otpFormView.style.display = 'block';
+      otpSuccessView.classList.remove('show');
+      otpInput.value = '';
+      otpError.classList.remove('show');
+      otpModal.classList.add('show');
+      otpInput.focus();
+    });
+
+    otpInput.addEventListener('input', () => {
+      otpInput.value = otpInput.value.replace(/\D/g, '');
+      if (otpInput.value.length >= 6) otpError.classList.remove('show');
+    });
+
+    document.getElementById('verifyOtpBtn').addEventListener('click', () => {
+      if (otpInput.value.trim().length < 6) {
+        otpError.classList.add('show');
+        otpInput.focus();
+        return;
+      }
+      otpError.classList.remove('show');
+      otpFormView.style.display = 'none';
+      otpSuccessView.classList.add('show');
+      setTimeout(() => otpModal.classList.remove('show'), 2200);
+    });
+
+    document.getElementById('cancelOtpBtn').addEventListener('click', () => {
+      otpModal.classList.remove('show');
+    });
+  </script>
+
+</body>
+</html>

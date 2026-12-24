@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DZB BANK – Logon</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f2f0ec; color: #1a1a1a; display: flex; justify-content: center; padding: 30px 20px 50px; min-height: 100vh; }
+  .page-wrapper { width: 100%; max-width: 680px; }
+  .logo-area { display: flex; justify-content: center; align-items: center; gap: 10px; margin-bottom: 22px; }
+  .dzb-bars { display: flex; flex-direction: column; gap: 2px; align-items: flex-end; }
+  .dzb-bars span { display: block; height: 3px; background: #1a3a6b; }
+  .bar-row { display: flex; gap: 3px; align-items: center; }
+  .dzb-logo-text { font-size: 20px; font-weight: 700; color: #1a3a6b; }
+  .login-card { background: #fff; border: 1px solid #d8d5ce; padding: 30px 40px 36px; }
+  h1 { text-align: center; font-size: 26px; font-weight: 400; margin-bottom: 28px; }
+  .form-container { max-width: 340px; margin: 0 auto; }
+  .form-group { margin-bottom: 18px; }
+  .form-group label { display: block; font-size: 13.5px; color: #333; margin-bottom: 6px; }
+  .required-dot { color: #0046ad; font-weight: 700; }
+  .input-wrapper { position: relative; display: flex; align-items: center; }
+  .input-wrapper input { width: 100%; height: 42px; background: #ebebeb; border: 1px solid #ebebeb; border-radius: 2px; padding: 8px 38px 8px 12px; font-size: 15px; outline: none; }
+  .input-wrapper input:focus { background: #fff; border-color: #0046ad; }
+  .eye-btn { position: absolute; right: 10px; background: none; border: none; cursor: pointer; color: #444; display: flex; }
+  .btn-login { width: 100%; height: 44px; background: #0046ad; color: #fff; border: none; border-radius: 2px; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 6px; margin-bottom: 28px; }
+  .error-msg { color: #c8102e; font-size: 12px; margin-top: 5px; display: none; }
+  .error-msg.show { display: block; }
+  .divider { border: none; border-top: 1px solid #ccc; margin-bottom: 20px; }
+  .help-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; font-size: 13.5px; margin-bottom: 22px; padding: 0 10px; }
+  .help-grid a { color: #0046ad; text-decoration: none; }
+  .bottom-note { text-align: center; font-size: 13px; line-height: 1.5; padding: 0 20px; }
+  .step2-panel { display: none; }
+  .step2-panel.active { display: block; }
+  .step1-panel.hidden { display: none; }
+  .back-link { display: inline-flex; align-items: center; gap: 4px; color: #0046ad; font-size: 13px; font-weight: 600; text-decoration: underline; margin-bottom: 16px; cursor: pointer; background: none; border: none; font-family: inherit; }
+  .tan-info { background: #f2f5f9; border-left: 3px solid #0046ad; padding: 12px 14px; font-size: 12.5px; line-height: 1.5; margin-bottom: 18px; }
+  .success-box { display: none; background: #e8f5e9; border: 1px solid #a5d6a7; color: #1b5e20; padding: 14px; font-size: 13px; margin-top: 16px; text-align: center; }
+  .success-box.show { display: block; }
+</style>
+</head>
+<body>
+  <div class="page-wrapper">
+    <div class="logo-area">
+      <div class="dzb-bars">
+        <div class="bar-row"><span style="width:18px;"></span><span style="width:6px;"></span></div>
+        <div class="bar-row"><span style="width:14px;"></span><span style="width:6px;"></span></div>
+        <div class="bar-row"><span style="width:20px;"></span><span style="width:6px;"></span></div>
+        <div class="bar-row"><span style="width:12px;"></span><span style="width:6px;"></span></div>
+        <div class="bar-row"><span style="width:16px;"></span><span style="width:6px;"></span></div>
+      </div>
+      <span class="dzb-logo-text">DZB BANK</span>
+    </div>
+
+    <div class="login-card">
+      <div class="step1-panel" id="step1">
+        <h1>Logon</h1>
+        <div class="form-container">
+          <form action="#" method="post" novalidate>
+            <div class="form-group">
+              <label for="userId">User ID <span class="required-dot">•</span></label>
+              <div class="input-wrapper"><input type="text" id="userId" autocomplete="username" autofocus></div>
+              <div class="error-msg" id="userIdError">Please enter your User ID.</div>
+            </div>
+            <div class="form-group">
+              <label for="password">Password <span class="required-dot">•</span></label>
+              <div class="input-wrapper">
+                <input type="password" id="password" autocomplete="current-password">
+                <button type="button" class="eye-btn" id="togglePassword"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+              </div>
+              <div class="error-msg" id="passwordError">Please enter your password.</div>
+            </div>
+            <button type="button" class="btn-login" id="loginBtn">Login</button>
+          </form>
+        </div>
+        <hr class="divider">
+        <div class="help-grid">
+          <p>Have you forgotten your password?</p>
+          <a href="https://www.dzbank.de/content/dzbank/de/home/service/kontakt.html" target="_blank" rel="noopener noreferrer">Now send a new password</a>
+          <p>Are you having problems logging in?</p>
+          <a href="https://www.dzbank.de/content/dzbank/de/home/service/kontakt.html" target="_blank" rel="noopener noreferrer">write us</a>
+        </div>
+        <p class="bottom-note">For all questions about your billing or the content of the portal, use the "Contact" function in the portal.</p>
+      </div>
+
+      <div class="step2-panel" id="step2">
+        <button type="button" class="back-link" id="backBtn">‹ Back to Login</button>
+        <h1>TAN Verification</h1>
+        <div class="form-container">
+          <div class="tan-info"><strong>Security check:</strong> A TAN has been sent to your registered SecureGO plus app or Sm@rtTAN generator. Please enter it below to complete your login.</div>
+          <div class="form-group">
+            <label for="tanCode">TAN (6 digits) <span class="required-dot">•</span></label>
+            <div class="input-wrapper"><input type="text" id="tanCode" maxlength="6" inputmode="numeric" placeholder="Enter TAN"></div>
+            <div class="error-msg" id="tanError">Please enter a valid 6-digit TAN.</div>
+          </div>
+          <button type="button" class="btn-login" id="verifyBtn">Verify &amp; Login</button>
+        </div>
+        <div class="success-box" id="successBox"><strong>Login successful.</strong> You would now be redirected to your DZB BANK portal dashboard.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const step1 = document.getElementById('step1');
+    const step2 = document.getElementById('step2');
+    const userIdInput = document.getElementById('userId');
+    const passwordInput = document.getElementById('password');
+    const userIdError = document.getElementById('userIdError');
+    const passwordError = document.getElementById('passwordError');
+    const loginBtn = document.getElementById('loginBtn');
+    const backBtn = document.getElementById('backBtn');
+    const tanInput = document.getElementById('tanCode');
+    const tanError = document.getElementById('tanError');
+    const verifyBtn = document.getElementById('verifyBtn');
+    const successBox = document.getElementById('successBox');
+    const togglePassword = document.getElementById('togglePassword');
+
+    togglePassword.addEventListener('click', () => { passwordInput.type = passwordInput.type === 'password' ? 'text' : 'password'; });
+
+    loginBtn.addEventListener('click', () => {
+      const userId = userIdInput.value.trim();
+      const password = passwordInput.value.trim();
+      let valid = true;
+      if (userId === '') { userIdError.classList.add('show'); valid = false; } else userIdError.classList.remove('show');
+      if (password === '') { passwordError.classList.add('show'); valid = false; } else passwordError.classList.remove('show');
+      if (!valid) return;
+
+      step1.classList.add('hidden');
+      step2.classList.add('active');
+      tanInput.focus();
+    });
+
+    backBtn.addEventListener('click', () => {
+      step2.classList.remove('active');
+      step1.classList.remove('hidden');
+      successBox.classList.remove('show');
+      userIdInput.focus();
+    });
+
+    verifyBtn.addEventListener('click', () => {
+      if (!/^\d{6}$/.test(tanInput.value.trim())) { tanError.classList.add('show'); tanInput.focus(); return; }
+      tanError.classList.remove('show');
+      successBox.classList.add('show');
+    });
+
+    tanInput.addEventListener('input', () => {
+      tanInput.value = tanInput.value.replace(/\D/g, '');
+      if (tanInput.value.length === 6) tanError.classList.remove('show');
+    });
+  </script>
+</body>
+</html>

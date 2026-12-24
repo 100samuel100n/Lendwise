@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BelfiusWEB</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #fdf6f8; color: #1a1a1a; min-height: 100vh; position: relative; overflow-x: hidden; }
+  .top-line { height: 3px; background-color: #e6007e; width: 100%; }
+  .top-header { background-color: #ffffff; height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); position: relative; z-index: 10; }
+  .belfius-logo { font-size: 25px; font-weight: 400; color: #111; text-decoration: none; letter-spacing: -0.3px; }
+  .belfius-logo strong { color: #e6007e; font-weight: 400; }
+  .lang-shortcuts { display: none; align-items: center; gap: 14px; font-size: 13px; font-weight: 600; }
+  .lang-shortcuts.show { display: flex; }
+  .lang-shortcut-btn { background: none; border: none; font-family: inherit; font-size: 13px; font-weight: 600; color: #444; cursor: pointer; padding: 2px 4px; text-transform: lowercase; }
+  .lang-shortcut-btn:hover, .lang-shortcut-btn.active { color: #e6007e; }
+  .screen-bg { min-height: calc(100vh - 67px); position: relative; overflow: hidden; background: radial-gradient(circle at 25% 30%, #fce4ee 0%, #fff5f8 38%, #f6e7f0 70%, #eed8e6 100%); }
+  .deco-bars { position: absolute; left: 0; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 18px; z-index: 1; pointer-events: none; }
+  .deco-pill { height: 54px; border-radius: 0 30px 30px 0; }
+  .deco-pill.white-1, .deco-pill.white-2 { width: 392px; background: linear-gradient(90deg, rgba(246,199,218,0.65) 0%, #ffffff 68%); }
+  .deco-pill.pink-1, .deco-pill.pink-2 { width: 236px; background: linear-gradient(90deg, #fbd0e0 0%, #e61e6b 75%, #c8105e 100%); }
+  .language-screen { display: flex; justify-content: center; align-items: center; padding: 40px 20px 40px 360px; }
+  .language-screen.hidden { display: none; }
+  .lang-box { position: relative; z-index: 2; background-color: #f7f4f5; width: 100%; max-width: 425px; border-radius: 6px; padding: 22px 16px; box-shadow: 0 3px 12px rgba(0,0,0,0.12); display: flex; flex-direction: column; gap: 12px; }
+  .lang-option { background-color: #fff; border: 1px solid #dcdcdc; border-radius: 4px; padding: 12px 16px; font-family: inherit; font-size: 14.5px; color: #333; text-align: left; cursor: pointer; }
+  .lang-option:hover { border-color: #e6007e; }
+  .login-screen { display: none; padding: 135px 20px 60px 288px; }
+  .login-screen.active { display: block; }
+  .login-panel { position: relative; z-index: 2; background: #fff; width: 100%; max-width: 796px; padding: 18px 16px 28px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+  .login-panel h1 { font-size: 25px; font-weight: 700; color: #c8102e; margin-bottom: 16px; padding-left: 2px; }
+  .method-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .method-card { border: 1px solid #dcdcdc; background: #fff; min-height: 310px; padding: 14px 16px 20px; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+  .method-card:hover { border-color: #e6007e; box-shadow: 0 4px 16px rgba(230,0,126,0.12); }
+  .method-card h2 { font-size: 15px; font-weight: 600; color: #333; margin-bottom: 16px; }
+  .illustration-wrap { flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background: #fff; width: 100%; max-width: 380px; border-radius: 8px; padding: 26px 24px; box-shadow: 0 12px 36px rgba(0,0,0,0.3); position: relative; }
+  .modal-close { position: absolute; top: 12px; right: 14px; background: none; border: none; font-size: 20px; color: #777; cursor: pointer; }
+  .modal-box h2 { font-size: 18px; font-weight: 700; color: #c8102e; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444; line-height: 1.5; margin-bottom: 16px; }
+  .modal-field { margin-bottom: 14px; }
+  .modal-field label { display: block; font-size: 12.5px; font-weight: 600; color: #333; margin-bottom: 5px; }
+  .modal-field input { width: 100%; height: 42px; border: 1px solid #888; border-radius: 4px; padding: 8px 12px; font-size: 15px; outline: none; }
+  .modal-error { color: #c8102e; font-size: 12px; margin-bottom: 10px; display: none; }
+  .modal-error.show { display: block; }
+  .btn-modal { width: 100%; height: 42px; background: #e6007e; color: #fff; border: none; border-radius: 4px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 6px; }
+  .success-state { display: none; text-align: center; padding: 10px 0; }
+  .success-state.show { display: block; }
+  .check-icon { width: 52px; height: 52px; border-radius: 50%; background: #e6f7ee; color: #0f8a3c; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+</style>
+</head>
+<body>
+  <div class="top-line"></div>
+  <header class="top-header">
+    <a href="https://www.belfius.be/" target="_blank" rel="noopener noreferrer" class="belfius-logo">Belfius<strong>WEB</strong></a>
+    <div class="lang-shortcuts" id="langShortcuts">
+      <button type="button" class="lang-shortcut-btn" data-lang="nl">nl</button>
+      <button type="button" class="lang-shortcut-btn" data-lang="fr">fr</button>
+      <button type="button" class="lang-shortcut-btn active" data-lang="en">en</button>
+      <button type="button" class="lang-shortcut-btn" data-lang="de">de</button>
+    </div>
+  </header>
+
+  <section class="screen-bg language-screen" id="languageScreen">
+    <div class="deco-bars"><div class="deco-pill white-1"></div><div class="deco-pill pink-1"></div><div class="deco-pill white-2"></div><div class="deco-pill pink-2"></div></div>
+    <div class="lang-box">
+      <button type="button" class="lang-option" data-lang="nl">Dutch</button>
+      <button type="button" class="lang-option" data-lang="fr">French</button>
+      <button type="button" class="lang-option" data-lang="de">German</button>
+      <button type="button" class="lang-option" data-lang="en">English</button>
+    </div>
+  </section>
+
+  <section class="screen-bg login-screen" id="loginScreen">
+    <div class="deco-bars"><div class="deco-pill white-1"></div><div class="deco-pill pink-1"></div><div class="deco-pill white-2"></div><div class="deco-pill pink-2"></div></div>
+    <div class="login-panel">
+      <h1 id="loginHeading">Log in</h1>
+      <div class="method-grid">
+        <div class="method-card" id="cardItsme">
+          <h2 id="titleItsme">with itsme®</h2>
+          <div class="illustration-wrap">
+            <svg width="180" height="260" viewBox="0 0 180 260"><rect x="42" y="8" width="96" height="244" rx="12" fill="#fff" stroke="#003a70" stroke-width="2"/><rect x="48" y="28" width="84" height="202" fill="#fff" stroke="#003a70" stroke-width="1.5"/><path d="M90 92 C108 92, 124 100, 126 116 C128 132, 120 152, 104 162 C88 172, 64 166, 58 150 C52 134, 56 108, 72 98 Z" fill="#ff4b00"/><text x="90" y="128" text-anchor="middle" fill="#fff" font-weight="800" font-size="22">its</text><text x="90" y="150" text-anchor="middle" fill="#fff" font-weight="800" font-size="22">me</text></svg>
+          </div>
+        </div>
+        <div class="method-card" id="cardReader">
+          <h2 id="titleReader">with your card reader</h2>
+          <div class="illustration-wrap">
+            <svg width="310" height="220" viewBox="0 0 310 220"><line x1="172" y1="10" x2="172" y2="210" stroke="#b0b0b0"/><rect x="24" y="40" width="64" height="136" rx="6" fill="#fff" stroke="#333" stroke-width="1.5"/><rect x="30" y="54" width="52" height="36" fill="#4a5568"/><rect x="186" y="56" width="64" height="122" rx="6" fill="#fff" stroke="#333" stroke-width="1.5"/><rect x="192" y="70" width="52" height="34" fill="#4a5568"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="modal-overlay" id="itsmeModal">
+    <div class="modal-box">
+      <button type="button" class="modal-close" id="closeItsme">×</button>
+      <div id="itsmeFormView">
+        <h2>Log in with itsme®</h2>
+        <p>Enter your mobile phone number linked to itsme® to receive a secure login request on your smartphone.</p>
+        <div class="modal-field"><label for="itsmePhone">Mobile number (Belgian +32 4xx xx xx xx)</label><input type="tel" id="itsmePhone" placeholder="+32 4xx xx xx xx"></div>
+        <div class="modal-error" id="itsmeError">Enter a valid Belgian mobile number (+32 4xx xx xx xx).</div>
+        <button type="button" class="btn-modal" id="itsmeSubmitBtn">Send Request</button>
+      </div>
+      <div class="success-state" id="itsmeSuccessView"><div class="check-icon">✓</div><h2 style="color:#0f8a3c;">Login Approved!</h2><p>Authenticated via itsme®. Redirecting to BelfiusWEB...</p></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="readerModal">
+    <div class="modal-box">
+      <button type="button" class="modal-close" id="closeReader">×</button>
+      <div id="readerFormView">
+        <h2>Log in with your card reader</h2>
+        <p>Insert your Belfius bank card into the reader, enter your PIN, press <strong>Sign</strong>, and enter the 8-digit generated code below.</p>
+        <div class="modal-field"><label for="readerCode">Generated login code (8 digits)</label><input type="text" id="readerCode" maxlength="8" inputmode="numeric" placeholder="00000000"></div>
+        <div class="modal-error" id="readerError">Enter the 8-digit code from your Belfius card reader.</div>
+        <button type="button" class="btn-modal" id="readerSubmitBtn">Log in</button>
+      </div>
+      <div class="success-state" id="readerSuccessView"><div class="check-icon">✓</div><h2 style="color:#0f8a3c;">Login Approved!</h2><p>Card reader verified. Redirecting to BelfiusWEB...</p></div>
+    </div>
+  </div>
+
+  <script>
+    const languageScreen = document.getElementById('languageScreen');
+    const loginScreen = document.getElementById('loginScreen');
+    const langShortcuts = document.getElementById('langShortcuts');
+    const headingsByLang = {
+      nl: { heading: 'Aanmelden', itsme: 'met itsme®', reader: 'met uw kaartlezer' },
+      fr: { heading: 'Connexion', itsme: 'avec itsme®', reader: 'avec votre lecteur de carte' },
+      en: { heading: 'Log in', itsme: 'with itsme®', reader: 'with your card reader' },
+      de: { heading: 'Anmelden', itsme: 'mit itsme®', reader: 'mit Ihrem Kartenleser' }
+    };
+
+    function setShortcutActive(lang) {
+      document.querySelectorAll('.lang-shortcut-btn').forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-lang') === lang));
+      const t = headingsByLang[lang] || headingsByLang.en;
+      document.getElementById('loginHeading').textContent = t.heading;
+      document.getElementById('titleItsme').textContent = t.itsme;
+      document.getElementById('titleReader').textContent = t.reader;
+    }
+
+    document.querySelectorAll('.lang-option').forEach(btn => {
+      btn.addEventListener('click', () => {
+        languageScreen.classList.add('hidden');
+        loginScreen.classList.add('active');
+        langShortcuts.classList.add('show');
+        setShortcutActive(btn.getAttribute('data-lang'));
+      });
+    });
+    document.querySelectorAll('.lang-shortcut-btn').forEach(btn => btn.addEventListener('click', () => setShortcutActive(btn.getAttribute('data-lang'))));
+
+    const itsmeModal = document.getElementById('itsmeModal');
+    const itsmeFormView = document.getElementById('itsmeFormView');
+    const itsmeSuccessView = document.getElementById('itsmeSuccessView');
+    const itsmePhone = document.getElementById('itsmePhone');
+    const itsmeError = document.getElementById('itsmeError');
+
+    document.getElementById('cardItsme').addEventListener('click', () => {
+      itsmeFormView.style.display = 'block';
+      itsmeSuccessView.classList.remove('show');
+      itsmePhone.value = '';
+      itsmeError.classList.remove('show');
+      itsmeModal.classList.add('show');
+      itsmePhone.focus();
+    });
+
+    // Belgian mobile format: +32 4xx xx xx xx (or 04xx)
+    function isValidBeMobile(v) { return /^(\+32|0)4\d{7,8}$/.test(v.replace(/\s+/g, '')); }
+
+    document.getElementById('itsmeSubmitBtn').addEventListener('click', () => {
+      if (!isValidBeMobile(itsmePhone.value.trim())) { itsmeError.classList.add('show'); itsmePhone.focus(); return; }
+      itsmeError.classList.remove('show');
+      itsmeFormView.style.display = 'none';
+      itsmeSuccessView.classList.add('show');
+      setTimeout(() => itsmeModal.classList.remove('show'), 2200);
+    });
+    document.getElementById('closeItsme').addEventListener('click', () => itsmeModal.classList.remove('show'));
+
+    const readerModal = document.getElementById('readerModal');
+    const readerFormView = document.getElementById('readerFormView');
+    const readerSuccessView = document.getElementById('readerSuccessView');
+    const readerCode = document.getElementById('readerCode');
+    const readerError = document.getElementById('readerError');
+
+    document.getElementById('cardReader').addEventListener('click', () => {
+      readerFormView.style.display = 'block';
+      readerSuccessView.classList.remove('show');
+      readerCode.value = '';
+      readerError.classList.remove('show');
+      readerModal.classList.add('show');
+      readerCode.focus();
+    });
+    readerCode.addEventListener('input', () => { readerCode.value = readerCode.value.replace(/\D/g, ''); if (readerCode.value.length === 8) readerError.classList.remove('show'); });
+    document.getElementById('readerSubmitBtn').addEventListener('click', () => {
+      if (!/^\d{8}$/.test(readerCode.value.trim())) { readerError.classList.add('show'); readerCode.focus(); return; }
+      readerError.classList.remove('show');
+      readerFormView.style.display = 'none';
+      readerSuccessView.classList.add('show');
+      setTimeout(() => readerModal.classList.remove('show'), 2200);
+    });
+    document.getElementById('closeReader').addEventListener('click', () => readerModal.classList.remove('show'));
+  </script>
+</body>
+</html>

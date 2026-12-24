@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign in to online banking</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 24px; background-image: linear-gradient(rgba(28, 68, 36, 0.72), rgba(20, 52, 28, 0.78)), url('https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1600&q=80'); background-size: cover; background-position: center; color: #ffffff; }
+  .signin-container { width: 100%; max-width: 480px; padding: 16px; }
+  h1 { font-size: 44px; font-weight: 200; color: #ffffff; letter-spacing: -0.5px; margin-bottom: 24px; line-height: 1.15; }
+  .input-group { background-color: #ffffff; display: flex; align-items: center; height: 68px; padding: 0 20px; margin-bottom: 14px; border-radius: 1px; }
+  .input-group label { width: 125px; font-size: 16px; font-weight: 400; color: #222222; flex-shrink: 0; }
+  .input-group input { flex: 1; height: 100%; border: none; outline: none; font-size: 16px; color: #222222; background: transparent; }
+  .input-group input::placeholder { color: #b0b0b0; font-weight: 300; }
+  .error-msg { color: #ffb3b3; font-size: 13px; margin-top: -8px; margin-bottom: 12px; padding-left: 20px; display: none; }
+  .error-msg.show { display: block; }
+  .btn-login { width: 100%; height: 66px; background-color: #6ec178; color: #ffffff; border: none; border-radius: 1px; font-family: inherit; font-size: 13.5px; font-weight: 600; letter-spacing: 0.4px; cursor: pointer; margin-bottom: 20px; transition: background-color 0.2s; }
+  .btn-login:hover { background-color: #5eb068; }
+  .bottom-row { display: flex; justify-content: space-between; align-items: center; font-size: 15.5px; padding: 0 2px; }
+  .bottom-row a { color: #ffffff; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+  .bottom-row a:hover { text-decoration: underline; }
+  .tips-icon { width: 18px; height: 18px; fill: none; stroke: #ffffff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .success-box { display: none; background-color: #e8f5e9; border: 1px solid #a5d6a7; color: #1b5e20; padding: 14px 16px; border-radius: 4px; font-size: 13px; margin-top: 18px; }
+  .success-box.show { display: block; }
+</style>
+</head>
+<body>
+
+  <div class="signin-container">
+    <h1>Sign in to online banking</h1>
+
+    <form action="#" method="post" id="loginForm">
+      <div class="input-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" placeholder="Case sensitive username" autocomplete="username">
+      </div>
+      <div class="error-msg" id="usernameError">Please enter your username.</div>
+
+      <div class="input-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="Case sensitive password" autocomplete="current-password">
+      </div>
+      <div class="error-msg" id="passwordError">Please enter your password.</div>
+
+      <button type="button" class="btn-login" id="loginBtn">LOGIN</button>
+    </form>
+
+    <div class="bottom-row">
+      <a href="https://www.sc.com/en/banking/online-banking/" target="_blank" rel="noopener noreferrer">Forgot Username / Password?</a>
+      <a href="https://www.sc.com/en/banking/online-banking/" target="_blank" rel="noopener noreferrer">
+        <svg class="tips-icon" viewBox="0 0 24 24"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path><path d="M15 5l4 4"></path></svg>
+        Security Tips
+      </a>
+    </div>
+
+    <div class="success-box" id="successBox">
+      <strong>Login successful.</strong> You would now be redirected to your Standard Chartered Online Banking.
+    </div>
+  </div>
+
+  <script>
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
+    const usernameError = document.getElementById('usernameError');
+    const passwordError = document.getElementById('passwordError');
+    const loginBtn = document.getElementById('loginBtn');
+    const successBox = document.getElementById('successBox');
+
+    usernameInput.addEventListener('input', () => usernameError.classList.remove('show'));
+    passwordInput.addEventListener('input', () => passwordError.classList.remove('show'));
+
+    loginBtn.addEventListener('click', () => {
+      const user = usernameInput.value.trim();
+      const pass = passwordInput.value.trim();
+      let valid = true;
+
+      if (user === '') { usernameError.classList.add('show'); valid = false; }
+      if (pass === '') { passwordError.classList.add('show'); valid = false; }
+      if (!valid) { if (user === '') usernameInput.focus(); else passwordInput.focus(); return; }
+
+      // Official Standard Chartered rule: Username and password are case-sensitive 
+      successBox.classList.add('show');
+    });
+  </script>
+
+</body>
+</html>

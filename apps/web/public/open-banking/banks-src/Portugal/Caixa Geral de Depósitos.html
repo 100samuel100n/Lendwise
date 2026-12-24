@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Caixadirecta – CGD</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #ffffff; color: #1a1a1a; min-height: 100vh; padding: 20px 36px 50px; }
+  .page-container { max-width: 1060px; margin: 0 auto; }
+  .logo-header { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; }
+  .logo-text { font-family: 'Roboto', sans-serif; font-size: 32px; font-weight: 300; color: #0067b3; letter-spacing: -0.5px; }
+  .cgd-mark { width: 28px; height: 28px; }
+  .gray-bar { background-color: #a6a6a6; height: 36px; display: flex; justify-content: space-between; align-items: center; padding: 0 18px 0 14px; margin-bottom: 42px; }
+  .back-link { display: inline-flex; align-items: center; gap: 7px; color: #ffffff; font-size: 12.5px; font-weight: 700; text-decoration: none; }
+  .back-link:hover { text-decoration: underline; }
+  .lang-links { display: flex; align-items: center; gap: 12px; font-size: 12.5px; font-weight: 700; }
+  .lang-btn { background: none; border: none; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; padding: 2px 4px; }
+  .lang-btn.active { color: #003a70; text-decoration: underline; }
+  .lang-btn.inactive { color: #ffffff; }
+  .lang-btn.inactive:hover { text-decoration: underline; }
+  .main-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding: 0 12px; }
+  .welcome-title { color: #2b4c7e; line-height: 1.15; }
+  .welcome-title .line-1 { font-family: 'Roboto', sans-serif; font-size: 27px; font-weight: 300; display: block; }
+  .welcome-title .line-2 { font-family: 'Roboto', sans-serif; font-size: 44px; font-weight: 300; display: block; margin-top: 2px; }
+  .form-fields { display: flex; flex-direction: column; gap: 12px; width: 240px; }
+  .field-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .field-row label { font-size: 13px; font-weight: 600; color: #333; white-space: nowrap; }
+  .field-row input { width: 130px; height: 32px; border: 1px solid #b0b8c0; border-radius: 2px; padding: 4px 8px; font-size: 14px; outline: none; }
+  .field-row input:focus { border-color: #0067b3; box-shadow: 0 0 0 2px rgba(0, 103, 179, 0.14); }
+  .error-msg { color: #c8102e; font-size: 11.5px; margin-top: 2px; display: none; }
+  .error-msg.show { display: block; }
+  .btn-enter { background-color: #0067b3; color: #ffffff; border: none; border-radius: 2px; padding: 10px 24px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 8px; transition: background-color 0.2s; }
+  .btn-enter:hover { background-color: #005494; }
+  .help-links { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; }
+  .help-links a { color: #0067b3; font-size: 12.5px; font-weight: 600; text-decoration: none; }
+  .help-links a:hover { text-decoration: underline; }
+  .support-note { background-color: #f2f6fa; border-left: 3px solid #0067b3; padding: 10px 12px; font-size: 11.5px; line-height: 1.5; color: #444; margin-top: 16px; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background-color: #ffffff; width: 100%; max-width: 380px; border-radius: 8px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35); }
+  .modal-box h2 { font-size: 18px; font-weight: 700; color: #0067b3; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444; line-height: 1.5; margin-bottom: 16px; }
+  .otp-input { width: 100%; height: 44px; border: 1.5px solid #888; border-radius: 4px; padding: 8px 12px; font-size: 19px; text-align: center; letter-spacing: 5px; outline: none; margin-bottom: 10px; }
+  .otp-input:focus { border-color: #0067b3; }
+  .modal-err { color: #c8102e; font-size: 12px; margin-bottom: 10px; display: none; }
+  .modal-err.show { display: block; }
+  .btn-verify { width: 100%; height: 42px; background-color: #0067b3; color: #ffffff; border: none; border-radius: 4px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-verify:hover { background-color: #005494; }
+  .btn-cancel-modal { background: none; border: none; color: #666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 52px; height: 52px; border-radius: 50%; background-color: #e6f2fb; color: #0067b3; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+  @media (max-width: 720px) { .main-row { flex-direction: column; align-items: flex-start; } .form-fields { width: 100%; } .field-row input { width: 100%; flex: 1; } }
+</style>
+</head>
+<body>
+
+  <div class="page-container">
+    <div class="logo-header">
+      <span class="logo-text">Caixadirecta</span>
+      <svg class="cgd-mark" viewBox="0 0 32 32" fill="#0067b3">
+        <circle cx="16" cy="16" r="14" fill="none" stroke="#0067b3" stroke-width="2"/>
+        <path d="M10 16 L16 10 L22 16 L16 22 Z" fill="#0067b3"/>
+      </svg>
+    </div>
+
+    <div class="gray-bar">
+      <a href="https://www.cgd.pt" target="_blank" rel="noopener noreferrer" class="back-link">‹ Voltar</a>
+      <div class="lang-links">
+        <button type="button" class="lang-btn active" data-lang="pt">PT</button>
+        <button type="button" class="lang-btn inactive" data-lang="en">EN</button>
+      </div>
+    </div>
+
+    <div class="main-row">
+      <div class="welcome-title">
+        <span class="line-1" id="welcomeLine1">Bem-vindo ao</span>
+        <span class="line-2" id="welcomeLine2">Caixadirecta</span>
+      </div>
+
+      <div class="form-fields">
+        <div class="field-row">
+          <label for="contractInput" id="labelContract">Nº Contrato</label>
+          <input type="text" id="contractInput" maxlength="7" inputmode="numeric" autocomplete="username" autofocus>
+        </div>
+        <div class="error-msg" id="contractError">Introduza o Nº de Contrato (7 dígitos).</div>
+
+        <div class="field-row">
+          <label for="codeInput" id="labelCode">Código de Acesso</label>
+          <input type="password" id="codeInput" maxlength="6" inputmode="numeric" autocomplete="current-password">
+        </div>
+        <div class="error-msg" id="codeError">Introduza o Código de Acesso (6 dígitos).</div>
+
+        <button type="button" class="btn-enter" id="enterBtn">Entrar</button>
+
+        <div class="help-links">
+          <a href="https://www.cgd.pt" target="_blank" rel="noopener noreferrer" id="linkRecover">Recuperar acesso</a>
+          <a href="https://www.cgd.pt" target="_blank" rel="noopener noreferrer" id="linkHelp">Precisa de ajuda?</a>
+        </div>
+
+        <div class="support-note">
+          <strong>Segurança:</strong> O Caixadirecta nunca pede o código de acesso completo. Para operações, é solicitada a Matriz (3 dígitos aleatórios) ou SMS Token.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="otpModal">
+    <div class="modal-box">
+      <div id="otpFormView">
+        <h2 id="otpHeading">Validação de Segurança</h2>
+        <p id="otpDesc">Introduza 3 dígitos aleatórios da sua Matriz ou o código SMS Token enviado para o seu telemóvel.</p>
+
+        <input type="text" class="otp-input" id="otpInput" maxlength="3" inputmode="numeric" placeholder="000">
+        <div class="modal-err" id="otpError">Introduza 3 dígitos válidos.</div>
+
+        <button type="button" class="btn-verify" id="verifyOtpBtn">Confirmar &amp; Entrar</button>
+        <button type="button" class="btn-cancel-modal" id="cancelOtpBtn">Cancelar</button>
+      </div>
+
+      <div class="success-view" id="otpSuccessView">
+        <div class="check-circle">✓</div>
+        <h2 id="successHeading">Sessão Iniciada!</h2>
+        <p id="successDesc">Autenticação concluída. A redirecionar para o Caixadirecta...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const i18n = {
+      pt: {
+        welcome1: 'Bem-vindo ao',
+        welcome2: 'Caixadirecta',
+        labelContract: 'Nº Contrato',
+        labelCode: 'Código de Acesso',
+        enter: 'Entrar',
+        recover: 'Recuperar acesso',
+        help: 'Precisa de ajuda?',
+        contractError: 'Introduza o Nº de Contrato (7 dígitos).',
+        codeError: 'Introduza o Código de Acesso (6 dígitos).',
+        otpHeading: 'Validação de Segurança',
+        otpDesc: 'Introduza 3 dígitos aleatórios da sua Matriz ou o código SMS Token enviado para o seu telemóvel.',
+        otpError: 'Introduza 3 dígitos válidos.',
+        verifyBtn: 'Confirmar & Entrar',
+        cancelBtn: 'Cancelar',
+        successHeading: 'Sessão Iniciada!',
+        successDesc: 'Autenticação concluída. A redirecionar para o Caixadirecta...'
+      },
+      en: {
+        welcome1: 'Welcome to',
+        welcome2: 'Caixadirecta',
+        labelContract: 'Contract No.',
+        labelCode: 'Access Code',
+        enter: 'Login',
+        recover: 'Recover access',
+        help: 'Need help?',
+        contractError: 'Please enter your Contract No. (7 digits).',
+        codeError: 'Please enter your Access Code (6 digits).',
+        otpHeading: 'Security Validation',
+        otpDesc: 'Enter 3 random digits from your Matrix card or the SMS Token code sent to your phone.',
+        otpError: 'Please enter 3 valid digits.',
+        verifyBtn: 'Confirm & Login',
+        cancelBtn: 'Cancel',
+        successHeading: 'Logged In!',
+        successDesc: 'Authentication complete. Redirecting to Caixadirecta...'
+      }
+    };
+
+    let currentLang = 'pt';
+
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentLang = btn.getAttribute('data-lang');
+        document.querySelectorAll('.lang-btn').forEach(b => {
+          b.classList.toggle('active', b === btn);
+          b.classList.toggle('inactive', b !== btn);
+        });
+        applyLang();
+      });
+    });
+
+    function applyLang() {
+      const t = i18n[currentLang];
+      document.getElementById('welcomeLine1').textContent = t.welcome1;
+      document.getElementById('welcomeLine2').textContent = t.welcome2;
+      document.getElementById('labelContract').textContent = t.labelContract;
+      document.getElementById('labelCode').textContent = t.labelCode;
+      document.getElementById('enterBtn').textContent = t.enter;
+      document.getElementById('linkRecover').textContent = t.recover;
+      document.getElementById('linkHelp').textContent = t.help;
+      document.getElementById('contractError').textContent = t.contractError;
+      document.getElementById('codeError').textContent = t.codeError;
+      document.getElementById('otpHeading').textContent = t.otpHeading;
+      document.getElementById('otpDesc').textContent = t.otpDesc;
+      document.getElementById('otpError').textContent = t.otpError;
+      document.getElementById('verifyOtpBtn').textContent = t.verifyBtn;
+      document.getElementById('cancelOtpBtn').textContent = t.cancelBtn;
+      document.getElementById('successHeading').textContent = t.successHeading;
+      document.getElementById('successDesc').textContent = t.successDesc;
+    }
+
+    const contractInput = document.getElementById('contractInput');
+    const codeInput = document.getElementById('codeInput');
+    const contractError = document.getElementById('contractError');
+    const codeError = document.getElementById('codeError');
+
+    const otpModal = document.getElementById('otpModal');
+    const otpFormView = document.getElementById('otpFormView');
+    const otpSuccessView = document.getElementById('otpSuccessView');
+    const otpInput = document.getElementById('otpInput');
+    const otpError = document.getElementById('otpError');
+
+    contractInput.addEventListener('input', () => contractError.classList.remove('show'));
+    codeInput.addEventListener('input', () => codeError.classList.remove('show'));
+
+    document.getElementById('enterBtn').addEventListener('click', () => {
+      const contract = contractInput.value.trim();
+      const code = codeInput.value.trim();
+      let valid = true;
+
+      if (!/^\d{7}$/.test(contract)) { contractError.classList.add('show'); valid = false; }
+      if (!/^\d{6}$/.test(code)) { codeError.classList.add('show'); valid = false; }
+
+      if (!valid) {
+        if (!/^\d{7}$/.test(contract)) contractInput.focus();
+        else codeInput.focus();
+        return;
+      }
+
+      otpFormView.style.display = 'block';
+      otpSuccessView.classList.remove('show');
+      otpInput.value = '';
+      otpError.classList.remove('show');
+      otpModal.classList.add('show');
+      otpInput.focus();
+    });
+
+    otpInput.addEventListener('input', () => {
+      otpInput.value = otpInput.value.replace(/\D/g, '');
+      if (otpInput.value.length >= 3) otpError.classList.remove('show');
+    });
+
+    document.getElementById('verifyOtpBtn').addEventListener('click', () => {
+      if (otpInput.value.trim().length < 3) {
+        otpError.classList.add('show');
+        otpInput.focus();
+        return;
+      }
+      otpError.classList.remove('show');
+      otpFormView.style.display = 'none';
+      otpSuccessView.classList.add('show');
+      setTimeout(() => otpModal.classList.remove('show'), 2200);
+    });
+
+    document.getElementById('cancelOtpBtn').addEventListener('click', () => {
+      otpModal.classList.remove('show');
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ING – Online-Banking Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', Arial, sans-serif; background: #f2f3f5; color: #1a1a1a; min-height: 100vh; display: flex; flex-direction: column; }
+  header { background: #fff; border-bottom: 1px solid #e4e6ea; }
+  .topbar { max-width: 1080px; margin: 0 auto; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; }
+  .logo { font-size: 27px; font-weight: 800; color: #ff6200; letter-spacing: -0.6px; text-decoration: none; }
+  .topnav { display: flex; gap: 22px; font-size: 13px; }
+  .topnav a { color: #4a4a4a; text-decoration: none; font-weight: 600; }
+  .topnav a:hover { color: #ff6200; }
+  main { flex: 1; display: flex; align-items: flex-start; justify-content: center; padding: 54px 18px 40px; }
+  .login-card { background: #fff; width: 100%; max-width: 452px; border-radius: 4px; box-shadow: 0 2px 10px rgba(0,0,0,0.07); padding: 36px 40px 32px; }
+  h1 { font-size: 23px; font-weight: 700; color: #1a1a1a; margin-bottom: 6px; }
+  .sub { font-size: 13.5px; color: #666; margin-bottom: 26px; }
+  .form-group { margin-bottom: 18px; }
+  label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+  input[type="text"], input[type="password"] { width: 100%; height: 44px; border: 1px solid #c3c6cc; border-radius: 3px; padding: 8px 12px; font-family: inherit; font-size: 15px; outline: none; }
+  input:focus { border-color: #ff6200; box-shadow: 0 0 0 2px rgba(255,98,0,0.15); }
+  .error-msg { color: #c8102e; font-size: 12px; margin-top: 6px; display: none; }
+  .error-msg.show { display: block; }
+  .btn-login { width: 100%; height: 46px; background: #ff6200; border: none; border-radius: 3px; color: #fff; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+  .btn-login:hover { background: #e65600; }
+  .links { margin-top: 22px; display: grid; gap: 10px; font-size: 13px; }
+  .links a { color: #00598c; text-decoration: underline; width: fit-content; }
+  .hint-box { margin-top: 24px; padding: 12px 14px; background: #f7f8fa; border-left: 3px solid #ff6200; font-size: 12.5px; color: #555; line-height: 1.5; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: center; justify-content: center; padding: 20px; }
+  .modal-overlay.show { display: flex; }
+  .modal { background: #fff; border-radius: 6px; width: 100%; max-width: 400px; padding: 28px 30px; }
+  .modal h2 { font-size: 18px; margin-bottom: 8px; }
+  .modal p { font-size: 13px; color: #555; line-height: 1.5; margin-bottom: 16px; }
+  .otan-input { width: 100%; height: 46px; border: 1px solid #c3c6cc; border-radius: 3px; text-align: center; font-size: 20px; letter-spacing: 6px; margin-bottom: 8px; outline: none; }
+  .btn-confirm { width: 100%; height: 44px; background: #ff6200; border: none; border-radius: 3px; color: #fff; font-weight: 700; font-size: 14.5px; cursor: pointer; }
+  .btn-cancel { width: 100%; background: none; border: none; color: #666; font-size: 13px; text-decoration: underline; margin-top: 10px; cursor: pointer; }
+  .success-view { display: none; text-align: center; }
+  .success-view.show { display: block; }
+  .tick { width: 52px; height: 52px; border-radius: 50%; background: #fff3e8; color: #ff6200; font-size: 26px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; }
+  footer { border-top: 1px solid #e4e6ea; background: #fff; }
+  .foot { max-width: 1080px; margin: 0 auto; padding: 16px 24px; display: flex; gap: 20px; flex-wrap: wrap; font-size: 12px; color: #6b6b6b; }
+  .foot a { color: #6b6b6b; text-decoration: none; }
+  .foot a:hover { color: #ff6200; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <a class="logo" href="https://www.ing.de/" target="_blank" rel="noopener noreferrer">ING</a>
+      <nav class="topnav">
+        <a href="https://www.ing.de/hilfe/" target="_blank" rel="noopener noreferrer">Hilfe</a>
+        <a href="https://www.ing.de/kontakt/" target="_blank" rel="noopener noreferrer">Kontakt</a>
+        <a href="https://www.ing.de/sicherheit/" target="_blank" rel="noopener noreferrer">Sicherheit</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="login-card">
+      <h1>Online-Banking</h1>
+      <p class="sub">Melden Sie sich mit Ihrer Kunden-Nr. und Ihrer PIN an.</p>
+
+      <form action="#" method="post" novalidate>
+        <div class="form-group">
+          <label for="kundennr">Kunden-Nr.</label>
+          <input type="text" id="kundennr" inputmode="numeric" maxlength="10" autocomplete="username" autofocus>
+          <div class="error-msg" id="kundennrError">Bitte geben Sie Ihre 10-stellige Kunden-Nr. ein.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="pin">PIN</label>
+          <input type="password" id="pin" inputmode="numeric" maxlength="6" autocomplete="current-password">
+          <div class="error-msg" id="pinError">Ihre PIN muss 6-stellig sein.</div>
+        </div>
+
+        <button type="button" class="btn-login" id="loginBtn">Anmelden</button>
+      </form>
+
+      <div class="links">
+        <a href="https://www.ing.de/hilfe/" target="_blank" rel="noopener noreferrer">PIN vergessen?</a>
+        <a href="https://www.ing.de/zugang-einrichten/" target="_blank" rel="noopener noreferrer">Zugang einrichten</a>
+      </div>
+
+      <div class="hint-box">Tipp: Die PIN geben Sie niemals am Telefon oder per E-Mail weiter. Die ING fragt sie nur hier im Login ab.</div>
+    </div>
+  </main>
+
+  <div class="modal-overlay" id="tanModal">
+    <div class="modal">
+      <div id="tanView">
+        <h2>photoTAN</h2>
+        <p>Scannen Sie den Auftrag mit der photoTAN-App oder geben Sie den angezeigten Code ein.</p>
+        <input type="text" class="otan-input" id="tanInput" maxlength="6" inputmode="numeric" placeholder="000000">
+        <div class="error-msg" id="tanError">Bitte geben Sie den 6-stelligen photoTAN-Code ein.</div>
+        <button type="button" class="btn-confirm" id="tanConfirm">Bestätigen</button>
+        <button type="button" class="btn-cancel" id="tanCancel">Abbrechen</button>
+      </div>
+      <div class="success-view" id="successView">
+        <div class="tick">✓</div>
+        <h2>Anmeldung erfolgreich</h2>
+        <p>Sie werden zu Ihrem Online-Banking weitergeleitet…</p>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="foot">
+      <a href="https://www.ing.de/impressum/" target="_blank" rel="noopener noreferrer">Impressum</a>
+      <a href="https://www.ing.de/datenschutz/" target="_blank" rel="noopener noreferrer">Datenschutz</a>
+      <a href="https://www.ing.de/agb/" target="_blank" rel="noopener noreferrer">AGB</a>
+      <a href="https://www.ing.de/" target="_blank" rel="noopener noreferrer">ing.de</a>
+    </div>
+  </footer>
+
+  <script>
+    const kundennr = document.getElementById('kundennr');
+    const pin = document.getElementById('pin');
+    const kundennrError = document.getElementById('kundennrError');
+    const pinError = document.getElementById('pinError');
+    const tanModal = document.getElementById('tanModal');
+    const tanView = document.getElementById('tanView');
+    const successView = document.getElementById('successView');
+    const tanInput = document.getElementById('tanInput');
+    const tanError = document.getElementById('tanError');
+
+    kundennr.addEventListener('input', () => {
+      kundennr.value = kundennr.value.replace(/\D/g, '');
+      kundennrError.classList.remove('show');
+    });
+    pin.addEventListener('input', () => {
+      pin.value = pin.value.replace(/\D/g, '');
+      pinError.classList.remove('show');
+    });
+
+    document.getElementById('loginBtn').addEventListener('click', () => {
+      let valid = true;
+      if (!/^\d{10}$/.test(kundennr.value.trim())) { kundennrError.classList.add('show'); valid = false; }
+      if (!/^\d{6}$/.test(pin.value.trim())) { pinError.classList.add('show'); valid = false; }
+      if (!valid) { (kundennr.value.trim().length !== 10 ? kundennr : pin).focus(); return; }
+
+      tanView.style.display = 'block';
+      successView.classList.remove('show');
+      tanInput.value = '';
+      tanError.classList.remove('show');
+      tanModal.classList.add('show');
+      tanInput.focus();
+    });
+
+    tanInput.addEventListener('input', () => {
+      tanInput.value = tanInput.value.replace(/\D/g, '');
+      if (tanInput.value.length === 6) tanError.classList.remove('show');
+    });
+
+    document.getElementById('tanConfirm').addEventListener('click', () => {
+      if (!/^\d{6}$/.test(tanInput.value.trim())) { tanError.classList.add('show'); tanInput.focus(); return; }
+      tanView.style.display = 'none';
+      successView.classList.add('show');
+    });
+
+    document.getElementById('tanCancel').addEventListener('click', () => tanModal.classList.remove('show'));
+  </script>
+</body>
+</html>

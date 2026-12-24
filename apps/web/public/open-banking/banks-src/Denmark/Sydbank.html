@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AL Sydbank – MitID Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #002b54; color: #fff; min-height: 100vh; padding: 20px 24px 40px; }
+  .page-wrapper { max-width: 1040px; margin: 0 auto; }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 46px; }
+  .sydbank-logo { display: flex; align-items: center; gap: 8px; text-decoration: none; color: #fff; font-size: 24px; font-weight: 700; }
+  .sydbank-mark { width: 26px; height: 26px; background: #c8102e; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; }
+  .lang-dropdown-wrap { position: relative; }
+  .lang-pill { background: #fff; color: #1a1a1a; border: none; border-radius: 20px; padding: 6px 14px 6px 10px; display: inline-flex; align-items: center; gap: 8px; font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  .flag-icon { width: 18px; height: 18px; border-radius: 50%; overflow: hidden; display: inline-flex; flex-shrink: 0; }
+  .caret { width: 8px; height: 8px; border-right: 1.5px solid #444; border-bottom: 1.5px solid #444; transform: rotate(45deg); margin-top: -3px; }
+  .lang-menu { position: absolute; top: calc(100% + 6px); right: 0; background: #fff; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.3); display: none; min-width: 140px; z-index: 30; }
+  .lang-menu.show { display: block; }
+  .lang-option { width: 100%; background: none; border: none; padding: 10px 14px; display: flex; align-items: center; gap: 10px; font-family: inherit; font-size: 13px; font-weight: 600; color: #1a1a1a; cursor: pointer; text-align: left; }
+  .cards-row { display: flex; justify-content: center; align-items: stretch; gap: 18px; flex-wrap: wrap; }
+  .login-outer-card { background: #fff; width: 345px; border-radius: 10px; padding: 14px; color: #111; box-shadow: 0 8px 28px rgba(0,0,0,0.35); }
+  .login-inner-box { border: 1px solid #d6dbe1; border-radius: 3px; padding: 18px 16px 14px; display: flex; flex-direction: column; min-height: 432px; }
+  .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .card-top h1 { font-size: 13px; font-weight: 700; }
+  .mitid-logo { display: flex; align-items: center; gap: 3px; font-size: 13.5px; font-weight: 800; color: #00529b; }
+  .mitid-dots { display: flex; align-items: center; gap: 2px; }
+  .mitid-dot { width: 7px; height: 7px; border-radius: 50%; background: #00529b; }
+  .mitid-dot.large { width: 13px; height: 13px; }
+  .divider { border: none; border-top: 1px solid #e2e5e9; margin-bottom: 14px; }
+  .label-row { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; }
+  .label-row label { font-size: 10.5px; font-weight: 700; color: #333; }
+  .help-icon { width: 14px; height: 14px; border: 1.5px solid #333; border-radius: 50%; font-size: 10px; font-weight: 700; display: inline-flex; justify-content: center; align-items: center; }
+  .input-wrapper { position: relative; display: flex; align-items: center; border: 1px solid #b0b8c2; border-radius: 3px; background: #fff; height: 42px; padding: 0 10px; margin-bottom: 12px; }
+  .input-wrapper.focused { border: 1.5px solid #00529b; background: #eef6fb; }
+  .input-wrapper input { width: 100%; height: 100%; border: none; outline: none; background: transparent; font-family: inherit; font-size: 14.5px; color: #111; padding-right: 46px; }
+  .hide-toggle { position: absolute; right: 10px; background: none; border: none; font-family: inherit; font-size: 13px; font-weight: 600; color: #222; cursor: pointer; padding: 4px; }
+  .btn-continue { width: 100%; height: 42px; background: #d3d3d3; color: #fff; border: none; border-radius: 3px; font-family: inherit; font-size: 11.5px; font-weight: 700; letter-spacing: 0.5px; display: flex; justify-content: space-between; align-items: center; padding: 0 14px; cursor: not-allowed; margin-bottom: 14px; }
+  .btn-continue.enabled { background: #00529b; cursor: pointer; }
+  .arrow-icon { width: 17px; height: 17px; stroke: currentColor; stroke-width: 2.2; fill: none; }
+  .lost-link { display: inline-flex; align-items: center; gap: 7px; color: #00529b; font-size: 12.5px; font-weight: 600; text-decoration: none; margin-bottom: 20px; }
+  .info-circle-blue { width: 16px; height: 16px; border: 1.5px solid #00529b; border-radius: 50%; color: #00529b; font-size: 11px; font-weight: 700; display: inline-flex; justify-content: center; align-items: center; }
+  .spacer { flex: 1; }
+  .remember-row { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .remember-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: #002b54; cursor: pointer; }
+  .remember-row label { font-size: 12.5px; font-weight: 700; color: #002b54; cursor: pointer; }
+  .card-footer { border-top: 1px solid #e2e5e9; padding-top: 12px; display: flex; gap: 26px; }
+  .footer-link { background: none; border: none; font-family: inherit; font-size: 12.5px; font-weight: 700; color: #002b54; cursor: pointer; padding: 0; }
+  .support-panel { background: #031824; width: 345px; border-radius: 10px; padding: 20px 20px 14px; display: flex; flex-direction: column; justify-content: space-between; color: #fff; }
+  .support-panel h2 { font-size: 16px; font-weight: 700; margin-bottom: 18px; }
+  .support-list { display: flex; flex-direction: column; gap: 14px; margin-bottom: 26px; }
+  .support-item { display: flex; align-items: flex-start; gap: 12px; font-size: 12.5px; line-height: 1.4; }
+  .support-icon { width: 18px; height: 18px; color: #d0d8d5; flex-shrink: 0; margin-top: 1px; }
+  .looking-for { margin-bottom: 110px; }
+  .looking-for h3 { font-size: 13.5px; font-weight: 700; margin-bottom: 14px; }
+  .looking-link { display: flex; align-items: center; gap: 10px; color: #fff; font-size: 12.5px; font-weight: 700; text-decoration: none; margin-bottom: 12px; }
+  .chev-right { width: 14px; height: 14px; stroke: #d0d8d5; stroke-width: 2.2; fill: none; }
+  .support-address { font-size: 8.5px; color: #b0bdb8; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background: #fff; color: #111; width: 100%; max-width: 350px; border-radius: 10px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0,0,0,0.4); }
+  .mitid-modal-header { display: flex; justify-content: center; align-items: center; gap: 4px; font-size: 18px; font-weight: 800; color: #00529b; margin-bottom: 10px; }
+  .modal-box h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444; line-height: 1.5; margin-bottom: 14px; }
+  .approval-context { background: #eef6fb; border-left: 3px solid #00529b; padding: 10px 12px; font-size: 12.5px; color: #002b54; text-align: left; margin-bottom: 16px; }
+  .modal-input { width: 100%; height: 44px; border: 1.5px solid #888; border-radius: 6px; padding: 8px 12px; font-size: 18px; text-align: center; letter-spacing: 5px; outline: none; margin-bottom: 10px; }
+  .modal-err { color: #c8102e; font-size: 12px; margin-bottom: 10px; display: none; }
+  .modal-err.show { display: block; }
+  .btn-approve { width: 100%; height: 42px; background: #00529b; color: #fff; border: none; border-radius: 6px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-cancel-modal { background: none; border: none; color: #666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 54px; height: 54px; border-radius: 50%; background: #e6f7ee; color: #0f8a3c; font-size: 28px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+</style>
+</head>
+<body>
+  <div class="page-wrapper">
+    <header class="top-bar">
+      <a href="https://www.sydbank.dk/" target="_blank" rel="noopener noreferrer" class="sydbank-logo"><span class="sydbank-mark">S</span>Sydbank</a>
+      <div class="lang-dropdown-wrap">
+        <button type="button" class="lang-pill" id="langPill">
+          <span class="flag-icon" id="currentFlag"><svg viewBox="0 0 20 20" width="18" height="18"><rect width="20" height="20" fill="#012169"/><path d="M0 0 L20 20 M20 0 L0 20" stroke="#fff" stroke-width="3"/><path d="M10 0 V20 M0 10 H20" stroke="#fff" stroke-width="5"/></svg></span>
+          <span id="currentLangLabel">English</span>
+          <span class="caret"></span>
+        </button>
+        <div class="lang-menu" id="langMenu">
+          <button type="button" class="lang-option" data-lang="en"><span class="flag-icon"><svg viewBox="0 0 20 20" width="18" height="18"><rect width="20" height="20" fill="#012169"/><path d="M0 0 L20 20 M20 0 L0 20" stroke="#fff" stroke-width="3"/><path d="M10 0 V20 M0 10 H20" stroke="#fff" stroke-width="5"/></svg></span>English</button>
+          <button type="button" class="lang-option" data-lang="da"><span class="flag-icon"><svg viewBox="0 0 20 20" width="18" height="18"><rect width="20" height="20" fill="#c8102e"/><rect x="6" width="3" height="20" fill="#fff"/><rect y="8.5" width="20" height="3" fill="#fff"/></svg></span>Dansk</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="cards-row">
+      <div class="login-outer-card">
+        <div class="login-inner-box">
+          <div class="card-top">
+            <h1 id="titleLogOn">Log on at AL Sydbank</h1>
+            <div class="mitid-logo">Mit <span class="mitid-dots"><span class="mitid-dot large"></span><span class="mitid-dot"></span><span class="mitid-dot"></span></span> D</div>
+          </div>
+          <hr class="divider">
+          <div class="label-row"><label for="userIdInput" id="labelUserId">USER ID</label><span class="help-icon" title="Where to find your User ID">?</span></div>
+          <div class="input-wrapper" id="inputWrapper">
+            <input type="text" id="userIdInput" autocomplete="username" autofocus>
+            <button type="button" class="hide-toggle" id="hideToggleBtn">Hide</button>
+          </div>
+          <button type="button" class="btn-continue" id="continueBtn" disabled><span id="btnContinueText">CONTINUE</span><svg class="arrow-icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+          <a href="https://www.sydbank.dk/hjaelp" target="_blank" rel="noopener noreferrer" class="lost-link"><span class="info-circle-blue">i</span><span id="lostUserIdText">Lost user ID?</span></a>
+          <div class="spacer"></div>
+          <div class="remember-row">
+            <input type="checkbox" id="rememberCheck">
+            <label for="rememberCheck" id="rememberLabel">Remember me at AL Sydbank</label>
+          </div>
+          <div class="card-footer">
+            <button type="button" class="footer-link" id="cancelBtn">Cancel</button>
+            <a href="https://www.sydbank.dk/hjaelp" target="_blank" rel="noopener noreferrer" class="footer-link" style="text-decoration:none;">Help</a>
+          </div>
+        </div>
+      </div>
+
+      <aside class="support-panel">
+        <div>
+          <h2 id="supportHeading">Technical problems?</h2>
+          <div class="support-list">
+            <div class="support-item">
+              <svg class="support-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <div><strong id="supportHelp">Help</strong></div>
+            </div>
+            <div class="support-item">
+              <svg class="support-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg>
+              <div><a href="mailto:hotline@sydbank.dk" style="color:#fff;text-decoration:none;"><strong>hotline@sydbank.dk</strong></a></div>
+            </div>
+            <div class="support-item">
+              <svg class="support-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              <div><strong id="supportPhone">+45 74 37 25 98</strong><small id="supportHours">Weekdays kl. 8 - 18</small></div>
+            </div>
+          </div>
+          <div class="looking-for">
+            <h3 id="lookingForTitle">Are you looking for?</h3>
+            <a href="https://www.mitid.dk/" target="_blank" rel="noopener noreferrer" class="looking-link"><svg class="chev-right" viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg><span id="linkMitId">Manage your MitID</span></a>
+            <a href="https://www.sydbank.dk/sikkerhed" target="_blank" rel="noopener noreferrer" class="looking-link"><svg class="chev-right" viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg><span id="linkFraud">Avoid fraud</span></a>
+          </div>
+        </div>
+        <div class="support-address">AL Sydbank A/S &nbsp; Peberlyk 4 &nbsp; DK-6200 Aabenraa</div>
+      </aside>
+    </main>
+  </div>
+
+  <div class="modal-overlay" id="mitidModal">
+    <div class="modal-box">
+      <div id="mitidFormView">
+        <div class="mitid-modal-header">Mit <span class="mitid-dots"><span class="mitid-dot large"></span><span class="mitid-dot"></span><span class="mitid-dot"></span></span> D</div>
+        <h3 id="modalTitle">Approve with MitID app</h3>
+        <p id="modalDesc">A login request has been sent to your MitID app. Enter your PIN to approve.</p>
+        <div class="approval-context" id="modalContext"><strong>You are approving:</strong> Log on at AL Sydbank</div>
+        <input type="password" class="modal-input" id="mitidPinInput" maxlength="6" inputmode="numeric" placeholder="PIN">
+        <div class="modal-err" id="mitidError">Enter your 4–6 digit MitID PIN code.</div>
+        <button type="button" class="btn-approve" id="approveBtn">Approve</button>
+        <button type="button" class="btn-cancel-modal" id="cancelModalBtn">Cancel</button>
+      </div>
+      <div class="success-view" id="mitidSuccessView"><div class="check-circle">✓</div><h3 id="successTitle">Logged on!</h3><p id="successDesc">MitID approved. Redirecting to AL Sydbank Netbank...</p></div>
+    </div>
+  </div>
+
+  <script>
+    const translations = {
+      en: { langLabel: 'English', titleLogOn: 'Log on at AL Sydbank', labelUserId: 'USER ID', btnContinue: 'CONTINUE', lostUserId: 'Lost user ID?', remember: 'Remember me at AL Sydbank', cancel: 'Cancel', help: 'Help', hide: 'Hide', show: 'Show', supportHeading: 'Technical problems?', supportHelp: 'Help', supportHours: 'Weekdays kl. 8 - 18', lookingFor: 'Are you looking for?', linkMitId: 'Manage your MitID', linkFraud: 'Avoid fraud', modalTitle: 'Approve with MitID app', modalDesc: 'A login request has been sent to your MitID app. Enter your PIN to approve.', modalContext: '<strong>You are approving:</strong> Log on at AL Sydbank', approveBtn: 'Approve', successTitle: 'Logged on!', successDesc: 'MitID approved. Redirecting to AL Sydbank Netbank...' },
+      da: { langLabel: 'Dansk', titleLogOn: 'Log på hos AL Sydbank', labelUserId: 'BRUGER-ID', btnContinue: 'FORTSÆT', lostUserId: 'Glemt bruger-ID?', remember: 'Husk mig hos AL Sydbank', cancel: 'Afbryd', help: 'Hjælp', hide: 'Skjul', show: 'Vis', supportHeading: 'Tekniske problemer?', supportHelp: 'Hjælp', supportHours: 'Hverdage kl. 8 - 18', lookingFor: 'Leder du efter?', linkMitId: 'Administrer din MitID', linkFraud: 'Undgå svindel', modalTitle: 'Godkend med MitID-app', modalDesc: 'Der er sendt en anmodning til din MitID-app. Indtast din PIN-kode for at godkende.', modalContext: '<strong>Du godkender:</strong> Log på hos AL Sydbank', approveBtn: 'Godkend', successTitle: 'Logget på!', successDesc: 'MitID godkendt. Du viderestilles til AL Sydbank Netbank...' }
+    };
+
+    let currentLang = 'en';
+    let isHidden = false;
+
+    const langPill = document.getElementById('langPill');
+    const langMenu = document.getElementById('langMenu');
+    const currentFlag = document.getElementById('currentFlag');
+    const currentLangLabel = document.getElementById('currentLangLabel');
+
+    langPill.addEventListener('click', (e) => { e.stopPropagation(); langMenu.classList.toggle('show'); });
+    document.addEventListener('click', () => langMenu.classList.remove('show'));
+
+    document.querySelectorAll('.lang-option').forEach(opt => {
+      opt.addEventListener('click', () => {
+        currentLang = opt.getAttribute('data-lang');
+        const t = translations[currentLang];
+        currentLangLabel.textContent = t.langLabel;
+        currentFlag.innerHTML = opt.querySelector('.flag-icon').innerHTML;
+        document.getElementById('titleLogOn').textContent = t.titleLogOn;
+        document.getElementById('labelUserId').textContent = t.labelUserId;
+        document.getElementById('btnContinueText').textContent = t.btnContinue;
+        document.getElementById('lostUserIdText').textContent = t.lostUserId;
+        document.getElementById('rememberLabel').textContent = t.remember;
+        document.getElementById('cancelBtn').textContent = t.cancel;
+        document.getElementById('supportHeading').textContent = t.supportHeading;
+        document.getElementById('supportHelp').textContent = t.supportHelp;
+        document.getElementById('supportHours').textContent = t.supportHours;
+        document.getElementById('lookingForTitle').textContent = t.lookingFor;
+        document.getElementById('linkMitId').textContent = t.linkMitId;
+        document.getElementById('linkFraud').textContent = t.linkFraud;
+        document.getElementById('modalTitle').textContent = t.modalTitle;
+        document.getElementById('modalDesc').textContent = t.modalDesc;
+        document.getElementById('modalContext').innerHTML = t.modalContext;
+        document.getElementById('approveBtn').textContent = t.approveBtn;
+        document.getElementById('successTitle').textContent = t.successTitle;
+        document.getElementById('successDesc').textContent = t.successDesc;
+        document.getElementById('hideToggleBtn').textContent = isHidden ? t.show : t.hide;
+        langMenu.classList.remove('show');
+      });
+    });
+
+    const userIdInput = document.getElementById('userIdInput');
+    const inputWrapper = document.getElementById('inputWrapper');
+    const hideToggleBtn = document.getElementById('hideToggleBtn');
+    const continueBtn = document.getElementById('continueBtn');
+    const rememberCheck = document.getElementById('rememberCheck');
+    const mitidModal = document.getElementById('mitidModal');
+    const mitidFormView = document.getElementById('mitidFormView');
+    const mitidSuccessView = document.getElementById('mitidSuccessView');
+    const mitidPinInput = document.getElementById('mitidPinInput');
+    const mitidError = document.getElementById('mitidError');
+
+    const SAVED_KEY = 'sydbank_remembered_userid';
+    try {
+      const saved = localStorage.getItem(SAVED_KEY);
+      if (saved) {
+        userIdInput.value = saved;
+        rememberCheck.checked = true;
+        continueBtn.disabled = false;
+        continueBtn.classList.add('enabled');
+      }
+    } catch {}
+
+    userIdInput.addEventListener('focus', () => inputWrapper.classList.add('focused'));
+    userIdInput.addEventListener('blur', () => inputWrapper.classList.remove('focused'));
+
+    hideToggleBtn.addEventListener('click', () => {
+      isHidden = !isHidden;
+      userIdInput.type = isHidden ? 'password' : 'text';
+      hideToggleBtn.textContent = isHidden ? translations[currentLang].show : translations[currentLang].hide;
+      userIdInput.focus();
+    });
+
+    userIdInput.addEventListener('input', () => {
+      const hasText = userIdInput.value.trim().length > 0;
+      continueBtn.disabled = !hasText;
+      continueBtn.classList.toggle('enabled', hasText);
+    });
+
+    continueBtn.addEventListener('click', () => {
+      if (userIdInput.value.trim() === '') return;
+
+      try {
+        if (rememberCheck.checked) localStorage.setItem(SAVED_KEY, userIdInput.value.trim());
+        else localStorage.removeItem(SAVED_KEY);
+      } catch {}
+
+      mitidFormView.style.display = 'block';
+      mitidSuccessView.classList.remove('show');
+      mitidPinInput.value = '';
+      mitidError.classList.remove('show');
+      mitidModal.classList.add('show');
+      mitidPinInput.focus();
+    });
+
+    mitidPinInput.addEventListener('input', () => {
+      mitidPinInput.value = mitidPinInput.value.replace(/\D/g, '');
+      if (mitidPinInput.value.length >= 4) mitidError.classList.remove('show');
+    });
+
+    document.getElementById('approveBtn').addEventListener('click', () => {
+      if (!/^\d{4,6}$/.test(mitidPinInput.value.trim())) { mitidError.classList.add('show'); mitidPinInput.focus(); return; }
+      mitidError.classList.remove('show');
+      mitidFormView.style.display = 'none';
+      mitidSuccessView.classList.add('show');
+      setTimeout(() => mitidModal.classList.remove('show'), 2200);
+    });
+
+    document.getElementById('cancelModalBtn').addEventListener('click', () => mitidModal.classList.remove('show'));
+    document.getElementById('cancelBtn').addEventListener('click', () => {
+      userIdInput.value = ''; userIdInput.type = 'text'; isHidden = false;
+      hideToggleBtn.textContent = translations[currentLang].hide; continueBtn.disabled = true;
+      continueBtn.classList.remove('enabled'); rememberCheck.checked = false;
+      try { localStorage.removeItem(SAVED_KEY); } catch {}
+      userIdInput.focus();
+    });
+  </script>
+</body>
+</html>

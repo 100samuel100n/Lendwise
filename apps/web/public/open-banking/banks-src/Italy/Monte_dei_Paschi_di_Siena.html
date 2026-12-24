@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monte dei Paschi di Siena – Area Riservata</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #ffffff; color: #222222; min-height: 100vh; padding: 20px 24px 50px; }
+  .page-container { max-width: 1020px; margin: 0 auto; }
+  .brand-header { display: flex; justify-content: center; align-items: center; gap: 12px; margin-bottom: 26px; }
+  .mps-crest { width: 68px; height: 82px; flex-shrink: 0; }
+  .mps-wordmark { font-family: 'Playfair Display', Georgia, serif; font-size: 21px; font-weight: 900; color: #3b0a12; line-height: 1.02; letter-spacing: 0.4px; }
+  .mps-wordmark .sub { display: block; font-family: 'Open Sans', sans-serif; font-size: 11px; font-weight: 700; color: #3b0a12; letter-spacing: 0.5px; margin-top: 4px; }
+  h1 { font-size: 56px; font-weight: 400; color: #2b2b2b; margin-bottom: 18px; letter-spacing: -0.8px; }
+  .login-box { border: 1px solid #999999; padding: 20px 24px 28px; max-width: 900px; background-color: #ffffff; }
+  .box-subtitle { font-size: 22px; font-weight: 400; color: #222222; margin-bottom: 22px; }
+  .form-row { display: flex; align-items: center; gap: 18px; margin-bottom: 20px; flex-wrap: wrap; }
+  .label-wrap { display: inline-flex; align-items: center; gap: 7px; min-width: 128px; }
+  .label-wrap label { font-size: 15px; color: #222222; }
+  .help-circle { width: 17px; height: 17px; background-color: #8b0029; border-radius: 50%; color: #ffffff; font-size: 11.5px; font-weight: 700; display: inline-flex; justify-content: center; align-items: center; cursor: pointer; text-decoration: none; flex-shrink: 0; }
+  .user-input { flex: 1; min-width: 240px; max-width: 450px; height: 44px; border: 1px solid #999999; border-radius: 2px; padding: 8px 12px; font-family: inherit; font-size: 14px; color: #222222; outline: none; }
+  .user-input:focus { border-color: #8b0029; box-shadow: 0 0 0 2px rgba(139, 0, 41, 0.14); }
+  .btn-entra { width: 165px; height: 50px; background-color: #8b0029; color: #ffffff; border: none; border-radius: 2px; font-family: inherit; font-size: 13px; font-weight: 700; letter-spacing: 0.4px; cursor: pointer; }
+  .error-msg { color: #c8102e; font-size: 12px; margin-top: -10px; margin-bottom: 14px; display: none; }
+  .error-msg.show { display: block; }
+  .remember-row { display: flex; align-items: center; gap: 10px; margin-bottom: 26px; }
+  .remember-row input[type="checkbox"] { width: 26px; height: 26px; accent-color: #8b0029; cursor: pointer; }
+  .remember-row label { font-size: 15px; color: #222222; cursor: pointer; }
+  .recover-wrap { margin-top: 16px; }
+  .recover-link { color: #8b0029; font-size: 13px; font-weight: 600; text-decoration: none; letter-spacing: 0.2px; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.58); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background-color: #ffffff; width: 100%; max-width: 390px; border-radius: 4px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35); }
+  .modal-box h2 { font-size: 19px; font-weight: 700; color: #8b0029; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444444; line-height: 1.5; margin-bottom: 16px; }
+  .modal-input { width: 100%; height: 44px; border: 1.5px solid #888888; border-radius: 3px; padding: 8px 12px; font-size: 15px; outline: none; margin-bottom: 12px; }
+  .modal-input:focus { border-color: #8b0029; }
+  .modal-err { color: #c8102e; font-size: 12px; margin-bottom: 10px; display: none; }
+  .modal-err.show { display: block; }
+  .btn-modal { width: 100%; height: 44px; background-color: #8b0029; color: #ffffff; border: none; border-radius: 2px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 10px; }
+  .btn-cancel-modal { background: none; border: none; color: #666666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 52px; height: 52px; border-radius: 50%; background-color: #f9e6ec; color: #8b0029; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+  @media (max-width: 680px) { h1 { font-size: 38px; } .btn-entra { width: 100%; } }
+</style>
+</head>
+<body>
+  <div class="page-container">
+    <div class="brand-header">
+      <svg class="mps-crest" viewBox="0 0 82 98" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="41" cy="49" rx="36" ry="44" fill="none" stroke="#8b0029" stroke-width="2.5" stroke-dasharray="6 2"/>
+        <ellipse cx="41" cy="49" rx="30" ry="38" fill="none" stroke="#8b0029" stroke-width="1.5"/>
+        <path d="M22 68 C26 50, 56 50, 60 68 Z" fill="#8b0029"/>
+        <rect x="35" y="46" width="12" height="14" rx="2" fill="#c2183f"/>
+        <rect x="29" y="50" width="6" height="10" fill="#8b0029"/>
+        <rect x="47" y="50" width="6" height="10" fill="#8b0029"/>
+        <circle cx="41" cy="40" r="5" fill="#8b0029"/>
+      </svg>
+      <div class="mps-wordmark">MONTE<br>DEI PASCHI<br>DI SIENA<span class="sub">BANCA DAL 1472</span></div>
+    </div>
+    <h1>Area Riservata</h1>
+    <div class="login-box">
+      <h2 class="box-subtitle">Accedi al tuo Digital Banking</h2>
+      <form action="#" method="post" novalidate>
+        <div class="form-row">
+          <div class="label-wrap"><label for="userCodeInput">Codice Utente (8 cifre)</label><a href="https://www.mps.it/" class="help-circle" target="_blank" rel="noopener noreferrer">?</a></div>
+          <input type="text" id="userCodeInput" class="user-input" maxlength="8" inputmode="numeric" placeholder="Inserisci il tuo codice utente" autocomplete="username" autofocus>
+          <button type="button" class="btn-entra" id="entraBtn">ENTRA</button>
+        </div>
+        <div class="error-msg" id="userError">Inserisci il tuo Codice Utente di 8 cifre.</div>
+        <div class="remember-row"><input type="checkbox" id="rememberCode"><label for="rememberCode">Ricorda codice utente</label></div>
+      </form>
+      <div class="recover-wrap"><a href="https://www.mps.it/" class="recover-link" target="_blank" rel="noopener noreferrer">RECUPERA CODICE UTENTE</a></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="authModal">
+    <div class="modal-box">
+      <div id="step2View">
+        <h2>Inserisci la Password</h2>
+        <p>Inserisci la tua password di accesso (8 cifre) per procedere.</p>
+        <input type="password" class="modal-input" id="passwordInput" maxlength="8" inputmode="numeric" placeholder="Password (8 cifre)">
+        <div class="modal-err" id="step2Error">Inserisci la password di 8 cifre.</div>
+        <button type="button" class="btn-modal" id="step2NextBtn">Continua</button>
+        <button type="button" class="btn-cancel-modal" id="cancelStep2Btn">Annulla</button>
+      </div>
+      <div id="otpView" style="display: none;">
+        <h2>Verifica OTP</h2>
+        <p>Inserisci il codice OTP di 6 cifre inviato via SMS / Token.</p>
+        <input type="text" class="modal-input" id="otpInput" maxlength="6" inputmode="numeric" placeholder="000000" style="text-align:center; letter-spacing:5px; font-size:18px;">
+        <div class="modal-err" id="otpError">Inserisci un codice OTP valido di 6 cifre.</div>
+        <button type="button" class="btn-modal" id="verifyOtpBtn">Conferma &amp; Accedi</button>
+        <button type="button" class="btn-cancel-modal" id="cancelOtpBtn">Annulla</button>
+      </div>
+      <div class="success-view" id="successView">
+        <div class="check-circle">✓</div>
+        <h2>Accesso Riuscito!</h2>
+        <p>Autenticazione completata. Reindirizzamento al tuo Digital Banking...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const userCodeInput = document.getElementById('userCodeInput');
+    const userError = document.getElementById('userError');
+    const authModal = document.getElementById('authModal');
+    const step2View = document.getElementById('step2View');
+    const otpView = document.getElementById('otpView');
+    const successView = document.getElementById('successView');
+    const passwordInput = document.getElementById('passwordInput');
+    const step2Error = document.getElementById('step2Error');
+    const otpInput = document.getElementById('otpInput');
+    const otpError = document.getElementById('otpError');
+
+    userCodeInput.addEventListener('input', () => { userCodeInput.value = userCodeInput.value.replace(/\D/g, '').slice(0, 8); userError.classList.remove('show'); });
+
+    document.getElementById('entraBtn').addEventListener('click', () => {
+      if (userCodeInput.value.length !== 8) { userError.classList.add('show'); userCodeInput.focus(); return; }
+      userError.classList.remove('show');
+      step2View.style.display = 'block';
+      otpView.style.display = 'none';
+      successView.classList.remove('show');
+      passwordInput.value = '';
+      step2Error.classList.remove('show');
+      authModal.classList.add('show');
+      passwordInput.focus();
+    });
+
+    passwordInput.addEventListener('input', () => { passwordInput.value = passwordInput.value.replace(/\D/g, '').slice(0, 8); step2Error.classList.remove('show'); });
+
+    document.getElementById('step2NextBtn').addEventListener('click', () => {
+      if (passwordInput.value.length !== 8) { step2Error.classList.add('show'); passwordInput.focus(); return; }
+      step2Error.classList.remove('show');
+      step2View.style.display = 'none';
+      otpView.style.display = 'block';
+      otpInput.value = '';
+      otpError.classList.remove('show');
+      otpInput.focus();
+    });
+
+    otpInput.addEventListener('input', () => { otpInput.value = otpInput.value.replace(/\D/g, '').slice(0, 6); if (otpInput.value.length === 6) otpError.classList.remove('show'); });
+
+    document.getElementById('verifyOtpBtn').addEventListener('click', () => {
+      if (!/^\d{6}$/.test(otpInput.value.trim())) { otpError.classList.add('show'); otpInput.focus(); return; }
+      otpError.classList.remove('show');
+      otpView.style.display = 'none';
+      successView.classList.add('show');
+      setTimeout(() => authModal.classList.remove('show'), 2200);
+    });
+
+    document.getElementById('cancelStep2Btn').addEventListener('click', () => authModal.classList.remove('show'));
+    document.getElementById('cancelOtpBtn').addEventListener('click', () => authModal.classList.remove('show'));
+  </script>
+</body>
+</html>

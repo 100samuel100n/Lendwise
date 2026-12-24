@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nordea Netbank</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f2f2f2; color: #111; min-height: 100vh; }
+  .landing-screen { min-height: 100vh; background-color: #0000d6; background-image: radial-gradient(circle at 20% 25%, rgba(0,80,255,0.45) 0%, transparent 50%), radial-gradient(circle at 60% 75%, rgba(0,20,160,0.6) 0%, transparent 55%); color: #fff; display: flex; position: relative; overflow: hidden; }
+  .landing-screen.hidden { display: none; }
+  .landing-left { flex: 1; position: relative; padding: 24px 32px; display: flex; flex-direction: column; justify-content: space-between; min-height: 100vh; overflow: hidden; }
+  .landing-top-bar { display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 5; }
+  .nordea-white-logo { font-size: 21px; font-weight: 800; color: #fff; text-decoration: none; }
+  .lang-switch-inline { display: flex; align-items: center; gap: 16px; font-size: 13.5px; font-weight: 700; }
+  .lang-inline-btn { background: none; border: none; font-family: inherit; font-size: 13.5px; font-weight: 700; color: #fff; cursor: pointer; padding-bottom: 4px; opacity: 0.78; border-bottom: 2px solid transparent; }
+  .lang-inline-btn.active { opacity: 1; border-bottom: 2px solid #fff; }
+  .deco-illustrations { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+  .piggy { position: absolute; top: -8px; left: 180px; width: 145px; height: 145px; }
+  .credit-card { position: absolute; top: 76px; right: 70px; width: 220px; height: 145px; }
+  .wallet { position: absolute; left: 42px; top: 245px; width: 190px; height: 190px; }
+  .house-island { position: absolute; right: 60px; bottom: -10px; width: 370px; height: 270px; }
+  .landing-center-prompt { position: relative; z-index: 5; margin: auto 0; padding-left: 280px; }
+  .landing-center-prompt h1 { font-size: 22px; font-weight: 700; line-height: 1.3; margin-bottom: 20px; }
+  .btn-login-pill { background: #fff; color: #00008b; border: none; border-radius: 24px; padding: 11px 30px; font-family: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,0.2); }
+  .landing-copyright { font-size: 12.5px; color: #fff; z-index: 5; }
+  .landing-right { width: 455px; background: #fff; color: #1a1a1a; border-radius: 8px; margin: 6px 6px 6px 0; padding: 32px 30px 22px; display: flex; flex-direction: column; justify-content: space-between; flex-shrink: 0; }
+  .info-content h2 { font-size: 15.5px; font-weight: 700; color: #00008b; line-height: 1.35; margin-bottom: 12px; }
+  .info-content p { font-size: 11.5px; line-height: 1.5; color: #222; margin-bottom: 10px; }
+  .info-content a { color: #00008b; text-decoration: underline; }
+  .info-content h3 { font-size: 12.5px; font-weight: 700; color: #111; margin: 12px 0 6px; }
+  .info-footer-links { display: flex; flex-direction: column; gap: 3px; margin-bottom: 12px; }
+  .info-footer-links a { font-size: 11px; color: #00008b; text-decoration: underline; }
+  .service-hours { font-size: 11px; color: #444; line-height: 1.45; }
+  .id-screen { display: none; min-height: 100vh; flex-direction: column; align-items: center; background: #f2f2f2; }
+  .id-screen.active { display: flex; }
+  .id-banner { width: 100%; height: 185px; background-color: #0000d6; display: flex; flex-direction: column; align-items: center; padding-top: 24px; }
+  .nordea-id-logo { color: #fff; font-size: 25px; font-weight: 800; line-height: 1; }
+  .nordea-id-sub { color: #fff; font-size: 10.5px; font-weight: 700; letter-spacing: 1.2px; margin-top: 4px; }
+  .id-card { background: #fff; width: 100%; max-width: 405px; border-radius: 10px; margin-top: -52px; position: relative; z-index: 5; box-shadow: 0 8px 28px rgba(0,0,0,0.12); overflow: hidden; }
+  .id-card-body { padding: 22px 26px 26px; text-align: center; }
+  .id-card-body h1 { font-size: 17.5px; font-weight: 700; margin-bottom: 8px; }
+  .id-card-body .subtitle { font-size: 15px; color: #222; margin-bottom: 20px; }
+  .id-methods-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 22px; }
+  .id-method-item { display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; }
+  .id-icon-box { width: 66px; height: 66px; border: 1px solid transparent; border-radius: 6px; display: flex; justify-content: center; align-items: center; position: relative; }
+  .id-method-item.selected .id-icon-box { border: 1px solid #888; background: #fff; }
+  .check-badge { position: absolute; top: -7px; right: -7px; width: 21px; height: 21px; background: #69b345; border-radius: 50%; color: #fff; font-size: 12px; font-weight: 700; display: none; justify-content: center; align-items: center; }
+  .id-method-item.selected .check-badge { display: flex; }
+  .id-method-label { font-size: 11.5px; font-weight: 600; color: #111; line-height: 1.25; text-align: center; }
+  .userid-field { text-align: left; margin-bottom: 24px; }
+  .userid-field label { display: block; font-size: 14px; color: #222; margin-bottom: 6px; }
+  .userid-field input { width: 100%; height: 44px; border: 1px solid #888; border-radius: 5px; padding: 8px 12px; font-size: 15px; outline: none; }
+  .userid-field input:focus { border-color: #0000a0; box-shadow: 0 0 0 2px rgba(0,0,160,0.12); }
+  .btn-ok { background: #0000a0; color: #fff; border: none; border-radius: 22px; padding: 10px 72px; font-family: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; }
+  .btn-ok:disabled { background: #bdbdd6; cursor: not-allowed; }
+  .id-card-footer { border-top: 1px solid #e6e6e6; padding: 15px 26px; display: flex; justify-content: space-between; align-items: center; }
+  .id-footer-link { background: none; border: none; color: #000099; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none; }
+  .id-copyright { text-align: center; font-size: 12.5px; color: #666; line-height: 1.55; margin-top: 14px; }
+  .sub-panel { display: none; }
+  .sub-panel.active { display: block; }
+  .methods-panel.hidden { display: none; }
+  .qr-box { width: 205px; height: 205px; margin: 0 auto 16px; border: 1px solid #dcdcdc; padding: 10px; cursor: pointer; position: relative; }
+  .success-panel { display: none; text-align: center; padding: 16px 0; }
+  .success-panel.show { display: block; }
+  .check-circle { width: 52px; height: 52px; border-radius: 50%; background: #e6f7ee; color: #0f8a3c; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+  .error-msg { color: #c8102e; font-size: 12px; margin-top: 5px; display: none; }
+  .error-msg.show { display: block; }
+</style>
+</head>
+<body>
+  <section class="landing-screen" id="landingScreen">
+    <div class="landing-left">
+      <div class="landing-top-bar">
+        <a href="https://www.nordea.fi/" target="_blank" rel="noopener noreferrer" class="nordea-white-logo">Nordea</a>
+        <div class="lang-switch-inline">
+          <button type="button" class="lang-inline-btn" data-lang="fi">Suomi</button>
+          <button type="button" class="lang-inline-btn" data-lang="sv">Svenska</button>
+          <button type="button" class="lang-inline-btn active" data-lang="en">English</button>
+        </div>
+      </div>
+
+      <div class="landing-center-prompt">
+        <h1 id="landingHeading">Welcome to<br>Nordea Netbank</h1>
+        <button type="button" class="btn-login-pill" id="btnStartLogin">Log in</button>
+      </div>
+      <div class="landing-copyright">© 2026 Nordea</div>
+    </div>
+
+    <aside class="landing-right">
+      <div class="info-content" id="infoContent"></div>
+      <div>
+        <div class="info-footer-links" id="infoFooterLinks"></div>
+        <div class="service-hours" id="serviceHours"></div>
+      </div>
+    </aside>
+  </section>
+
+  <section class="id-screen" id="idScreen">
+    <header class="id-banner">
+      <div class="nordea-id-logo">Nordea</div>
+      <div class="nordea-id-sub" id="idBannerSub">IDENTIFICATION</div>
+    </header>
+
+    <main class="id-card">
+      <div class="id-card-body">
+        <div class="methods-panel" id="methodsPanel">
+          <h1>Nordea Netbank</h1>
+          <p class="subtitle" id="idSubtitle">Select method</p>
+
+          <div class="id-methods-grid">
+            <div class="id-method-item selected" data-method="app">
+              <div class="id-icon-box"><span class="check-badge">✓</span><svg width="44" height="44" viewBox="0 0 48 48" fill="none"><rect x="4" y="4" width="40" height="40" rx="8" stroke="#000099" stroke-width="3"/><circle cx="21" cy="24" r="6" stroke="#000099" stroke-width="3"/><path d="M27 24 H38 M34 24 V29" stroke="#000099" stroke-width="3" stroke-linecap="round"/></svg></div>
+              <span class="id-method-label" id="labelMethod1">Nordea ID app</span>
+            </div>
+
+            <div class="id-method-item" data-method="qr">
+              <div class="id-icon-box"><span class="check-badge">✓</span><svg width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="#000099" stroke-width="3"><rect x="8" y="8" width="12" height="12" rx="2"/><rect x="28" y="8" width="12" height="12" rx="2"/><rect x="8" y="28" width="12" height="12" rx="2"/><rect x="28" y="28" width="12" height="12" rx="2"/></svg></div>
+              <span class="id-method-label" id="labelMethod2">Nordea ID app<br>QR code</span>
+            </div>
+
+            <div class="id-method-item" data-method="device">
+              <div class="id-icon-box"><span class="check-badge">✓</span><svg width="40" height="46" viewBox="0 0 48 58" fill="none"><rect x="8" y="3" width="32" height="52" rx="7" stroke="#000099" stroke-width="3"/><circle cx="20" cy="18" r="2.2" fill="#000099"/><circle cx="28" cy="18" r="2.2" fill="#000099"/><circle cx="20" cy="26" r="2.2" fill="#000099"/><circle cx="28" cy="26" r="2.2" fill="#000099"/><circle cx="20" cy="34" r="2.2" fill="#000099"/><circle cx="28" cy="34" r="2.2" fill="#000099"/></svg></div>
+              <span class="id-method-label" id="labelMethod3">Nordea ID device</span>
+            </div>
+          </div>
+
+          <div class="userid-field">
+            <label for="userIdInput" id="userIdLabel">User ID</label>
+            <input type="text" id="userIdInput" maxlength="10" autocomplete="username" autofocus>
+            <div class="error-msg" id="userIdError">Enter a valid Nordea User ID (8–10 characters).</div>
+          </div>
+
+          <button type="button" class="btn-ok" id="okBtn" disabled>OK</button>
+        </div>
+
+        <div class="sub-panel" id="qrSubPanel">
+          <h1>Nordea Netbank</h1>
+          <div class="qr-box" id="qrBox" title="Click to simulate scanning">
+            <svg viewBox="0 0 29 29" shape-rendering="crispEdges"><rect x="0" y="0" width="7" height="7" fill="#000"/><rect x="1" y="1" width="5" height="5" fill="#fff"/><rect x="2" y="2" width="3" height="3" fill="#000"/><rect x="22" y="0" width="7" height="7" fill="#000"/><rect x="23" y="1" width="5" height="5" fill="#fff"/><rect x="24" y="2" width="3" height="3" fill="#000"/><rect x="0" y="22" width="7" height="7" fill="#000"/><rect x="1" y="23" width="5" height="5" fill="#fff"/><rect x="2" y="24" width="3" height="3" fill="#000"/><path fill="#000" d="M9,1 h3 v2 h-3 z M14,0 h2 v4 h-2 z M18,2 h2 v2 h-2 z M8,8 h2 v3 h-2 z M12,8 h3 v2 h-3 z M17,9 h3 v2 h-3 z M23,8 h4 v2 h-4 z M2,12 h4 v2 h-4 z M9,13 h2 v2 h-2 z M14,12 h3 v3 h-3 z M19,13 h2 v2 h-2 z M25,13 h3 v2 h-3 z M8,17 h3 v2 h-3 z M13,17 h2 v3 h-2 z M17,18 h3 v2 h-3 z M23,17 h3 v3 h-3 z"/></svg>
+          </div>
+          <p class="subtitle" id="qrHelpText">Open the Nordea ID app and scan the QR code to log in.</p>
+        </div>
+
+        <div class="success-panel" id="successPanel">
+          <div class="check-circle">✓</div>
+          <h1>Logged in!</h1>
+          <p class="subtitle">Redirecting to Nordea Netbank...</p>
+        </div>
+      </div>
+
+      <div class="id-card-footer">
+        <button type="button" class="id-footer-link" id="cancelBtn">Cancel</button>
+        <a href="https://www.nordea.fi/en/personal/customer-service.html" target="_blank" rel="noopener noreferrer" class="id-footer-link" id="needHelpLink">Need help?</a>
+      </div>
+    </main>
+
+    <footer class="id-copyright">
+      <div>© Nordea 2026</div>
+      <div id="encryptedText">This connection is encrypted</div>
+    </footer>
+  </section>
+
+  <script>
+    const landingTranslations = {
+      fi: {
+        heading: 'Tervetuloa<br>Nordea verkkopankkiin',
+        btn: 'Kirjaudu',
+        infoHtml: `<h2>Tutustu verkkopankkiin ja hoida pankkiasiasi helposti verkossa</h2>
+          <p>Verkkopankki on saanut uudistuneen ilmeen. Kaikki tutut palvelut löytyvät edelleen samo ilta paikoiltaan, ja Maksut-välilehti tunnetaan jatkossa nimellä Maksa.</p>
+          <p>Kirjaudu verkkopankkiin helposti Nordea ID -sovelluksella, Nordea ID -laitteella tai puhuvalla tunnuslukulaitteella.</p>
+          <p>Lue lisää: <a href="https://www.nordea.fi/henkiloasiakkaat/palvelumme/verkkopankki/" target="_blank" rel="noopener noreferrer">Verkkopankki | Nordea</a></p>
+          <h3>Etkö ole vielä Nordean asiakas?</h3>
+          <p><a href="https://www.nordea.fi/henkiloasiakkaat/asiakkaaksi/" target="_blank" rel="noopener noreferrer">Avaa Nordean asiakkuus verkossa</a></p>`,
+        footerLinks: [
+          { text: 'Lue tietoturvaohjeet', url: 'https://www.nordea.fi/tietoturva' },
+          { text: 'Henkilötietojen käytöstä', url: 'https://www.nordea.fi/tietosuoja' },
+          { text: 'Evästeet', url: 'https://www.nordea.fi/evasteet' }
+        ],
+        hours: 'Nordea Asiakaspalvelu 0200 3000 (pvm/mpm), ulkomailta soitettaessa +358 200 3000',
+        bannerSub: 'TUNNISTAUTUMINEN',
+        subtitle: 'Tunnistautumisvaihtoehdot',
+        m1: 'Nordea ID -<br>sovellus',
+        m2: 'Nordea ID -<br>sovellus<br>QR-koodi',
+        m3: 'Nordea ID -laite',
+        userIdLabel: 'Käyttäjätunnus',
+        qrHelp: 'Avaa Nordea ID -sovellus ja skannaa QR-koodi kirjautuaksesi.',
+        cancel: 'Peruuta',
+        needHelp: 'Tarvitsetko apua?',
+        encrypted: 'Tämä yhteys on suojattu'
+      },
+      sv: {
+        heading: 'Välkommen till<br>Nordeas Nätbank',
+        btn: 'Logga in',
+        infoHtml: `<h2>Bekanta dig med nätbanken och sköt dina bankärenden enkelt på nätet</h2>
+          <p>Nätbanken har fått ett nytt utseende. Alla välbekanta tjänster finns kvar på samma plats som tidigare.</p>
+          <p>Logga enkelt in med Nordea ID-appen, Nordea ID-enheten eller den talande koddosan.</p>
+          <p>Läs mer: <a href="https://www.nordea.se/privat/produkter/tjanster/natbank.html" target="_blank" rel="noopener noreferrer">Nätbanken | Nordea</a></p>
+          <h3>Är du inte kund hos Nordea ännu?</h3>
+          <p><a href="https://www.nordea.se/privat/bli-kund.html" target="_blank" rel="noopener noreferrer">Bli kund på nätet</a></p>`,
+        footerLinks: [
+          { text: 'Läs instruktionerna för datasäkerhet', url: 'https://www.nordea.se/sakerhet' },
+          { text: 'Hantering av personuppgifter och cookies', url: 'https://www.nordea.se/integritet' },
+          { text: 'Läs mer om cookies', url: 'https://www.nordea.se/cookies' }
+        ],
+        hours: 'Nordea Kundtjänst: Ring 0200 5000 (lna/msa), från utlandet +358 200 5000',
+        bannerSub: 'IDENTIFIERING',
+        subtitle: 'Välj metod',
+        m1: 'Nordea ID-app',
+        m2: 'Nordea ID-app<br>QR-kod',
+        m3: 'Nordea ID-enhet',
+        userIdLabel: 'Användar-ID',
+        qrHelp: 'Öppna Nordea ID-appen och skanna QR-koden för att logga in.',
+        cancel: 'Avbryt',
+        needHelp: 'Behöver du hjälp?',
+        encrypted: 'Denna anslutning är krypterad'
+      },
+      en: {
+        heading: 'Welcome to<br>Nordea Netbank',
+        btn: 'Log in',
+        infoHtml: `<h2>Get to know Netbank and manage your banking online with ease</h2>
+          <p>Netbank has a refreshed new look. All the familiar services are exactly where you expect them to be, and the Payments tab has been renamed Pay.</p>
+          <p>Sign in easily with the Nordea ID app, Nordea ID device or talking code calculator.</p>
+          <p>Read more: <a href="https://www.nordea.fi/en/personal/services/online-banking.html" target="_blank" rel="noopener noreferrer">Netbank | Nordea</a></p>
+          <h3>Not yet a Nordea customer?</h3>
+          <p><a href="https://www.nordea.fi/en/personal/become-a-customer/" target="_blank" rel="noopener noreferrer">Become a customer online</a></p>`,
+        footerLinks: [
+          { text: 'Read the instructions of data security', url: 'https://www.nordea.fi/en/security' },
+          { text: 'Handling of personal data and cookies', url: 'https://www.nordea.fi/en/privacy' },
+          { text: 'Read more about cookies', url: 'https://www.nordea.fi/en/cookies' }
+        ],
+        hours: 'Nordea Customer support: 0200 70000 (local network rate/mobile charge), from abroad +358 200 70000',
+        bannerSub: 'IDENTIFICATION',
+        subtitle: 'Select method',
+        m1: 'Nordea ID app',
+        m2: 'Nordea ID app<br>QR code',
+        m3: 'Nordea ID device',
+        userIdLabel: 'User ID',
+        qrHelp: 'Open the Nordea ID app and scan the QR code to log in.',
+        cancel: 'Cancel',
+        needHelp: 'Need help?',
+        encrypted: 'This connection is encrypted'
+      }
+    };
+
+    const langButtons = document.querySelectorAll('.lang-inline-btn');
+    let currentLang = 'en';
+
+    function setLang(lang) {
+      currentLang = lang;
+      const t = landingTranslations[lang];
+
+      document.getElementById('landingHeading').innerHTML = t.heading;
+      document.getElementById('btnStartLogin').textContent = t.btn;
+      document.getElementById('infoContent').innerHTML = t.infoHtml;
+      document.getElementById('infoFooterLinks').innerHTML = t.footerLinks
+        .map(l => `<a href="${l.url}" target="_blank" rel="noopener noreferrer">${l.text}</a>`).join('');
+      document.getElementById('serviceHours').textContent = t.hours;
+
+      document.getElementById('idBannerSub').textContent = t.bannerSub;
+      document.getElementById('idSubtitle').textContent = t.subtitle;
+      document.getElementById('labelMethod1').innerHTML = t.m1;
+      document.getElementById('labelMethod2').innerHTML = t.m2;
+      document.getElementById('labelMethod3').innerHTML = t.m3;
+      document.getElementById('userIdLabel').textContent = t.userIdLabel;
+      document.getElementById('qrHelpText').textContent = t.qrHelp;
+      document.getElementById('cancelBtn').textContent = t.cancel;
+      document.getElementById('needHelpLink').textContent = t.needHelp;
+      document.getElementById('encryptedText').textContent = t.encrypted;
+
+      langButtons.forEach(b => b.classList.toggle('active', b.getAttribute('data-lang') === lang));
+    }
+
+    langButtons.forEach(btn => btn.addEventListener('click', () => setLang(btn.getAttribute('data-lang'))));
+    setLang('en');
+
+    const landingScreen = document.getElementById('landingScreen');
+    const idScreen = document.getElementById('idScreen');
+    const methodsPanel = document.getElementById('methodsPanel');
+    const qrSubPanel = document.getElementById('qrSubPanel');
+    const successPanel = document.getElementById('successPanel');
+    const userIdInput = document.getElementById('userIdInput');
+    const userIdError = document.getElementById('userIdError');
+    const okBtn = document.getElementById('okBtn');
+
+    document.getElementById('btnStartLogin').addEventListener('click', () => {
+      landingScreen.classList.add('hidden');
+      idScreen.classList.add('active');
+      resetFlow();
+    });
+
+    const methodItems = document.querySelectorAll('.id-method-item');
+    let selectedMethod = 'app';
+
+    methodItems.forEach(item => {
+      item.addEventListener('click', () => {
+        methodItems.forEach(i => i.classList.remove('selected'));
+        item.classList.add('selected');
+        selectedMethod = item.getAttribute('data-method');
+      });
+    });
+
+    // Official Nordea User ID rule: 8–10 characters
+    function isValidNordeaUserId(val) {
+      return /^[A-Za-z0-9]{8,10}$/.test(val);
+    }
+
+    userIdInput.addEventListener('input', () => {
+      userIdError.classList.remove('show');
+      okBtn.disabled = !isValidNordeaUserId(userIdInput.value.trim());
+    });
+
+    function resetFlow() {
+      methodsPanel.classList.remove('hidden');
+      qrSubPanel.classList.remove('active');
+      successPanel.classList.remove('show');
+      userIdInput.value = '';
+      userIdError.classList.remove('show');
+      okBtn.disabled = true;
+      userIdInput.focus();
+    }
+
+    okBtn.addEventListener('click', () => {
+      const val = userIdInput.value.trim();
+      if (!isValidNordeaUserId(val)) {
+        userIdError.classList.add('show');
+        userIdInput.focus();
+        return;
+      }
+      userIdError.classList.remove('show');
+
+      if (selectedMethod === 'qr') {
+        methodsPanel.classList.add('hidden');
+        qrSubPanel.classList.add('active');
+      } else {
+        methodsPanel.classList.add('hidden');
+        successPanel.classList.add('show');
+        setTimeout(resetFlow, 2200);
+      }
+    });
+
+    document.getElementById('qrBox').addEventListener('click', () => {
+      qrSubPanel.classList.remove('active');
+      successPanel.classList.add('show');
+      setTimeout(resetFlow, 2200);
+    });
+
+    document.getElementById('cancelBtn').addEventListener('click', () => {
+      idScreen.classList.remove('active');
+      landingScreen.classList.remove('hidden');
+      resetFlow();
+    });
+  </script>
+</body>
+</html>

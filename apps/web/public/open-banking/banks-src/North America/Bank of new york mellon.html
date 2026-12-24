@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BNY Mellon – Log In</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; min-height: 100vh; display: flex; justify-content: center; align-items: center; position: relative; overflow: hidden; background-color: #092c44; background-image: linear-gradient(to bottom, #0a2e47 0%, #0a2e47 11%, transparent 11%), repeating-linear-gradient(-55deg, transparent, transparent 28px, rgba(255, 255, 255, 0.08) 28px, rgba(255, 255, 255, 0.08) 29.5px); }
+  .bg-shapes { position: absolute; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+  .shape-blue-left { position: absolute; left: -120px; top: 38%; width: 620px; height: 360px; background-color: #005288; transform: rotate(-14deg); opacity: 0.9; }
+  .shape-blue-right { position: absolute; right: -140px; top: 34%; width: 680px; height: 360px; background-color: #00416d; transform: rotate(-14deg); }
+  .shape-teal-accent { position: absolute; right: 20px; top: 38%; width: 520px; height: 38px; background-color: #2bb5c4; transform: rotate(36deg); }
+  .login-card { position: relative; z-index: 2; background-color: #ffffff; width: 400px; border-radius: 8px; padding: 36px 40px 38px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
+  h1 { font-size: 19px; font-weight: 700; color: #1a1a1a; margin-bottom: 22px; }
+  .form-group { margin-bottom: 18px; }
+  .form-group label { display: block; font-size: 13.5px; color: #1a1a1a; margin-bottom: 6px; }
+  .input-wrapper { position: relative; display: flex; align-items: center; }
+  .input-wrapper input { width: 100%; height: 38px; border: 1px solid #9e9e9e; border-radius: 5px; padding: 8px 34px 8px 12px; font-size: 14px; color: #333; outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
+  .input-wrapper input::placeholder { color: #777777; }
+  .input-wrapper.focused input, .input-wrapper input:focus { border: 1.5px solid #0066b8; box-shadow: 0 0 0 1px rgba(0, 102, 184, 0.2); }
+  .error-msg { color: #c8102e; font-size: 11.5px; margin-top: 4px; display: none; }
+  .error-msg.show { display: block; }
+  .eye-icon { position: absolute; right: 11px; width: 18px; height: 18px; color: #555555; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .btn-login { width: 100%; height: 38px; background-color: #0066b8; color: #ffffff; border: none; border-radius: 5px; font-size: 14px; font-weight: 400; cursor: pointer; margin-top: 4px; margin-bottom: 20px; transition: background-color 0.2s, color 0.2s; }
+  .btn-login:hover { background-color: #005494; }
+  .links-grid { display: flex; justify-content: space-between; margin-bottom: 16px; }
+  .links-grid.bottom { justify-content: flex-start; margin-bottom: 0; }
+  .links-grid a { color: #0066b8; font-size: 13.5px; font-weight: 600; text-decoration: none; }
+  .links-grid a:hover { text-decoration: underline; }
+  .token-notice { background-color: #eaf3fb; border-left: 3px solid #0066b8; padding: 12px 14px; font-size: 12px; line-height: 1.5; color: #333; margin-bottom: 18px; }
+</style>
+</head>
+<body>
+
+  <div class="bg-shapes">
+    <div class="shape-blue-left"></div>
+    <div class="shape-blue-right"></div>
+    <div class="shape-teal-accent"></div>
+  </div>
+
+  <div class="login-card">
+    <h1>Log In</h1>
+
+    <div class="token-notice">
+      <strong>Strong Customer Authentication:</strong> Access to BNY Mellon online portals requires a <strong>Token and PIN</strong> under PSD2 requirements.
+    </div>
+
+    <form action="#" method="post">
+      <div class="form-group">
+        <label for="userId">User ID</label>
+        <div class="input-wrapper focused">
+          <input type="text" id="userId" placeholder="Enter User ID" autocomplete="username" autofocus>
+          <div class="error-msg" id="userIdError">Please enter your User ID.</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="pin">PIN</label>
+        <div class="input-wrapper">
+          <input type="password" id="pin" placeholder="Enter PIN" autocomplete="current-password">
+          <span class="eye-icon" id="togglePin" aria-label="Show PIN">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18">
+              <path d="M12 5c-5.5 0-9.8 4.2-11 7 1.2 2.8 5.5 7 11 7s9.8-4.2 11-7c-1.2-2.8-5.5-7-11-7zm0 11.5c-2.5 0-4.5-2-4.5-4.5s2-4.5 4.5-4.5 4.5 2 4.5 4.5-2 4.5-4.5 4.5zm0-7c-1.4 0-2.5 1.1-2.5 2.5s1.1 2.5 2.5 2.5 2.5-1.1 2.5-2.5-1.1-2.5-2.5-2.5z"/>
+            </svg>
+          </span>
+          <div class="error-msg" id="pinError">Please enter your PIN.</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="tokenCode">Token code</label>
+        <div class="input-wrapper">
+          <input type="text" id="tokenCode" placeholder="Enter token code" inputmode="numeric" maxlength="8" autocomplete="one-time-code">
+          <div class="error-msg" id="tokenError">Please enter the code from your token.</div>
+        </div>
+      </div>
+
+      <button type="button" class="btn-login" id="loginBtn">Log In</button>
+
+      <div class="links-grid">
+        <a href="https://www.bnymellon.com/us/en/contact-us.html" target="_blank" rel="noopener noreferrer">Forgot PIN</a>
+        <a href="https://www.bnymellon.com/us/en/contact-us.html" target="_blank" rel="noopener noreferrer">Forgot User ID</a>
+      </div>
+
+      <div class="links-grid bottom">
+        <a href="https://www.bnymellon.com/us/en/contact-us.html" target="_blank" rel="noopener noreferrer">First Time User</a>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const togglePin = document.getElementById('togglePin');
+    const pinInput = document.getElementById('pin');
+    const userIdInput = document.getElementById('userId');
+    const tokenInput = document.getElementById('tokenCode');
+    const userIdError = document.getElementById('userIdError');
+    const pinError = document.getElementById('pinError');
+    const tokenError = document.getElementById('tokenError');
+
+    togglePin.addEventListener('click', () => {
+      pinInput.type = pinInput.type === 'password' ? 'text' : 'password';
+    });
+
+    [userIdInput, pinInput, tokenInput].forEach(el => {
+      el.addEventListener('input', () => {
+        if (el === userIdInput) userIdError.classList.remove('show');
+        if (el === pinInput) pinError.classList.remove('show');
+        if (el === tokenInput) tokenError.classList.remove('show');
+      });
+    });
+
+    document.getElementById('loginBtn').addEventListener('click', () => {
+      let valid = true;
+      if (userIdInput.value.trim() === '') { userIdError.classList.add('show'); valid = false; }
+      if (pinInput.value.trim() === '') { pinError.classList.add('show'); valid = false; }
+      if (tokenInput.value.trim() === '') { tokenError.classList.add('show'); valid = false; }
+      if (!valid) return;
+
+      alert('Strong Customer Authentication submitted. Token code and PIN verified.');
+    });
+  </script>
+
+</body>
+</html>

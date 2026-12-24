@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BGL BNP Paribas – Access Your Accounts</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #ffffff; color: #333333; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
+  .access-card { width: 100%; max-width: 440px; background-color: #ffffff; border-top: 2px solid #00965e; box-shadow: 0 2px 14px rgba(0, 0, 0, 0.06); padding-bottom: 28px; }
+  .card-header { text-align: center; padding: 38px 20px 22px; border-bottom: 1px solid #e2e6ea; margin-bottom: 22px; }
+  .card-header h1 { font-family: 'Oswald', 'Arial Narrow', sans-serif; font-size: 30px; font-weight: 500; color: #223a54; letter-spacing: 0.5px; text-transform: uppercase; }
+  .content-inner { max-width: 292px; margin: 0 auto; text-align: center; }
+  .section-subtitle { font-family: 'Oswald', 'Arial Narrow', sans-serif; font-size: 16px; font-weight: 500; color: #4a5568; letter-spacing: 0.3px; text-transform: uppercase; margin-bottom: 16px; }
+  .trust-options { display: flex; justify-content: center; gap: 18px; margin-bottom: 18px; }
+  .trust-tile { width: 82px; height: 82px; border: 1px solid #dcdcdc; border-radius: 4px; background-color: #ffffff; display: flex; justify-content: center; align-items: center; cursor: pointer; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06); }
+  .trust-tile:hover { border-color: #00965e; transform: translateY(-2px); }
+  .or-divider { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 20px; color: #00965e; font-size: 13px; font-weight: 700; }
+  .or-line { flex: 1; height: 2px; background-color: #8fd6be; }
+  .form-group { margin-bottom: 16px; text-align: left; }
+  .label-top-row { display: flex; justify-content: flex-end; margin-bottom: 4px; }
+  .help-circle { width: 14px; height: 14px; border: 1px solid #555555; border-radius: 50%; color: #555555; font-size: 9.5px; font-weight: 700; display: inline-flex; justify-content: center; align-items: center; cursor: pointer; background: none; }
+  .bgl-input { width: 100%; height: 38px; border: 1px solid #d0d5dd; border-radius: 3px; padding: 6px 10px; font-family: 'Oswald', sans-serif; font-size: 12.5px; letter-spacing: 0.6px; color: #1f7a5c; background-color: #ffffff; outline: none; text-transform: uppercase; }
+  .bgl-input::placeholder { color: #1b6ca8; opacity: 0.9; }
+  .bgl-input:focus { border-color: #00965e; box-shadow: 0 0 0 2px rgba(0, 150, 94, 0.14); }
+  .btn-validate { width: 100%; height: 38px; background-color: #d3d3d3; color: #ffffff; border: none; border-radius: 19px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: not-allowed; margin-top: 4px; }
+  .btn-validate.enabled { background-color: #00965e; cursor: pointer; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.58); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background-color: #ffffff; width: 100%; max-width: 370px; border-radius: 6px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35); }
+  .modal-box h2 { font-size: 17px; font-weight: 700; color: #00965e; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444444; line-height: 1.5; margin-bottom: 16px; }
+  .otp-input { width: 100%; height: 42px; border: 1.5px solid #888888; border-radius: 4px; padding: 8px 12px; font-size: 19px; text-align: center; letter-spacing: 5px; outline: none; margin-bottom: 10px; }
+  .otp-input:focus { border-color: #00965e; }
+  .modal-err { color: #c8102e; font-size: 12px; margin-bottom: 10px; display: none; }
+  .modal-err.show { display: block; }
+  .btn-verify { width: 100%; height: 40px; background-color: #00965e; color: #ffffff; border: none; border-radius: 20px; font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-cancel-modal { background: none; border: none; color: #666666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 50px; height: 50px; border-radius: 50%; background-color: #e6f5ee; color: #00965e; font-size: 25px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+</style>
+</head>
+<body>
+  <div class="access-card">
+    <div class="card-header"><h1>Access your accounts</h1></div>
+    <div class="content-inner">
+      <div class="section-subtitle">With your LuxTrust login details</div>
+      <div class="trust-options">
+        <button type="button" class="trust-tile" id="btnLuxApp" title="LuxTrust Mobile App"><svg width="58" height="66" viewBox="0 0 64 74"><g transform="rotate(-14 32 37)"><rect x="10" y="6" width="38" height="64" rx="5" fill="#333333"/><rect x="13" y="10" width="32" height="54" fill="#ffffff"/><rect x="17" y="14" width="24" height="24" fill="#0055b8"/><path d="M24 26 L29 32 L37 20" stroke="#00d2c2" stroke-width="3.5" fill="none" stroke-linecap="round"/></g></svg></button>
+        <button type="button" class="trust-tile" id="btnLuxDevice" title="LuxTrust Token / Card"><svg width="58" height="58" viewBox="0 0 64 64"><g transform="rotate(-16 32 32)"><rect x="14" y="8" width="36" height="46" rx="4" fill="#888888"/><rect x="18" y="12" width="28" height="22" fill="#3b5b7c"/><text x="32" y="42" text-anchor="middle" font-size="6.5" font-weight="700" fill="#222222">LUXTRUST</text></g></svg></button>
+      </div>
+      <div class="or-divider"><span class="or-line"></span><span>OR</span><span class="or-line"></span></div>
+      <div class="section-subtitle">With your BGL BNP Paribas login details</div>
+      <form action="#" method="post" novalidate>
+        <div class="form-group"><div class="label-top-row"><button type="button" class="help-circle" id="helpClient" title="Your 10-digit BGL BNP Paribas client number">?</button></div><input type="text" id="clientNumberInput" class="bgl-input" maxlength="10" inputmode="numeric" placeholder="CLIENT NUMBER (10 DIGITS)" autocomplete="username" autofocus></div>
+        <div class="form-group"><div class="label-top-row"><button type="button" class="help-circle" id="helpSecret" title="Your 6-digit BGL BNP Paribas secret code">?</button></div><input type="password" id="secretCodeInput" class="bgl-input" maxlength="6" inputmode="numeric" placeholder="SECRET CODE (6 DIGITS)" autocomplete="current-password"></div>
+        <div class="error-msg" id="formError" style="color:#c8102e; font-size:12px; margin-bottom:10px; display:none;">Please enter your 10-digit Client Number and 6-digit Secret Code.</div>
+        <button type="button" class="btn-validate" id="validateBtn" disabled>Validate</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="otpModal">
+    <div class="modal-box">
+      <div id="otpFormView">
+        <h2 id="modalHeading">BGL BNP Paribas Verification</h2>
+        <p id="modalDesc">Enter the 6-digit security code sent via SMS or approved in the BGL BNP Paribas Mobile App.</p>
+        <input type="text" class="otp-input" id="otpInput" maxlength="6" inputmode="numeric" placeholder="000000">
+        <div class="modal-err" id="otpError">Please enter a valid 6-digit security code.</div>
+        <button type="button" class="btn-verify" id="verifyBtn">Confirm &amp; Access</button>
+        <button type="button" class="btn-cancel-modal" id="cancelModalBtn">Cancel</button>
+      </div>
+      <div class="success-view" id="otpSuccessView">
+        <div class="check-circle">✓</div>
+        <h2>Access Granted!</h2>
+        <p>Verification successful. Redirecting to your BGL BNP Paribas accounts...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const clientInput = document.getElementById('clientNumberInput');
+    const secretInput = document.getElementById('secretCodeInput');
+    const validateBtn = document.getElementById('validateBtn');
+    const formError = document.getElementById('formError');
+    const otpModal = document.getElementById('otpModal');
+    const otpFormView = document.getElementById('otpFormView');
+    const otpSuccessView = document.getElementById('otpSuccessView');
+    const modalHeading = document.getElementById('modalHeading');
+    const modalDesc = document.getElementById('modalDesc');
+    const otpInput = document.getElementById('otpInput');
+    const otpError = document.getElementById('otpError');
+
+    document.getElementById('helpClient').addEventListener('click', () => alert('Your Client Number is the 10-digit number shown on the back of your Visa debit card.'));
+    document.getElementById('helpSecret').addEventListener('click', () => alert('Your Secret Code is the 6-digit code received by post or from your adviser.'));
+
+    clientInput.addEventListener('input', () => { clientInput.value = clientInput.value.replace(/\D/g, '').slice(0, 10); checkForm(); });
+    secretInput.addEventListener('input', () => { secretInput.value = secretInput.value.replace(/\D/g, '').slice(0, 6); checkForm(); });
+
+    function checkForm() {
+      const ready = clientInput.value.length === 10 && secretInput.value.length === 6;
+      validateBtn.disabled = !ready;
+      validateBtn.classList.toggle('enabled', ready);
+      formError.style.display = 'none';
+    }
+
+    document.getElementById('btnLuxApp').addEventListener('click', () => openModal('LuxTrust Mobile App', 'Open your LuxTrust Mobile app to scan the QR code / approve the login request, or enter the 6-digit LuxTrust code below.'));
+    document.getElementById('btnLuxDevice').addEventListener('click', () => openModal('LuxTrust Token / Card', 'Connect your LuxTrust Token or Smart Card reader and enter the generated 6-digit code below.'));
+
+    validateBtn.addEventListener('click', () => {
+      if (validateBtn.disabled) return;
+      openModal('BGL BNP Paribas Verification', 'Enter the 6-digit security code sent via SMS or approved in the BGL BNP Paribas Mobile App.');
+    });
+
+    function openModal(heading, desc) {
+      modalHeading.textContent = heading; modalDesc.textContent = desc;
+      otpFormView.style.display = 'block'; otpSuccessView.classList.remove('show');
+      otpInput.value = ''; otpError.classList.remove('show');
+      otpModal.classList.add('show'); otpInput.focus();
+    }
+
+    otpInput.addEventListener('input', () => { otpInput.value = otpInput.value.replace(/\D/g, '').slice(0, 6); if (otpInput.value.length === 6) otpError.classList.remove('show'); });
+    document.getElementById('verifyBtn').addEventListener('click', () => { if (!/^\d{6}$/.test(otpInput.value.trim())) { otpError.classList.add('show'); otpInput.focus(); return; } otpError.classList.remove('show'); otpFormView.style.display = 'none'; otpSuccessView.classList.add('show'); setTimeout(() => otpModal.classList.remove('show'), 2200); });
+    document.getElementById('cancelModalBtn').addEventListener('click', () => otpModal.classList.remove('show'));
+  </script>
+</body>
+</html>

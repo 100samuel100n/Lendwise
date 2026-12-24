@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AL Sydbank tidl. Arbejdernes Landsbank – MitID Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f0f2f5; color: #111; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
+  .login-outer-card { background: #fff; width: 100%; max-width: 345px; border-radius: 10px; padding: 14px; box-shadow: 0 8px 28px rgba(0,0,0,0.12); }
+  .login-inner-box { border: 1px solid #d6dbe1; border-radius: 3px; padding: 20px 16px 16px; display: flex; flex-direction: column; min-height: 468px; }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 16px; }
+  .card-top h1 { font-size: 13px; font-weight: 700; line-height: 1.45; max-width: 190px; }
+  .mitid-logo { display: flex; align-items: center; gap: 3px; font-size: 14px; font-weight: 800; color: #00529b; flex-shrink: 0; }
+  .mitid-dots { display: flex; align-items: center; gap: 2px; }
+  .mitid-dot { width: 7px; height: 7px; border-radius: 50%; background: #00529b; }
+  .mitid-dot.large { width: 13px; height: 13px; }
+  .divider { border: none; border-top: 1px solid #e2e5e9; margin-bottom: 16px; }
+  .label-row { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; }
+  .label-row label { font-size: 11px; font-weight: 700; color: #333; letter-spacing: 0.4px; }
+  .help-icon { width: 15px; height: 15px; border: 1.5px solid #333; border-radius: 50%; font-size: 10.5px; font-weight: 700; display: inline-flex; justify-content: center; align-items: center; }
+  .input-wrapper { position: relative; display: flex; align-items: center; border: 1.5px solid #00529b; border-radius: 3px; background: #eef6fb; height: 44px; padding: 0 10px; margin-bottom: 14px; }
+  .input-wrapper input { width: 100%; height: 100%; border: none; outline: none; background: transparent; font-family: inherit; font-size: 14.5px; color: #111; padding-right: 46px; }
+  .hide-toggle { position: absolute; right: 10px; background: none; border: none; font-family: inherit; font-size: 13px; font-weight: 600; color: #222; cursor: pointer; padding: 4px; }
+  .btn-continue { width: 100%; height: 42px; background: #d3d3d3; color: #fff; border: none; border-radius: 3px; font-family: inherit; font-size: 12px; font-weight: 700; letter-spacing: 0.5px; display: flex; justify-content: space-between; align-items: center; padding: 0 14px; cursor: not-allowed; margin-bottom: 14px; }
+  .btn-continue.enabled { background: #00529b; cursor: pointer; }
+  .arrow-icon { width: 17px; height: 17px; stroke: currentColor; stroke-width: 2.2; fill: none; }
+  .lost-link { display: inline-flex; align-items: center; gap: 7px; color: #00529b; font-size: 13px; font-weight: 600; text-decoration: none; margin-bottom: 20px; }
+  .lost-link:hover { text-decoration: underline; }
+  .info-circle-blue { width: 17px; height: 17px; border: 1.5px solid #00529b; border-radius: 50%; color: #00529b; font-size: 11.5px; font-weight: 700; display: inline-flex; justify-content: center; align-items: center; }
+  .spacer { flex: 1; }
+  .remember-row { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 16px; }
+  .remember-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: #002b54; cursor: pointer; margin-top: 2px; }
+  .remember-row label { font-size: 12.5px; font-weight: 700; color: #002b54; line-height: 1.4; cursor: pointer; }
+  .card-footer { border-top: 1px solid #e2e5e9; padding-top: 12px; display: flex; gap: 28px; }
+  .footer-link { background: none; border: none; font-family: inherit; font-size: 13px; font-weight: 700; color: #002b54; cursor: pointer; padding: 0; }
+  .footer-link:hover { text-decoration: underline; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background: #fff; width: 100%; max-width: 350px; border-radius: 10px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0,0,0,0.4); }
+  .mitid-modal-header { display: flex; justify-content: center; align-items: center; gap: 4px; font-size: 18px; font-weight: 800; color: #00529b; margin-bottom: 10px; }
+  .modal-box h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444; line-height: 1.5; margin-bottom: 14px; }
+  .approval-context { background: #eef6fb; border-left: 3px solid #00529b; padding: 10px 12px; font-size: 12.5px; color: #002b54; text-align: left; margin-bottom: 16px; }
+  .modal-input { width: 100%; height: 44px; border: 1.5px solid #888; border-radius: 6px; padding: 8px 12px; font-size: 18px; text-align: center; letter-spacing: 5px; outline: none; margin-bottom: 10px; }
+  .modal-err { color: #c8102e; font-size: 12px; margin-bottom: 10px; display: none; }
+  .modal-err.show { display: block; }
+  .btn-approve { width: 100%; height: 42px; background: #00529b; color: #fff; border: none; border-radius: 6px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-cancel-modal { background: none; border: none; color: #666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 54px; height: 54px; border-radius: 50%; background: #e6f7ee; color: #0f8a3c; font-size: 28px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+</style>
+</head>
+<body>
+  <div class="login-outer-card">
+    <div class="login-inner-box">
+      <div class="card-top">
+        <h1>Log on at AL Sydbank tidl. Arbejdernes Landsbank</h1>
+        <div class="mitid-logo">Mit <span class="mitid-dots"><span class="mitid-dot large"></span><span class="mitid-dot"></span><span class="mitid-dot"></span></span> D</div>
+      </div>
+      <hr class="divider">
+      <div class="label-row"><label for="userIdInput">USER ID</label><span class="help-icon" title="Where to find your USER ID">?</span></div>
+      <div class="input-wrapper" id="inputWrapper">
+        <input type="text" id="userIdInput" autocomplete="username" autofocus>
+        <button type="button" class="hide-toggle" id="hideToggleBtn">Hide</button>
+      </div>
+      <button type="button" class="btn-continue" id="continueBtn" disabled><span>CONTINUE</span><svg class="arrow-icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+      <a href="https://www.sydbank.dk/hjaelp" target="_blank" rel="noopener noreferrer" class="lost-link"><span class="info-circle-blue">i</span> Lost user ID?</a>
+      <div class="spacer"></div>
+      <div class="remember-row">
+        <input type="checkbox" id="rememberCheck">
+        <label for="rememberCheck">Remember me at AL Sydbank tidl. Arbejdernes Landsbank</label>
+      </div>
+      <div class="card-footer">
+        <button type="button" class="footer-link" id="cancelBtn">Cancel</button>
+        <a href="https://www.sydbank.dk/hjaelp" target="_blank" rel="noopener noreferrer" class="footer-link" style="text-decoration:none;">Help</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="mitidModal">
+    <div class="modal-box">
+      <div id="mitidFormView">
+        <div class="mitid-modal-header">Mit <span class="mitid-dots"><span class="mitid-dot large"></span><span class="mitid-dot"></span><span class="mitid-dot"></span></span> D</div>
+        <h3>Approve with MitID app</h3>
+        <p>A login request has been sent to your MitID app. Enter your PIN to approve.</p>
+        <div class="approval-context"><strong>You are approving:</strong> Log on at AL Sydbank tidl. Arbejdernes Landsbank</div>
+        <input type="password" class="modal-input" id="mitidPinInput" maxlength="6" inputmode="numeric" placeholder="PIN">
+        <div class="modal-err" id="mitidError">Enter your 4–6 digit MitID PIN code.</div>
+        <button type="button" class="btn-approve" id="approveBtn">Approve</button>
+        <button type="button" class="btn-cancel-modal" id="cancelModalBtn">Cancel</button>
+      </div>
+      <div class="success-view" id="mitidSuccessView"><div class="check-circle">✓</div><h3>Logged on!</h3><p>MitID approved. Redirecting to AL Sydbank tidl. Arbejdernes Landsbank Netbank...</p></div>
+    </div>
+  </div>
+
+  <script>
+    const userIdInput = document.getElementById('userIdInput');
+    const hideToggleBtn = document.getElementById('hideToggleBtn');
+    const continueBtn = document.getElementById('continueBtn');
+    const rememberCheck = document.getElementById('rememberCheck');
+    const mitidModal = document.getElementById('mitidModal');
+    const mitidFormView = document.getElementById('mitidFormView');
+    const mitidSuccessView = document.getElementById('mitidSuccessView');
+    const mitidPinInput = document.getElementById('mitidPinInput');
+    const mitidError = document.getElementById('mitidError');
+
+    let isHidden = false;
+
+    hideToggleBtn.addEventListener('click', () => {
+      isHidden = !isHidden;
+      userIdInput.type = isHidden ? 'password' : 'text';
+      hideToggleBtn.textContent = isHidden ? 'Show' : 'Hide';
+      userIdInput.focus();
+    });
+
+    userIdInput.addEventListener('input', () => {
+      const hasVal = userIdInput.value.trim().length > 0;
+      continueBtn.disabled = !hasVal;
+      continueBtn.classList.toggle('enabled', hasVal);
+    });
+
+    userIdInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !continueBtn.disabled) { e.preventDefault(); continueBtn.click(); }
+    });
+
+    continueBtn.addEventListener('click', () => {
+      if (userIdInput.value.trim() === '') return;
+      mitidFormView.style.display = 'block';
+      mitidSuccessView.classList.remove('show');
+      mitidPinInput.value = '';
+      mitidError.classList.remove('show');
+      mitidModal.classList.add('show');
+      mitidPinInput.focus();
+    });
+
+    mitidPinInput.addEventListener('input', () => {
+      mitidPinInput.value = mitidPinInput.value.replace(/\D/g, '');
+      if (mitidPinInput.value.length >= 4) mitidError.classList.remove('show');
+    });
+
+    document.getElementById('approveBtn').addEventListener('click', () => {
+      if (!/^\d{4,6}$/.test(mitidPinInput.value.trim())) { mitidError.classList.add('show'); mitidPinInput.focus(); return; }
+      mitidError.classList.remove('show');
+      mitidFormView.style.display = 'none';
+      mitidSuccessView.classList.add('show');
+      setTimeout(() => mitidModal.classList.remove('show'), 2200);
+    });
+
+    document.getElementById('cancelModalBtn').addEventListener('click', () => mitidModal.classList.remove('show'));
+    document.getElementById('cancelBtn').addEventListener('click', () => {
+      userIdInput.value = ''; userIdInput.type = 'text'; isHidden = false;
+      hideToggleBtn.textContent = 'Hide'; continueBtn.disabled = true;
+      continueBtn.classList.remove('enabled'); rememberCheck.checked = false; userIdInput.focus();
+    });
+  </script>
+</body>
+</html>

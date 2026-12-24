@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Swedbank – Log in</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #ffffff; color: #1a1a1a; min-height: 100vh; padding: 30px 16px; display: flex; justify-content: center; align-items: flex-start; }
+  .login-card { background-color: #fef7f8; width: 100%; max-width: 1280px; border-radius: 8px; padding: 28px 40px 34px; border: 1px solid #f5e6e8; }
+  h1 { font-size: 26px; font-weight: 700; color: #e85d04; margin-bottom: 6px; }
+  .subtitle { font-size: 15px; color: #333333; margin-bottom: 22px; }
+  .tool-pills { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; }
+  .tool-pill { background-color: #f0e4e7; color: #333333; border: none; border-radius: 10px; padding: 12px 20px; font-family: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; transition: background-color 0.15s, color 0.15s; }
+  .tool-pill:hover { background-color: #e6d6da; }
+  .tool-pill.active { background-color: #ffcb1f; color: #1a1a1a; font-weight: 700; }
+  .tool-instruction { font-size: 14px; color: #333333; margin-bottom: 20px; }
+  .tool-instruction a { color: #00529b; text-decoration: underline; font-weight: 600; }
+  .tool-instruction a:hover { color: #003a70; }
+  .form-row { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .field-group { display: flex; align-items: center; gap: 12px; }
+  .field-group label { font-size: 14px; font-weight: 700; color: #1a1a1a; white-space: nowrap; }
+  .user-id-input { width: 160px; height: 44px; border: 1.5px solid #00529b; border-radius: 6px; padding: 8px 12px; font-size: 15px; color: #1a1a1a; outline: none; background-color: #ffffff; }
+  .user-id-input:focus { box-shadow: 0 0 0 2px rgba(0, 82, 155, 0.2); }
+  .phone-input { width: 155px; height: 44px; border: 1px solid #888888; border-radius: 6px; padding: 8px 12px; font-size: 15px; color: #1a1a1a; outline: none; background-color: #ffffff; }
+  .phone-input:focus { border-color: #00529b; box-shadow: 0 0 0 2px rgba(0, 82, 155, 0.15); }
+  .country-code { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: #1a1a1a; cursor: pointer; user-select: none; }
+  .flag-circle { width: 20px; height: 20px; border-radius: 50%; background: linear-gradient(180deg, #fdb913 0%, #fdb913 33%, #006a44 33%, #006a44 66%, #c1272d 66%, #c1272d 100%); border: 1px solid #ccc; display: inline-block; }
+  .caret-down { width: 10px; height: 10px; border-right: 1.5px solid #333; border-bottom: 1.5px solid #333; transform: rotate(45deg); margin-top: -3px; }
+  .remember-row { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: #1a1a1a; cursor: pointer; user-select: none; }
+  .remember-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: #e85d04; cursor: pointer; }
+  .btn-login { background-color: #ffb38a; color: #ffffff; border: none; border-radius: 24px; padding: 12px 30px; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; transition: background-color 0.2s; margin-left: 10px; }
+  .btn-login:hover { background-color: #ff9966; }
+  .btn-login.enabled { background-color: #e85d04; }
+  .btn-login.enabled:hover { background-color: #cc4e00; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background-color: #ffffff; width: 100%; max-width: 360px; border-radius: 10px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.3); }
+  .modal-box h2 { font-size: 18px; font-weight: 700; color: #e85d04; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444444; line-height: 1.5; margin-bottom: 16px; }
+  .modal-input { width: 100%; height: 42px; border: 1px solid #888888; border-radius: 6px; padding: 8px 12px; font-size: 15px; text-align: center; letter-spacing: 2px; outline: none; margin-bottom: 12px; }
+  .modal-input:focus { border-color: #00529b; }
+  .modal-err { color: #c8102e; font-size: 12px; margin-bottom: 10px; display: none; }
+  .modal-err.show { display: block; }
+  .btn-modal { width: 100%; height: 42px; background-color: #e85d04; color: #ffffff; border: none; border-radius: 21px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-modal:hover { background-color: #cc4e00; }
+  .btn-cancel { background: none; border: none; color: #666666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; }
+  .success-view.show { display: block; }
+  .check-circle { width: 50px; height: 50px; border-radius: 50%; background-color: #e6f7ee; color: #0f8a3c; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+  @media (max-width: 700px) { .login-card { padding: 20px; } .form-row { flex-direction: column; align-items: flex-start; gap: 14px; } .btn-login { margin-left: 0; } }
+</style>
+</head>
+<body>
+
+  <div class="login-card">
+    <h1>Log in</h1>
+    <p class="subtitle">Select authentication tool</p>
+
+    <div class="tool-pills" role="tablist">
+      <button type="button" class="tool-pill active" data-tool="biometrics">Biometrics/PIN</button>
+      <button type="button" class="tool-pill" data-tool="smartid">Smart-ID</button>
+      <button type="button" class="tool-pill" data-tool="mobileid">Mobile-ID</button>
+      <button type="button" class="tool-pill" data-tool="pincalc">PIN-calculator</button>
+      <button type="button" class="tool-pill" data-tool="idcard">ID-card</button>
+    </div>
+
+    <p class="tool-instruction" id="bioInstruction">
+      Log in with biometrics or PIN code. To start, enable them in Swedbank app first. <a href="https://www.swedbank.lt" target="_blank" rel="noopener noreferrer">More</a>
+    </p>
+
+    <div class="form-row">
+      <div class="field-group">
+        <label for="userId">User ID</label>
+        <input type="text" id="userId" class="user-id-input" autocomplete="username" autofocus>
+      </div>
+
+      <div class="field-group" id="phoneGroup" style="display: none;">
+        <label>Phone number</label>
+        <span class="country-code">
+          <span class="flag-circle"></span>
+          +370
+          <span class="caret-down"></span>
+        </span>
+        <input type="tel" id="phoneInput" class="phone-input" placeholder="">
+      </div>
+
+      <label class="remember-row" id="rememberRow">
+        <input type="checkbox" id="rememberCheck" checked>
+        Remember me
+      </label>
+
+      <button type="button" class="btn-login" id="loginBtn">Log in</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="authModal">
+    <div class="modal-box">
+      <div id="modalFormView">
+        <h2 id="modalTitle">Confirm Login</h2>
+        <p id="modalDesc">Please confirm the login request.</p>
+        <input type="text" class="modal-input" id="modalCodeInput" maxlength="8" placeholder="Enter code">
+        <div class="modal-err" id="modalError">Please enter the verification code.</div>
+        <button type="button" class="btn-modal" id="verifyModalBtn">Confirm</button>
+        <button type="button" class="btn-cancel" id="cancelModalBtn">Cancel</button>
+      </div>
+      <div class="success-view" id="modalSuccessView">
+        <div class="check-circle">✓</div>
+        <h2>Logged in!</h2>
+        <p>Authentication successful. Redirecting to Swedbank Internet Bank...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const toolPills = document.querySelectorAll('.tool-pill');
+    const bioInstruction = document.getElementById('bioInstruction');
+    const phoneGroup = document.getElementById('phoneGroup');
+    const rememberRow = document.getElementById('rememberRow');
+    const phoneInput = document.getElementById('phoneInput');
+    const userIdInput = document.getElementById('userId');
+    const loginBtn = document.getElementById('loginBtn');
+
+    const authModal = document.getElementById('authModal');
+    const modalFormView = document.getElementById('modalFormView');
+    const modalSuccessView = document.getElementById('modalSuccessView');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalDesc = document.getElementById('modalDesc');
+    const modalCodeInput = document.getElementById('modalCodeInput');
+    const modalError = document.getElementById('modalError');
+
+    let currentTool = 'biometrics';
+
+    const toolConfig = {
+      biometrics: {
+        title: 'Biometrics / PIN',
+        desc: 'Open the Swedbank app on your phone and confirm the login using your fingerprint, face recognition, or app PIN code (5–8 digits).',
+        placeholder: 'App PIN (5–8 digits)'
+      },
+      smartid: {
+        title: 'Smart-ID',
+        desc: 'A Smart-ID request has been sent to your mobile app. Enter your Smart-ID PIN1 code to confirm login.',
+        placeholder: 'Smart-ID PIN1'
+      },
+      mobileid: {
+        title: 'Mobile-ID',
+        desc: 'A Mobile-ID verification request has been sent to your phone number. Enter your Mobile-ID PIN1 code.',
+        placeholder: 'Mobile-ID PIN1'
+      },
+      pincalc: {
+        title: 'PIN-calculator',
+        desc: 'Enter the challenge code shown on your PIN-calculator and type the generated response code below.',
+        placeholder: 'Response code'
+      },
+      idcard: {
+        title: 'ID-card',
+        desc: 'Ensure your ID-card is inserted in the card reader and enter your PIN1 code to authenticate.',
+        placeholder: 'PIN1 code'
+      }
+    };
+
+    toolPills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        toolPills.forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        currentTool = pill.getAttribute('data-tool');
+        bioInstruction.style.display = (currentTool === 'biometrics') ? 'block' : 'none';
+        phoneGroup.style.display = (currentTool === 'mobileid') ? 'inline-flex' : 'none';
+        rememberRow.style.display = (currentTool === 'biometrics') ? 'inline-flex' : 'none';
+        userIdInput.focus();
+      });
+    });
+
+    loginBtn.addEventListener('click', () => {
+      const userId = userIdInput.value.trim();
+      if (userId === '') {
+        userIdInput.focus();
+        userIdInput.style.borderColor = '#c8102e';
+        return;
+      }
+      userIdInput.style.borderColor = '#00529b';
+
+      if (currentTool === 'mobileid' && phoneInput.value.trim() === '') {
+        phoneInput.focus();
+        phoneInput.style.borderColor = '#c8102e';
+        return;
+      }
+      phoneInput.style.borderColor = '#888888';
+
+      const cfg = toolConfig[currentTool];
+      modalTitle.textContent = cfg.title;
+      modalDesc.textContent = cfg.desc;
+      modalCodeInput.placeholder = cfg.placeholder;
+      modalCodeInput.value = '';
+      modalError.classList.remove('show');
+      modalFormView.style.display = 'block';
+      modalSuccessView.classList.remove('show');
+      authModal.classList.add('show');
+      modalCodeInput.focus();
+    });
+
+    document.getElementById('verifyModalBtn').addEventListener('click', () => {
+      const val = modalCodeInput.value.trim();
+      // Official Swedbank PIN rule: 5-8 digits for app PIN [citation:6]
+      if (currentTool === 'biometrics' && (val.length < 5 || val.length > 8)) {
+        modalError.textContent = 'App PIN must be 5–8 digits.';
+        modalError.classList.add('show');
+        modalCodeInput.focus();
+        return;
+      }
+      if (val.length < 4) {
+        modalError.classList.add('show');
+        modalCodeInput.focus();
+        return;
+      }
+      modalError.classList.remove('show');
+      modalFormView.style.display = 'none';
+      modalSuccessView.classList.add('show');
+      setTimeout(() => authModal.classList.remove('show'), 2200);
+    });
+
+    document.getElementById('cancelModalBtn').addEventListener('click', () => {
+      authModal.classList.remove('show');
+    });
+
+    userIdInput.addEventListener('input', () => userIdInput.style.borderColor = '#00529b');
+    phoneInput.addEventListener('input', () => phoneInput.style.borderColor = '#888888');
+  </script>
+
+</body>
+</html>

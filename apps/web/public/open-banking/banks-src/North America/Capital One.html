@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Capital One Sign In</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #f4f5f7; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; color: #1a1a1a; }
+  .card { background-color: #ffffff; width: 360px; border: 1px solid #dcdcdc; border-radius: 6px; padding: 26px 30px 34px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04); }
+  .logo-container { display: flex; flex-direction: column; align-items: center; margin-bottom: 18px; }
+  .logo { width: 200px; height: auto; margin-bottom: 12px; }
+  h1 { font-size: 18px; font-weight: 400; color: #1a1a1a; }
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 12.5px; font-weight: 700; color: #1a1a1a; margin-bottom: 6px; }
+  .input-wrapper { position: relative; display: flex; align-items: center; }
+  .input-wrapper input { width: 100%; height: 42px; border: 1px solid #555555; border-radius: 5px; padding: 8px 38px 8px 38px; font-size: 15px; outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
+  .input-wrapper input:focus { border-color: #0067b8; box-shadow: 0 0 0 2px rgba(0, 103, 184, 0.15); }
+  .input-icon-left { position: absolute; left: 12px; width: 18px; height: 18px; color: #1a1a1a; pointer-events: none; }
+  .input-icon-right { position: absolute; right: 12px; width: 20px; height: 20px; color: #1a1a1a; cursor: pointer; background: none; border: none; display: flex; align-items: center; justify-content: center; }
+  .error-msg { color: #c8102e; font-size: 11.5px; margin-top: 4px; display: none; }
+  .error-msg.show { display: block; }
+  .checkbox-row { display: flex; align-items: center; gap: 10px; margin: 18px 0 22px; }
+  .checkbox-row input[type="checkbox"] { width: 18px; height: 18px; border: 1.5px solid #555555; border-radius: 3px; accent-color: #0067b8; cursor: pointer; }
+  .checkbox-row label { font-size: 14px; color: #1a1a1a; cursor: pointer; }
+  .btn-signin { width: 100%; background-color: #0067b8; color: #ffffff; border: none; border-radius: 5px; padding: 11px; font-size: 15px; font-weight: 700; cursor: pointer; transition: background-color 0.2s; margin-bottom: 22px; }
+  .btn-signin:hover { background-color: #005a9e; }
+  .passkey-box { border: 1px solid #cccccc; border-radius: 4px; padding: 16px 16px 18px; margin-bottom: 24px; }
+  .passkey-box h2 { font-size: 13px; font-weight: 700; color: #1a1a1a; margin-bottom: 12px; }
+  .passkey-content { display: flex; align-items: flex-start; gap: 14px; }
+  .passkey-icons { display: flex; align-items: center; gap: 4px; flex-shrink: 0; color: #0067b8; margin-top: 2px; }
+  .passkey-text p { font-size: 12.5px; line-height: 1.45; color: #333333; margin-bottom: 10px; }
+  .passkey-text a { color: #0067b8; font-size: 12.5px; font-weight: 600; text-decoration: none; }
+  .passkey-text a:hover { text-decoration: underline; }
+  .bottom-links { display: flex; flex-direction: column; gap: 14px; }
+  .bottom-links a { color: #0067b8; font-size: 14px; font-weight: 600; text-decoration: none; }
+  .bottom-links a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="logo-container">
+      <svg class="logo" viewBox="0 0 240 75" xmlns="http://www.w3.org/2000/svg">
+        <path d="M 20 34 C 70 8, 150 8, 195 26 C 165 18, 110 20, 75 34 C 105 26, 145 26, 168 38 C 140 36, 95 42, 80 58 C 72 50, 45 42, 20 34 Z" fill="#c8102e"/>
+        <text x="12" y="48" font-family="'Open Sans', sans-serif" font-weight="800" font-size="27" fill="#004977" letter-spacing="-1">Capital</text>
+        <text x="122" y="48" font-family="Georgia, serif" font-weight="700" font-style="italic" font-size="27" fill="#004977" letter-spacing="-0.5">One</text>
+        <text x="222" y="38" font-family="'Open Sans', sans-serif" font-size="6" fill="#004977">®</text>
+      </svg>
+      <h1>Sign In</h1>
+    </div>
+
+    <form action="#" method="post">
+      <div class="form-group">
+        <label for="username">Username</label>
+        <div class="input-wrapper">
+          <svg class="input-icon-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8" r="4"></circle>
+            <path d="M4 20c0-4 4-6 8-6s8 2 8 6"></path>
+          </svg>
+          <input type="text" id="username" name="username" autocomplete="username" autofocus>
+        </div>
+        <div class="error-msg" id="usernameError">Please enter your Username.</div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="input-wrapper">
+          <svg class="input-icon-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="11" width="16" height="10" rx="2" ry="2"></rect>
+            <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+          </svg>
+          <input type="password" id="password" name="password" autocomplete="current-password">
+          <button type="button" class="input-icon-right" id="togglePassword" aria-label="Show password">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+        </div>
+        <div class="error-msg" id="passwordError">Please enter your Password.</div>
+      </div>
+
+      <div class="checkbox-row">
+        <input type="checkbox" id="remember">
+        <label for="remember">Remember Me</label>
+      </div>
+
+      <button type="button" class="btn-signin" id="signinBtn">Sign in</button>
+
+      <div class="passkey-box">
+        <h2>Go passwordless with a passkey</h2>
+        <div class="passkey-content">
+          <div class="passkey-icons">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 8V6a2 2 0 0 1 2-2h2"></path>
+              <path d="M4 16v2a2 2 0 0 0 2 2h2"></path>
+              <path d="M16 4h2a2 2 0 0 1 2 2v2"></path>
+              <path d="M16 20h2a2 2 0 0 0 2-2v-2"></path>
+              <circle cx="9" cy="10" r="1"></circle>
+              <circle cx="15" cy="10" r="1"></circle>
+              <path d="M9 15c1.5 1 4.5 1 6 0"></path>
+            </svg>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"></path>
+              <path d="M14 13.12c0 2.38 0 6.38-1 8.88"></path>
+              <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"></path>
+              <path d="M2 12a10 10 0 0 1 18-6"></path>
+              <path d="M2 16h.01"></path>
+              <path d="M21.8 16c.2-2 .131-5.354 0-6"></path>
+              <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"></path>
+              <path d="M8.65 22c.21-.66.45-1.32.57-2"></path>
+              <path d="M9 6.8a6 6 0 0 1 9 5.2v2"></path>
+            </svg>
+          </div>
+          <div class="passkey-text">
+            <p>No more having to remember a password. Use a passkey to sign in using your face or fingerprint.</p>
+            <a href="https://www.capitalone.com/help-center/account-settings/passkey/" target="_blank" rel="noopener noreferrer">Create a passkey</a>
+          </div>
+        </div>
+      </div>
+    </form>
+
+    <div class="bottom-links">
+      <a href="https://www.capitalone.com/help-center/account-settings/" target="_blank" rel="noopener noreferrer">Forgot Username or Password?</a>
+      <a href="https://www.capitalone.com/bank/online-banking/enroll/" target="_blank" rel="noopener noreferrer">Set Up Online Access</a>
+    </div>
+  </div>
+
+  <script>
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('password');
+    const usernameInput = document.getElementById('username');
+    const usernameError = document.getElementById('usernameError');
+    const passwordError = document.getElementById('passwordError');
+
+    togglePassword.addEventListener('click', () => {
+      passwordInput.type = passwordInput.type === 'password' ? 'text' : 'password';
+    });
+
+    usernameInput.addEventListener('input', () => usernameError.classList.remove('show'));
+    passwordInput.addEventListener('input', () => passwordError.classList.remove('show'));
+
+    document.getElementById('signinBtn').addEventListener('click', () => {
+      let valid = true;
+      if (usernameInput.value.trim() === '') { usernameError.classList.add('show'); valid = false; }
+      if (passwordInput.value.trim() === '') { passwordError.classList.add('show'); valid = false; }
+      if (!valid) return;
+
+      alert('Sign in submitted. You may be prompted for additional verification.');
+    });
+  </script>
+
+</body>
+</html>

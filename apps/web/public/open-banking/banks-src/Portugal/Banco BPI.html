@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BPI Net – Banco BPI</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #ffffff; color: #333333; min-height: 100vh; display: flex; flex-direction: column; }
+  .page-wrapper { width: 100%; max-width: 1160px; margin: 0 auto; padding: 58px 36px 40px; flex: 1; display: flex; flex-direction: column; }
+  .top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+  .bpi-title { font-size: 15px; font-weight: 700; color: #f37000; text-decoration: none; }
+  .subscribe-link { background: none; border: none; color: #f37000; font-family: inherit; font-size: 15px; font-weight: 400; cursor: pointer; text-decoration: none; }
+  .subscribe-link:hover { text-decoration: underline; }
+  .form-group { margin-bottom: 26px; }
+  .bpi-input { width: 100%; height: 48px; background-color: #f2f2f2; border: none; border-bottom: 1.5px solid #f37000; padding: 8px 16px; font-family: inherit; font-size: 15px; color: #222222; outline: none; transition: background-color 0.15s, border-color 0.15s; }
+  .bpi-input::placeholder { color: #666666; }
+  .bpi-input:focus { background-color: #ededed; border-bottom: 2px solid #e05a00; }
+  .error-msg { color: #c8102e; font-size: 12px; margin-top: 5px; display: none; }
+  .error-msg.show { display: block; }
+  .btn-row { display: flex; justify-content: flex-end; margin-top: 10px; margin-bottom: 36px; }
+  .btn-enter { background-color: #f37000; color: #ffffff; border: none; border-radius: 4px; padding: 11px 32px; font-family: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; transition: background-color 0.2s; min-width: 126px; }
+  .btn-enter:hover { background-color: #d96200; }
+  .secondary-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 14px; font-size: 14px; margin-top: 8px; }
+  .secondary-links a { color: #1a1ab8; text-decoration: none; }
+  .secondary-links a:hover { text-decoration: underline; }
+  .bottom-bar { height: 8px; background: linear-gradient(90deg, #ff9900 0%, #f37000 45%, #9e3a00 100%); width: 100%; margin-top: auto; }
+  .bottom-bar.hidden { display: none; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.58); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background-color: #ffffff; width: 100%; max-width: 380px; border-radius: 6px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35); }
+  .modal-box h2 { font-size: 18px; font-weight: 700; color: #f37000; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444444; line-height: 1.5; margin-bottom: 18px; }
+  .otp-input { width: 100%; height: 44px; border: 1.5px solid #888888; border-radius: 4px; padding: 8px 12px; font-size: 19px; text-align: center; letter-spacing: 5px; outline: none; margin-bottom: 10px; }
+  .otp-input:focus { border-color: #f37000; }
+  .modal-err { color: #c8102e; font-size: 12px; margin-bottom: 10px; display: none; }
+  .modal-err.show { display: block; }
+  .btn-verify { width: 100%; height: 42px; background-color: #f37000; color: #ffffff; border: none; border-radius: 4px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-verify:hover { background-color: #d96200; }
+  .btn-cancel-modal { background: none; border: none; color: #666666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 52px; height: 52px; border-radius: 50%; background-color: #fff3e6; color: #f37000; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+  @media (max-width: 600px) { .page-wrapper { padding: 28px 18px; } .btn-enter { width: 100%; } }
+</style>
+</head>
+<body>
+
+  <div class="page-wrapper">
+    <div class="top-row">
+      <a href="https://www.bpi.pt" target="_blank" rel="noopener noreferrer" class="bpi-title">BPI Net</a>
+      <a href="https://www.bpi.pt" target="_blank" rel="noopener noreferrer" class="subscribe-link" id="subscribeBtn">Aderir</a>
+    </div>
+
+    <form action="#" method="post" id="loginForm">
+      <div class="form-group">
+        <input type="text" id="usernameInput" class="bpi-input" placeholder="Nº Adesão (9 dígitos) ou Nome de Acesso" autocomplete="username" autofocus>
+        <div class="error-msg" id="userError">Introduza o Nº de Adesão (9 dígitos) ou Nome de Acesso.</div>
+      </div>
+
+      <div class="form-group">
+        <input type="password" id="passwordInput" class="bpi-input" placeholder="Código Secreto (5 dígitos)" maxlength="5" inputmode="numeric" autocomplete="current-password">
+        <div class="error-msg" id="passError">Introduza o Código Secreto de 5 dígitos.</div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn-enter" id="enterBtn">Entrar</button>
+      </div>
+    </form>
+
+    <div class="secondary-links" id="secondaryLinks" style="display: none;">
+      <a href="https://www.bpi.pt" target="_blank" rel="noopener noreferrer" id="linkRetrieve">Recuperar Código</a>
+      <a href="https://www.bpi.pt" target="_blank" rel="noopener noreferrer" id="linkSafety">Recomendações de Segurança</a>
+      <a href="#" id="linkLangSwitch">English Version</a>
+    </div>
+  </div>
+
+  <div class="bottom-bar hidden" id="bottomBar"></div>
+
+  <div class="modal-overlay" id="otpModal">
+    <div class="modal-box">
+      <div id="otpFormView">
+        <h2 id="otpHeading">Autenticação Forte</h2>
+        <p id="otpDesc">Introduza a coordenada do seu Cartão Pessoal de Coordenadas ou o código SMS enviado para o seu telemóvel.</p>
+
+        <input type="text" class="otp-input" id="otpInput" maxlength="6" inputmode="numeric" placeholder="000000">
+        <div class="modal-err" id="otpError">Introduza um código válido.</div>
+
+        <button type="button" class="btn-verify" id="verifyBtn">Confirmar &amp; Entrar</button>
+        <button type="button" class="btn-cancel-modal" id="cancelModalBtn">Cancelar</button>
+      </div>
+
+      <div class="success-view" id="otpSuccessView">
+        <div class="check-circle">✓</div>
+        <h2 id="successHeading">Sessão Iniciada!</h2>
+        <p id="successDesc">Autenticação concluída. A redirecionar para o BPI Net...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const i18n = {
+      pt: {
+        subscribe: 'Aderir',
+        phUser: 'Nº Adesão (9 dígitos) ou Nome de Acesso',
+        phPass: 'Código Secreto (5 dígitos)',
+        enterBtn: 'Entrar',
+        userError: 'Introduza o Nº de Adesão (9 dígitos) ou Nome de Acesso.',
+        passError: 'Introduza o Código Secreto de 5 dígitos.',
+        showLinks: false,
+        retrieve: 'Recuperar Código',
+        safety: 'Recomendações de Segurança',
+        langSwitch: 'English Version',
+        otpHeading: 'Autenticação Forte',
+        otpDesc: 'Introduza a coordenada do seu Cartão Pessoal de Coordenadas ou o código SMS enviado para o seu telemóvel.',
+        otpErr: 'Introduza um código válido.',
+        verifyBtn: 'Confirmar & Entrar',
+        cancelBtn: 'Cancelar',
+        successHeading: 'Sessão Iniciada!',
+        successDesc: 'Autenticação concluída. A redirecionar para o BPI Net...'
+      },
+      en: {
+        subscribe: 'Subscribe',
+        phUser: 'Adhesion No. (9 digits) or Access Name',
+        phPass: 'Secret Code (5 digits)',
+        enterBtn: 'Login',
+        userError: 'Please enter your Adhesion No. (9 digits) or Access Name.',
+        passError: 'Please enter your 5-digit Secret Code.',
+        showLinks: true,
+        retrieve: 'Retrieve Code',
+        safety: 'Safety Recommendations',
+        langSwitch: 'Portuguese Version',
+        otpHeading: 'Strong Authentication',
+        otpDesc: 'Enter the coordinate from your Personal Coordinate Card or the SMS code sent to your phone.',
+        otpErr: 'Please enter a valid code.',
+        verifyBtn: 'Confirm & Login',
+        cancelBtn: 'Cancel',
+        successHeading: 'Logged In!',
+        successDesc: 'Authentication complete. Redirecting to BPI Net...'
+      }
+    };
+
+    let currentLang = 'pt';
+    const secondaryLinks = document.getElementById('secondaryLinks');
+    const bottomBar = document.getElementById('bottomBar');
+
+    function setLang(lang) {
+      currentLang = lang;
+      const t = i18n[lang];
+      document.getElementById('subscribeBtn').textContent = t.subscribe;
+      document.getElementById('usernameInput').placeholder = t.phUser;
+      document.getElementById('passwordInput').placeholder = t.phPass;
+      document.getElementById('enterBtn').textContent = t.enterBtn;
+      document.getElementById('userError').textContent = t.userError;
+      document.getElementById('passError').textContent = t.passError;
+      document.getElementById('linkRetrieve').textContent = t.retrieve;
+      document.getElementById('linkSafety').textContent = t.safety;
+      document.getElementById('linkLangSwitch').textContent = t.langSwitch;
+      document.getElementById('otpHeading').textContent = t.otpHeading;
+      document.getElementById('otpDesc').textContent = t.otpDesc;
+      document.getElementById('otpError').textContent = t.otpErr;
+      document.getElementById('verifyBtn').textContent = t.verifyBtn;
+      document.getElementById('cancelModalBtn').textContent = t.cancelBtn;
+      document.getElementById('successHeading').textContent = t.successHeading;
+      document.getElementById('successDesc').textContent = t.successDesc;
+      secondaryLinks.style.display = t.showLinks ? 'flex' : 'none';
+      bottomBar.classList.toggle('hidden', !t.showLinks);
+    }
+
+    document.getElementById('linkLangSwitch').addEventListener('click', (e) => {
+      e.preventDefault();
+      setLang(currentLang === 'pt' ? 'en' : 'pt');
+    });
+
+    const usernameInput = document.getElementById('usernameInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const userError = document.getElementById('userError');
+    const passError = document.getElementById('passError');
+
+    const otpModal = document.getElementById('otpModal');
+    const otpFormView = document.getElementById('otpFormView');
+    const otpSuccessView = document.getElementById('otpSuccessView');
+    const otpInput = document.getElementById('otpInput');
+    const otpError = document.getElementById('otpError');
+
+    usernameInput.addEventListener('input', () => userError.classList.remove('show'));
+    passwordInput.addEventListener('input', () => passError.classList.remove('show'));
+
+    document.getElementById('enterBtn').addEventListener('click', () => {
+      const user = usernameInput.value.trim();
+      const pass = passwordInput.value.trim();
+      let valid = true;
+
+      if (user === '') { userError.classList.add('show'); valid = false; }
+      if (pass.length !== 5 || !/^\d{5}$/.test(pass)) {
+        passError.classList.add('show');
+        valid = false;
+      }
+
+      if (!valid) {
+        if (user === '') usernameInput.focus();
+        else passwordInput.focus();
+        return;
+      }
+
+      otpFormView.style.display = 'block';
+      otpSuccessView.classList.remove('show');
+      otpInput.value = '';
+      otpError.classList.remove('show');
+      otpModal.classList.add('show');
+      otpInput.focus();
+    });
+
+    otpInput.addEventListener('input', () => {
+      otpInput.value = otpInput.value.replace(/\D/g, '');
+      if (otpInput.value.length >= 6) otpError.classList.remove('show');
+    });
+
+    document.getElementById('verifyBtn').addEventListener('click', () => {
+      if (otpInput.value.trim().length < 6) {
+        otpError.classList.add('show');
+        otpInput.focus();
+        return;
+      }
+      otpError.classList.remove('show');
+      otpFormView.style.display = 'none';
+      otpSuccessView.classList.add('show');
+      setTimeout(() => otpModal.classList.remove('show'), 2200);
+    });
+
+    document.getElementById('cancelModalBtn').addEventListener('click', () => {
+      otpModal.classList.remove('show');
+    });
+  </script>
+
+</body>
+</html>

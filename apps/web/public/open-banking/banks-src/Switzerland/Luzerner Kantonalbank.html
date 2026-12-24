@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Luzerner Kantonalbank – E-Banking</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #ffffff; color: #1a1a1a; min-height: 100vh; }
+  .split-wrapper { display: flex; min-height: 100vh; }
+  .left-panel { width: 41%; background-color: #5cb8ff; background: linear-gradient(180deg, #5ab5fc 0%, #6bc2ff 100%); padding: 40px 36px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; position: relative; overflow: hidden; }
+  .lukb-logo { display: flex; align-items: center; gap: 14px; margin-top: 64px; text-decoration: none; color: #ffffff; }
+  .lukb-box { width: 58px; height: 58px; border: 2.5px solid #ffffff; display: flex; justify-content: center; align-items: center; }
+  .lukb-box svg { width: 34px; height: 36px; }
+  .lukb-wordmark { font-size: 26px; font-weight: 700; line-height: 1.12; letter-spacing: -0.2px; }
+  .mountain-art { width: 100%; max-width: 470px; margin-bottom: 40px; }
+  .right-panel { width: 59%; background-color: #ffffff; padding: 24px 56px 50px; display: flex; flex-direction: column; }
+  .top-nav { display: flex; justify-content: flex-end; align-items: center; gap: 24px; font-size: 13.5px; font-weight: 600; margin-bottom: 68px; }
+  .top-nav a { color: #0067b3; text-decoration: none; }
+  .top-nav a:hover { text-decoration: underline; }
+  .lang-switch { display: flex; gap: 4px; margin-right: 6px; }
+  .lang-btn { background: none; border: 1px solid #0067b3; color: #0067b3; font-family: inherit; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 3px; cursor: pointer; }
+  .lang-btn.active { background-color: #0067b3; color: #ffffff; }
+  .login-box { width: 100%; max-width: 380px; margin: 0 auto; }
+  .login-box h1 { font-size: 24px; font-weight: 700; color: #111111; margin-bottom: 32px; }
+  .form-group { margin-bottom: 26px; }
+  .input-wrap { position: relative; display: flex; align-items: center; }
+  .input-wrap input { width: 100%; height: 50px; border: 1.5px solid #d0d5dd; border-radius: 3px; padding: 8px 48px 8px 14px; font-family: inherit; font-size: 15px; color: #111111; outline: none; background-color: #ffffff; transition: border-color 0.2s, box-shadow 0.2s; }
+  .input-wrap input::placeholder { color: #777777; }
+  .input-wrap input:focus { border-color: #0067b3; box-shadow: 0 0 0 2px rgba(0, 103, 179, 0.14); }
+  .input-wrap.contract-error input { border-color: #b00020; }
+  .input-wrap.contract-error input::placeholder { color: #b00020; }
+  .vis-btn { position: absolute; right: 12px; background: none; border: none; font-family: inherit; font-size: 14px; font-weight: 600; color: #0067b3; cursor: pointer; padding: 4px; }
+  .vis-btn:hover { text-decoration: underline; }
+  .eye-svg { width: 20px; height: 20px; stroke: #0067b3; stroke-width: 2; fill: none; }
+  .error-msg { color: #b00020; font-size: 12px; margin-top: 5px; display: none; }
+  .error-msg.show { display: block; }
+  .legal-text { font-size: 12.5px; line-height: 1.55; color: #222222; margin: 8px 0 34px; }
+  .legal-text a { color: #0067b3; text-decoration: none; font-weight: 600; }
+  .legal-text a:hover { text-decoration: underline; }
+  .actions-row { display: flex; justify-content: space-between; align-items: center; }
+  .btn-cancel { background: none; border: none; color: #0067b3; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; padding: 4px 0; }
+  .btn-cancel:hover { text-decoration: underline; }
+  .btn-further { background-color: #ebebeb; color: #999999; border: none; border-radius: 3px; padding: 10px 22px; font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: not-allowed; transition: background-color 0.2s, color 0.2s; }
+  .btn-further.enabled { background-color: #0067b3; color: #ffffff; cursor: pointer; }
+  .btn-further.enabled:hover { background-color: #004f8c; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.58); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background-color: #ffffff; width: 100%; max-width: 380px; border-radius: 6px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35); }
+  .modal-box h2 { font-size: 18px; font-weight: 700; color: #0067b3; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444444; line-height: 1.5; margin-bottom: 16px; }
+  .otp-input { width: 100%; height: 44px; border: 1.5px solid #888888; border-radius: 3px; padding: 8px 12px; font-size: 19px; text-align: center; letter-spacing: 5px; outline: none; margin-bottom: 10px; }
+  .otp-input:focus { border-color: #0067b3; }
+  .modal-err { color: #b00020; font-size: 12px; margin-bottom: 10px; display: none; }
+  .modal-err.show { display: block; }
+  .btn-verify { width: 100%; height: 42px; background-color: #0067b3; color: #ffffff; border: none; border-radius: 3px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-verify:hover { background-color: #004f8c; }
+  .btn-cancel-modal { background: none; border: none; color: #666666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 52px; height: 52px; border-radius: 50%; background-color: #e6f2fb; color: #0067b3; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+  @media (max-width: 880px) { .split-wrapper { flex-direction: column; } .left-panel, .right-panel { width: 100%; } .right-panel { padding: 24px; } .top-nav { margin-bottom: 32px; flex-wrap: wrap; } }
+</style>
+</head>
+<body>
+
+  <div class="split-wrapper">
+    <section class="left-panel">
+      <a href="https://www.lukb.ch" target="_blank" rel="noopener noreferrer" class="lukb-logo">
+        <div class="lukb-box">
+          <svg viewBox="0 0 36 38" fill="#ffffff"><polygon points="26,4 8,19 26,34 26,26 17,19 26,12"/></svg>
+        </div>
+        <div class="lukb-wordmark">Luzerner<br>Kantonalbank</div>
+      </a>
+      <svg class="mountain-art" viewBox="0 0 480 270" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="180,38 220,18 252,72 205,85" fill="#9e1b52"/>
+        <polygon points="220,18 265,55 290,95 252,72" fill="#b8255f"/>
+        <polygon points="265,55 300,82 318,120 290,95" fill="#c9386a"/>
+        <polygon points="85,125 140,75 180,38 205,85 150,130" fill="#2c6eb5"/>
+        <polygon points="140,75 170,105 150,130" fill="#4689d6"/>
+        <polygon points="180,38 205,85 245,125 252,72" fill="#1c4e8a"/>
+        <polygon points="252,72 290,95 310,145 245,125" fill="#2c6eb5"/>
+        <polygon points="290,95 318,120 350,165 310,145" fill="#4d8fd9"/>
+        <polygon points="25,195 85,125 150,130 110,205" fill="#1b4275"/>
+        <polygon points="85,125 155,150 135,205 70,185" fill="#2e68ab"/>
+        <polygon points="150,130 205,85 245,125 190,210 135,205" fill="#3d7cc9"/>
+        <polygon points="205,85 252,72 245,125" fill="#184070"/>
+        <polygon points="245,125 310,145 275,215 190,210" fill="#2560a6"/>
+        <polygon points="310,145 355,160 335,200 275,215" fill="#4889d4"/>
+        <polygon points="355,160 390,195 345,210 335,200" fill="#2a63a8"/>
+        <polygon points="110,205 190,210 175,225 95,212" fill="#153866"/>
+      </svg>
+    </section>
+
+    <section class="right-panel">
+      <nav class="top-nav">
+        <div class="lang-switch">
+          <button type="button" class="lang-btn active" data-lang="de">DE</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        </div>
+        <a href="https://www.lukb.ch" target="_blank" rel="noopener noreferrer" id="navWhatsNew">Was ist neu?</a>
+        <a href="https://www.lukb.ch" target="_blank" rel="noopener noreferrer" id="navHelp">Hilfe</a>
+        <a href="https://www.lukb.ch" target="_blank" rel="noopener noreferrer" id="navContact">Kontakt &amp; Support</a>
+      </nav>
+
+      <div class="login-box">
+        <h1 id="loginHeading">Login E-Banking</h1>
+
+        <form action="#" method="post">
+          <div class="form-group">
+            <div class="input-wrap contract-error" id="contractWrap">
+              <input type="text" id="contractInput" placeholder="Vertragsnummer*" autocomplete="username" autofocus>
+            </div>
+            <div class="error-msg" id="contractError">Bitte geben Sie Ihre Vertragsnummer ein.</div>
+          </div>
+
+          <div class="form-group">
+            <div class="input-wrap">
+              <input type="password" id="passwordInput" placeholder="Passwort*" autocomplete="current-password">
+              <button type="button" class="vis-btn" id="visBtn">Vis</button>
+            </div>
+            <div class="error-msg" id="passwordError">Bitte geben Sie Ihr Passwort ein.</div>
+          </div>
+
+          <p class="legal-text" id="legalText">
+            Mit der Anmeldung akzeptiere ich den <a href="https://www.lukb.ch" target="_blank" rel="noopener noreferrer">Disclaimer</a> und die <a href="https://www.lukb.ch" target="_blank" rel="noopener noreferrer">Basisdokumente</a> der Luzerner Kantonalbank.
+          </p>
+
+          <div class="actions-row">
+            <button type="button" class="btn-cancel" id="cancelBtn">Abbrechen</button>
+            <button type="button" class="btn-further" id="furtherBtn" disabled>Weiter</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-overlay" id="otpModal">
+    <div class="modal-box">
+      <div id="otpFormView">
+        <h2 id="otpHeading">LUKB Key Bestätigung</h2>
+        <p id="otpDesc">Bestätigen Sie die Anmeldung in der LUKB Key App oder geben Sie den 6-stelligen SMS-Code ein.</p>
+
+        <input type="text" class="otp-input" id="otpInput" maxlength="6" inputmode="numeric" placeholder="000000">
+        <div class="modal-err" id="otpError">Bitte geben Sie einen gültigen 6-stelligen Code ein.</div>
+
+        <button type="button" class="btn-verify" id="verifyBtn">Bestätigen &amp; Anmelden</button>
+        <button type="button" class="btn-cancel-modal" id="cancelOtpBtn">Abbrechen</button>
+      </div>
+
+      <div class="success-view" id="otpSuccessView">
+        <div class="check-circle">✓</div>
+        <h2 id="successHeading">Angemeldet!</h2>
+        <p id="successDesc">Authentifizierung erfolgreich. Weiterleitung zum E-Banking...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const i18n = {
+      de: {
+        whatsNew: 'Was ist neu?', help: 'Hilfe', contact: 'Kontakt & Support',
+        heading: 'Login E-Banking', phContract: 'Vertragsnummer*', phPassword: 'Passwort*',
+        visBtn: 'Vis',
+        legalHtml: 'Mit der Anmeldung akzeptiere ich den <a href="https://www.lukb.ch" target="_blank" rel="noopener noreferrer">Disclaimer</a> und die <a href="https://www.lukb.ch" target="_blank" rel="noopener noreferrer">Basisdokumente</a> der Luzerner Kantonalbank.',
+        cancel: 'Abbrechen', further: 'Weiter',
+        contractErr: 'Bitte geben Sie Ihre Vertragsnummer ein.',
+        passwordErr: 'Bitte geben Sie Ihr Passwort ein.',
+        otpHeading: 'LUKB Key Bestätigung',
+        otpDesc: 'Bestätigen Sie die Anmeldung in der LUKB Key App oder geben Sie den 6-stelligen SMS-Code ein.',
+        otpErr: 'Bitte geben Sie einen gültigen 6-stelligen Code ein.',
+        verifyBtn: 'Bestätigen & Anmelden', cancelModal: 'Abbrechen',
+        successHeading: 'Angemeldet!', successDesc: 'Authentifizierung erfolgreich. Weiterleitung zum E-Banking...'
+      },
+      en: {
+        whatsNew: "What's new?", help: 'Help', contact: 'Contact & Support',
+        heading: 'E-banking login', phContract: 'Contract number*', phPassword: 'password*',
+        visBtn: '',
+        legalHtml: 'By registering, I accept the <a href="https://www.lukb.ch" target="_blank" rel="noopener noreferrer">disclaimer</a> and the <a href="https://www.lukb.ch" target="_blank" rel="noopener noreferrer">basic documents</a> of the Lucerne Cantonal Bank.',
+        cancel: 'Cancel', further: 'Further',
+        contractErr: 'Please enter your Contract number.',
+        passwordErr: 'Please enter your password.',
+        otpHeading: 'LUKB Key Confirmation',
+        otpDesc: 'Confirm the login in the LUKB Key App or enter the 6-digit SMS code.',
+        otpErr: 'Please enter a valid 6-digit code.',
+        verifyBtn: 'Confirm & Log in', cancelModal: 'Cancel',
+        successHeading: 'Logged In!', successDesc: 'Authentication successful. Redirecting to E-Banking...'
+      }
+    };
+
+    let currentLang = 'de';
+    let passwordVisible = false;
+
+    const visBtn = document.getElementById('visBtn');
+    const passwordInput = document.getElementById('passwordInput');
+
+    function renderVisButton() {
+      if (currentLang === 'de' && !passwordVisible) {
+        visBtn.textContent = 'Vis';
+      } else {
+        visBtn.innerHTML = `<svg class="eye-svg" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
+      }
+    }
+
+    function applyLang() {
+      const t = i18n[currentLang];
+      document.getElementById('navWhatsNew').textContent = t.whatsNew;
+      document.getElementById('navHelp').textContent = t.help;
+      document.getElementById('navContact').textContent = t.contact;
+      document.getElementById('loginHeading').textContent = t.heading;
+      document.getElementById('contractInput').placeholder = t.phContract;
+      passwordInput.placeholder = t.phPassword;
+      document.getElementById('legalText').innerHTML = t.legalHtml;
+      document.getElementById('cancelBtn').textContent = t.cancel;
+      document.getElementById('furtherBtn').textContent = t.further;
+      document.getElementById('contractError').textContent = t.contractErr;
+      document.getElementById('passwordError').textContent = t.passwordErr;
+      document.getElementById('otpHeading').textContent = t.otpHeading;
+      document.getElementById('otpDesc').textContent = t.otpDesc;
+      document.getElementById('otpError').textContent = t.otpErr;
+      document.getElementById('verifyBtn').textContent = t.verifyBtn;
+      document.getElementById('cancelOtpBtn').textContent = t.cancelModal;
+      document.getElementById('successHeading').textContent = t.successHeading;
+      document.getElementById('successDesc').textContent = t.successDesc;
+      renderVisButton();
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-lang') === currentLang));
+    }
+
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => { currentLang = btn.getAttribute('data-lang'); applyLang(); });
+    });
+
+    applyLang();
+
+    visBtn.addEventListener('click', () => {
+      passwordVisible = !passwordVisible;
+      passwordInput.type = passwordVisible ? 'text' : 'password';
+      renderVisButton();
+      passwordInput.focus();
+    });
+
+    const contractInput = document.getElementById('contractInput');
+    const contractWrap = document.getElementById('contractWrap');
+    const furtherBtn = document.getElementById('furtherBtn');
+
+    function validateForm() {
+      const ready = contractInput.value.trim() !== '' && passwordInput.value.trim() !== '';
+      furtherBtn.disabled = !ready;
+      furtherBtn.classList.toggle('enabled', ready);
+    }
+
+    contractInput.addEventListener('input', () => { contractWrap.classList.remove('contract-error'); validateForm(); });
+    passwordInput.addEventListener('input', validateForm);
+
+    const otpModal = document.getElementById('otpModal');
+    const otpFormView = document.getElementById('otpFormView');
+    const otpSuccessView = document.getElementById('otpSuccessView');
+    const otpInput = document.getElementById('otpInput');
+    const otpError = document.getElementById('otpError');
+
+    furtherBtn.addEventListener('click', () => {
+      if (furtherBtn.disabled) return;
+      otpFormView.style.display = 'block';
+      otpSuccessView.classList.remove('show');
+      otpInput.value = '';
+      otpError.classList.remove('show');
+      otpModal.classList.add('show');
+      otpInput.focus();
+    });
+
+    otpInput.addEventListener('input', () => {
+      otpInput.value = otpInput.value.replace(/\D/g, '');
+      if (otpInput.value.length === 6) otpError.classList.remove('show');
+    });
+
+    document.getElementById('verifyBtn').addEventListener('click', () => {
+      if (!/^\d{6}$/.test(otpInput.value.trim())) {
+        otpError.classList.add('show');
+        otpInput.focus();
+        return;
+      }
+      otpError.classList.remove('show');
+      otpFormView.style.display = 'none';
+      otpSuccessView.classList.add('show');
+      setTimeout(() => otpModal.classList.remove('show'), 2200);
+    });
+
+    document.getElementById('cancelOtpBtn').addEventListener('click', () => otpModal.classList.remove('show'));
+
+    document.getElementById('cancelBtn').addEventListener('click', () => {
+      contractInput.value = '';
+      passwordInput.value = '';
+      passwordInput.type = 'password';
+      passwordVisible = false;
+      contractWrap.classList.add('contract-error');
+      renderVisButton();
+      validateForm();
+      contractInput.focus();
+    });
+  </script>
+
+</body>
+</html>

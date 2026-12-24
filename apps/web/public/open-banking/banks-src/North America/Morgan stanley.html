@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Morgan Stanley – Log In</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #e9ecef; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 30px 20px; }
+  .wrapper { display: flex; width: 100%; max-width: 920px; background-color: #ffffff; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06); min-height: 460px; }
+  .login-panel { width: 310px; flex-shrink: 0; background-color: #ffffff; display: flex; flex-direction: column; justify-content: space-between; border-right: 1px solid #f0f0f0; }
+  .login-content { padding: 28px 26px 20px; }
+  h1 { font-size: 24px; font-weight: 300; color: #2b4c6f; margin-bottom: 24px; letter-spacing: -0.2px; }
+  .input-group { margin-bottom: 22px; }
+  .input-group label { display: block; font-size: 13.5px; color: #666666; margin-bottom: 4px; }
+  .input-wrapper { display: flex; align-items: center; border-bottom: 1px solid #cccccc; padding-bottom: 4px; }
+  .input-wrapper input { width: 100%; border: none; outline: none; font-size: 15px; padding: 4px 0; color: #333; background: transparent; }
+  .input-wrapper input:focus { border-bottom-color: #0066b3; }
+  .error-msg { color: #c8102e; font-size: 11.5px; margin-top: 4px; display: none; }
+  .error-msg.show { display: block; }
+  .show-btn { color: #0066b3; font-size: 13px; font-weight: 600; cursor: pointer; margin-left: 10px; user-select: none; }
+  .checkbox-row { display: flex; align-items: center; gap: 8px; margin: 22px 0 20px 12px; }
+  .checkbox-row input[type="checkbox"] { width: 15px; height: 15px; border: 1.5px solid #0066b3; accent-color: #0066b3; cursor: pointer; }
+  .checkbox-row label { font-size: 13.5px; font-weight: 600; color: #005a9c; cursor: pointer; }
+  .btn-container { text-align: center; margin-bottom: 18px; }
+  .btn-login { background-color: #0066b3; color: #ffffff; border: none; border-radius: 22px; padding: 10px 44px; font-size: 14px; font-weight: 600; cursor: pointer; transition: background-color 0.2s; }
+  .btn-login:hover { background-color: #005494; }
+  .create-link-wrap { text-align: center; margin-bottom: 10px; }
+  .create-link { color: #0066b3; font-size: 13px; font-weight: 600; text-decoration: none; }
+  .create-link:hover { text-decoration: underline; }
+  .login-footer { display: flex; border-top: 1px solid #eeeeee; height: 52px; }
+  .footer-half { flex: 1; display: flex; justify-content: center; align-items: center; }
+  .footer-half:first-child { border-right: 1px solid #eeeeee; }
+  .footer-half a { color: #0066b3; font-size: 13px; font-weight: 600; text-decoration: none; }
+  .footer-half a:hover { text-decoration: underline; }
+  .promo-panel { flex: 1; position: relative; background-image: url('https://images.unsplash.com/photo-1502904550040-7534597429ae?auto=format&fit=crop&w=1000&q=80'); background-size: cover; background-position: center; display: flex; justify-content: flex-end; padding: 16px; overflow: hidden; }
+  .promo-overlay { background-color: rgba(0, 98, 162, 0.88); width: 345px; height: fit-content; padding: 26px 24px 28px; color: #ffffff; margin-top: 12px; }
+  .promo-overlay h2 { font-size: 21px; font-weight: 300; line-height: 1.25; margin-bottom: 12px; }
+  .promo-overlay p { font-size: 12.5px; line-height: 1.55; color: #e6f0f7; margin-bottom: 18px; }
+  .btn-learn { background-color: transparent; color: #ffffff; border: 1.5px solid #ffffff; border-radius: 20px; padding: 7px 26px; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: background-color 0.2s, color 0.2s; }
+  .btn-learn:hover { background-color: #ffffff; color: #0062a2; }
+  .security-key-notice { background-color: #eaf3fb; border-left: 3px solid #0066b3; padding: 10px 12px; font-size: 11.5px; line-height: 1.5; color: #333; margin-bottom: 18px; }
+  @media (max-width: 760px) { .wrapper { flex-direction: column; } .login-panel { width: 100%; border-right: none; border-bottom: 1px solid #eee; } .promo-panel { min-height: 320px; } .promo-overlay { width: 100%; } }
+</style>
+</head>
+<body>
+
+  <div class="wrapper">
+    <div class="login-panel">
+      <div class="login-content">
+        <h1>Log in to Morgan Stanley</h1>
+
+        <div class="security-key-notice">
+          <strong>Two-step verification:</strong> A <strong>Security Key</strong> (YubiKey or FIDO2) may be required after username and password.
+        </div>
+
+        <form action="#" method="post">
+          <div class="input-group">
+            <label for="username">Username</label>
+            <div class="input-wrapper">
+              <input type="text" id="username" autocomplete="username" autofocus>
+            </div>
+            <div class="error-msg" id="usernameError">Please enter your Username.</div>
+          </div>
+
+          <div class="input-group">
+            <label for="password">Password</label>
+            <div class="input-wrapper">
+              <input type="password" id="password" autocomplete="current-password">
+              <span class="show-btn" id="togglePassword">Show</span>
+            </div>
+            <div class="error-msg" id="passwordError">Please enter your Password.</div>
+          </div>
+
+          <div class="checkbox-row">
+            <input type="checkbox" id="remember">
+            <label for="remember">Remember my username</label>
+          </div>
+
+          <div class="btn-container">
+            <button type="button" class="btn-login" id="loginBtn">Log in</button>
+          </div>
+
+          <div class="create-link-wrap">
+            <a href="https://www.morganstanley.com/individual/online-access" target="_blank" rel="noopener noreferrer" class="create-link">Create a username</a>
+          </div>
+        </form>
+      </div>
+
+      <div class="login-footer">
+        <div class="footer-half">
+          <a href="https://www.morganstanley.com/individual/online-access" target="_blank" rel="noopener noreferrer">Forgot username?</a>
+        </div>
+        <div class="footer-half">
+          <a href="https://www.morganstanley.com/individual/online-access" target="_blank" rel="noopener noreferrer">Forgot password?</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="promo-panel">
+      <div class="promo-overlay">
+        <h2>Are You Confident In Your Financial Future?</h2>
+        <p>Now may be an ideal time to think about how you can shape your finances for a post-crisis world. You can start by asking yourself some key questions.</p>
+        <button type="button" class="btn-learn">Learn more</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('password');
+    const usernameInput = document.getElementById('username');
+    const usernameError = document.getElementById('usernameError');
+    const passwordError = document.getElementById('passwordError');
+
+    togglePassword.addEventListener('click', () => {
+      const isPassword = passwordInput.type === 'password';
+      passwordInput.type = isPassword ? 'text' : 'password';
+      togglePassword.textContent = isPassword ? 'Hide' : 'Show';
+    });
+
+    usernameInput.addEventListener('input', () => usernameError.classList.remove('show'));
+    passwordInput.addEventListener('input', () => passwordError.classList.remove('show'));
+
+    document.getElementById('loginBtn').addEventListener('click', () => {
+      let valid = true;
+      if (usernameInput.value.trim() === '') { usernameError.classList.add('show'); valid = false; }
+      if (passwordInput.value.trim() === '') { passwordError.classList.add('show'); valid = false; }
+      if (!valid) return;
+
+      alert('Login submitted. If Security Key is enabled, you will be prompted to insert or tap your key.');
+    });
+  </script>
+
+</body>
+</html>

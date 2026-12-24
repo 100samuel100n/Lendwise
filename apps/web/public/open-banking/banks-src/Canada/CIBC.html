@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CIBC Online Banking Sign On</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #c8102e; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 24px; color: #333; }
+  .main-card { background: #fff; width: 100%; max-width: 1040px; min-height: 540px; border-radius: 14px; padding: 38px 48px 44px; position: relative; box-shadow: 0 8px 28px rgba(0,0,0,0.25); display: flex; gap: 60px; }
+  .shield-icon { position: absolute; top: 34px; right: 42px; width: 22px; height: 22px; color: #444; }
+  .logo-column { width: 240px; padding-top: 36px; flex-shrink: 0; }
+  .cibc-logo { display: inline-flex; align-items: center; gap: 6px; }
+  .cibc-text { font-size: 38px; font-weight: 800; color: #c8102e; letter-spacing: -1.5px; line-height: 1; }
+  .cibc-diamond { width: 36px; height: 42px; flex-shrink: 0; }
+  .form-column { width: 100%; max-width: 390px; padding-top: 34px; }
+  h1 { font-size: 21px; font-weight: 400; color: #333; margin-bottom: 28px; }
+  h1 sup { font-size: 12px; }
+  .form-group { margin-bottom: 12px; }
+  .form-group label { display: block; font-size: 13.5px; color: #333; margin-bottom: 8px; }
+  .form-group input { width: 100%; height: 46px; border: 1px solid #6b6b6b; border-radius: 8px; padding: 8px 14px; font-size: 16px; outline: none; }
+  .form-group input:focus { border-color: #c8102e; box-shadow: 0 0 0 2px rgba(200,16,46,0.15); }
+  .remember-row { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; }
+  .remember-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: #c8102e; cursor: pointer; }
+  .remember-row label { font-size: 13.5px; color: #333; cursor: pointer; }
+  .info-icon { width: 16px; height: 16px; border: 1.3px solid #444; border-radius: 50%; color: #444; font-size: 11px; font-weight: 600; display: inline-flex; justify-content: center; align-items: center; cursor: pointer; }
+  .button-row { display: flex; gap: 14px; margin-bottom: 38px; }
+  .btn { flex: 1; height: 54px; border-radius: 6px; font-size: 15.5px; font-weight: 400; cursor: pointer; }
+  .btn-back { background: #fff; color: #c8102e; border: 1.5px solid #c8102e; }
+  .btn-back:hover { background: #fff2f4; }
+  .btn-continue { background: #c8102e; color: #fff; border: none; }
+  .btn-continue:hover { background: #a80d26; }
+  .help-text { font-size: 14px; color: #333; line-height: 1.5; }
+  .help-text p { margin-bottom: 14px; }
+  .help-text a { color: #333; text-decoration: underline; }
+  .help-text a:hover { color: #c8102e; }
+  .error-msg { color: #c8102e; font-size: 12px; margin-top: 5px; display: none; }
+  .error-msg.show { display: block; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background: #fff; width: 100%; max-width: 380px; border-radius: 8px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0,0,0,0.35); }
+  .modal-box h2 { font-size: 18px; font-weight: 700; color: #c8102e; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444; line-height: 1.5; margin-bottom: 16px; }
+  .otp-input { width: 100%; height: 44px; border: 1.5px solid #888; border-radius: 8px; padding: 8px 12px; font-size: 19px; text-align: center; letter-spacing: 5px; outline: none; margin-bottom: 10px; }
+  .btn-verify { width: 100%; height: 42px; background: #c8102e; color: #fff; border: none; border-radius: 6px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-cancel-modal { background: none; border: none; color: #666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 52px; height: 52px; border-radius: 50%; background: #fce6e8; color: #c8102e; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+</style>
+</head>
+<body>
+  <div class="main-card">
+    <svg class="shield-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+
+    <div class="logo-column">
+      <div class="cibc-logo">
+        <span class="cibc-text">CIBC</span>
+        <svg class="cibc-diamond" viewBox="0 0 40 48"><polygon points="20,2 38,24 20,46 2,24" fill="#c8102e"/><polygon points="20,12 29,24 20,36 11,24" fill="#fff"/></svg>
+      </div>
+    </div>
+
+    <div class="form-column">
+      <h1>Sign on to CIBC Online Banking<sup>®</sup></h1>
+
+      <form action="#" method="post" novalidate>
+        <div class="form-group">
+          <label for="cardNumber">Card number</label>
+          <input type="text" id="cardNumber" inputmode="numeric" autocomplete="username" autofocus>
+          <div class="error-msg" id="cardError">Please enter your CIBC debit or credit card number.</div>
+        </div>
+
+        <div class="remember-row">
+          <input type="checkbox" id="remember">
+          <label for="remember">Remember my card</label>
+          <a href="https://www.cibc.com/en/personal-banking/ways-to-bank/online-banking.html" target="_blank" rel="noopener noreferrer" class="info-icon" style="text-decoration:none;">i</a>
+        </div>
+
+        <div class="button-row">
+          <button type="button" class="btn btn-back" onclick="window.location.href='https://www.cibc.com/en/personal-banking.html'">Back</button>
+          <button type="button" class="btn btn-continue" id="continueBtn">Continue</button>
+        </div>
+      </form>
+
+      <div class="help-text">
+        <p>Not registered for online banking? <a href="https://www.cibc.com/en/personal-banking/ways-to-bank/online-banking/register.html" target="_blank" rel="noopener noreferrer">Register now.</a></p>
+        <p>Trouble signing on? <a href="https://www.cibc.com/en/personal-banking/ways-to-bank/online-banking/help.html" target="_blank" rel="noopener noreferrer">Reset your password.</a></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="otpModal">
+    <div class="modal-box">
+      <div id="otpFormView">
+        <h2>CIBC Verification Code</h2>
+        <p>Enter the 6-digit verification code sent to your registered phone or email to complete sign on.</p>
+        <input type="text" class="otp-input" id="otpInput" maxlength="6" inputmode="numeric" placeholder="000000">
+        <div class="error-msg" id="otpError">Please enter a valid 6-digit code.</div>
+        <button type="button" class="btn-verify" id="verifyBtn">Verify &amp; Sign on</button>
+        <button type="button" class="btn-cancel-modal" id="cancelModalBtn">Cancel</button>
+      </div>
+      <div class="success-view" id="otpSuccessView"><div class="check-circle">✓</div><h2>Signed On!</h2><p>Verification successful. Redirecting to CIBC Online Banking...</p></div>
+    </div>
+  </div>
+
+  <script>
+    const cardNumber = document.getElementById('cardNumber');
+    const remember = document.getElementById('remember');
+    const cardError = document.getElementById('cardError');
+    const otpModal = document.getElementById('otpModal');
+    const otpFormView = document.getElementById('otpFormView');
+    const otpSuccessView = document.getElementById('otpSuccessView');
+    const otpInput = document.getElementById('otpInput');
+    const otpError = document.getElementById('otpError');
+
+    const SAVED_KEY = 'cibc_remembered_card';
+    try {
+      const saved = localStorage.getItem(SAVED_KEY);
+      if (saved) { cardNumber.value = saved; remember.checked = true; }
+    } catch {}
+
+    cardNumber.addEventListener('input', () => {
+      cardNumber.value = cardNumber.value.replace(/\D/g, '');
+      cardError.classList.remove('show');
+    });
+
+    document.getElementById('continueBtn').addEventListener('click', () => {
+      const card = cardNumber.value.trim();
+      if (card === '') { cardError.classList.add('show'); cardNumber.focus(); return; }
+
+      // Autosave card number only when Remember my card is checked
+      try {
+        if (remember.checked) localStorage.setItem(SAVED_KEY, card);
+        else localStorage.removeItem(SAVED_KEY);
+      } catch {}
+
+      otpFormView.style.display = 'block';
+      otpSuccessView.classList.remove('show');
+      otpInput.value = '';
+      otpError.classList.remove('show');
+      otpModal.classList.add('show');
+      otpInput.focus();
+    });
+
+    otpInput.addEventListener('input', () => { otpInput.value = otpInput.value.replace(/\D/g, ''); if (otpInput.value.length === 6) otpError.classList.remove('show'); });
+    document.getElementById('verifyBtn').addEventListener('click', () => {
+      if (!/^\d{6}$/.test(otpInput.value.trim())) { otpError.classList.add('show'); otpInput.focus(); return; }
+      otpError.classList.remove('show');
+      otpFormView.style.display = 'none';
+      otpSuccessView.classList.add('show');
+      setTimeout(() => otpModal.classList.remove('show'), 2200);
+    });
+    document.getElementById('cancelModalBtn').addEventListener('click', () => otpModal.classList.remove('show'));
+  </script>
+</body>
+</html>

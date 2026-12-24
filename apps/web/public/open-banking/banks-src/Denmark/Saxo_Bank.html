@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Saxo – Log in to your apps</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #fff; color: #111; min-height: 100vh; }
+  .landing-screen { max-width: 960px; margin: 0 auto; padding: 34px 24px 50px; }
+  .landing-screen.hidden { display: none; }
+  .landing-heading { text-align: center; font-size: 28px; font-weight: 400; color: #0b1a33; line-height: 1.32; margin-bottom: 38px; }
+  .apps-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; max-width: 820px; margin: 0 auto; }
+  .app-selection-card { background: #e8eefc; border-radius: 4px; padding: 28px 26px 22px; display: flex; flex-direction: column; justify-content: space-between; }
+  .app-preview { height: 190px; display: flex; justify-content: center; align-items: center; margin-bottom: 24px; }
+  .app-selection-card h2 { font-size: 21px; font-weight: 600; color: #0b1a33; margin-bottom: 8px; }
+  .app-selection-card p.desc { font-size: 13.5px; color: #334155; line-height: 1.45; margin-bottom: 20px; min-height: 40px; }
+  .instruments-label { font-size: 11px; font-weight: 700; color: #1e293b; margin-bottom: 8px; }
+  .badges-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 26px; }
+  .instrument-badge { background: #dbe5fb; color: #1e3a8a; border-radius: 3px; padding: 4px 8px; font-size: 10.5px; font-weight: 600; }
+  .instrument-badge.disabled { color: #94a3b8; background: #e2e8f5; opacity: 0.85; }
+  .btn-select-app { width: 100%; height: 40px; background: transparent; color: #0033cc; border: 1px solid #0033cc; border-radius: 4px; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+  .btn-select-app:hover { background: #0033cc; color: #fff; }
+  .login-screen { display: none; min-height: 100vh; padding: 16px 20px 40px; }
+  .login-screen.active { display: block; }
+  .investor-theme { background: #eef3ff; }
+  .investor-wrapper { max-width: 450px; margin: 0 auto; }
+  .app-title-bar { font-size: 21px; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; }
+  .back-to-apps { background: none; border: none; color: #0033cc; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; text-decoration: underline; }
+  .login-card { background: #fff; border-radius: 10px; padding: 24px 28px 26px; box-shadow: 0 3px 14px rgba(0,0,0,0.06); }
+  .login-card h1 { font-size: 24px; font-weight: 700; margin-bottom: 14px; }
+  .no-account-line { font-size: 13.5px; margin-bottom: 18px; }
+  .no-account-line a { color: #0033cc; font-weight: 700; text-decoration: none; }
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 13.5px; margin-bottom: 6px; }
+  .input-wrap { position: relative; display: flex; align-items: center; }
+  .input-wrap input { width: 100%; height: 44px; border: 1px solid #b0b8c4; border-radius: 4px; padding: 8px 38px 8px 12px; font-family: inherit; font-size: 14.5px; outline: none; }
+  .input-wrap input:focus { border: 2px solid #0033cc; }
+  .eye-btn { position: absolute; right: 10px; background: none; border: none; cursor: pointer; color: #333; display: flex; }
+  .remember-row { display: flex; align-items: center; gap: 8px; margin: 14px 0 18px; }
+  .remember-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: #0033cc; cursor: pointer; }
+  .remember-row label { font-size: 13px; cursor: pointer; }
+  .forgot-links { display: flex; flex-direction: column; gap: 8px; margin-bottom: 22px; }
+  .forgot-links a { color: #0033cc; font-size: 13.5px; font-weight: 700; text-decoration: none; }
+  .btn-primary-login { width: 100%; height: 44px; background: #0033cc; color: #fff; border: none; border-radius: 4px; font-family: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; margin-bottom: 14px; }
+  .btn-try-platform { width: 100%; height: 44px; background: #e2e5ea; color: #111; border: none; border-radius: 4px; font-family: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; margin-bottom: 20px; }
+  .continue-with { text-align: center; font-size: 13px; margin-bottom: 14px; }
+  .sso-row { display: flex; justify-content: center; gap: 14px; margin-bottom: 22px; }
+  .btn-sso { width: 48px; height: 48px; background: #fff; border: 1px solid #cfd6df; border-radius: 4px; display: flex; justify-content: center; align-items: center; cursor: pointer; }
+  .disclaimer-text { text-align: center; font-size: 11px; color: #666; }
+  .disclaimer-text a { color: #0033cc; text-decoration: none; font-weight: 600; }
+  .trader-theme { background: #000; }
+  .trader-theme .app-title-bar { color: #fff; }
+  .trader-theme .back-to-apps { color: #5c8dff; }
+  .trader-theme .login-card { background: #131722; }
+  .trader-theme .login-card h1 { color: #fff; }
+  .trader-theme .no-account-line { color: #e2e8f0; }
+  .trader-theme .no-account-line a { color: #5c8dff; }
+  .trader-theme .form-group label { color: #fff; }
+  .trader-theme .input-wrap input { background: #131722; border-color: #3b4557; color: #fff; }
+  .trader-theme .eye-btn { color: #fff; }
+  .trader-theme .remember-row label { color: #e2e8f0; }
+  .trader-theme .forgot-links a { color: #5c8dff; }
+  .trader-theme .btn-primary-login { background: #4c7dff; }
+  .trader-theme .demo-link-wrap { text-align: center; margin-bottom: 18px; }
+  .trader-theme .demo-link { color: #5c8dff; font-size: 13.5px; font-weight: 700; text-decoration: none; }
+  .trader-theme .continue-with { color: #e2e8f0; }
+  .trader-theme .btn-sso { background: #1a2030; border-color: #2e384d; color: #fff; }
+  .trader-theme .disclaimer-text { color: #8b95a7; }
+  .trader-theme .disclaimer-text a { color: #5c8dff; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background: #fff; color: #111; width: 100%; max-width: 350px; border-radius: 10px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0,0,0,0.4); }
+  .modal-box h3 { font-size: 18px; font-weight: 700; color: #0033cc; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444; line-height: 1.5; margin-bottom: 14px; }
+  .modal-input { width: 100%; height: 44px; border: 1.5px solid #888; border-radius: 5px; padding: 8px 12px; font-size: 18px; text-align: center; letter-spacing: 4px; outline: none; margin-bottom: 10px; }
+  .modal-err { color: #c8102e; font-size: 12px; margin-bottom: 10px; display: none; }
+  .modal-err.show { display: block; }
+  .btn-modal { width: 100%; height: 42px; background: #0033cc; color: #fff; border: none; border-radius: 5px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-cancel-modal { background: none; border: none; color: #666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 54px; height: 54px; border-radius: 50%; background: #e6f7ee; color: #0f8a3c; font-size: 28px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+</style>
+</head>
+<body>
+  <section class="landing-screen" id="landingScreen">
+    <h1 class="landing-heading">Log in to any of our apps with<br>your Saxo account</h1>
+    <div class="apps-grid">
+      <div class="app-selection-card">
+        <div>
+          <div class="app-preview">
+            <svg width="270" height="175" viewBox="0 0 270 175"><rect x="38" y="10" width="220" height="145" rx="6" fill="#fff" stroke="#cfd8e8" stroke-width="1.5"/><path d="M52 115 L85 95 L110 102 L140 75 L170 80 L200 50 L235 42" fill="none" stroke="#4c7dff" stroke-width="2"/><rect x="12" y="42" width="84" height="122" rx="10" fill="#fff" stroke="#cfd8e8" stroke-width="1.5"/></svg>
+          </div>
+          <h2>SaxoInvestor</h2>
+          <p class="desc">Simple investing platform with essential tools for easy portfolio management.</p>
+          <div class="instruments-label">Available instruments</div>
+          <div class="badges-wrap">
+            <span class="instrument-badge">✓ Stocks</span><span class="instrument-badge">✓ ETFs</span><span class="instrument-badge">✓ Mutual funds</span><span class="instrument-badge">✓ Bonds</span><span class="instrument-badge">✓ Options</span><span class="instrument-badge disabled">⊘ CFDs</span><span class="instrument-badge disabled">⊘ Forex</span><span class="instrument-badge disabled">⊘ Futures</span><span class="instrument-badge disabled">⊘ Commodities</span>
+          </div>
+        </div>
+        <button type="button" class="btn-select-app" id="btnSelectInvestor">Log in to SaxoInvestor</button>
+      </div>
+
+      <div class="app-selection-card">
+        <div>
+          <div class="app-preview">
+            <svg width="270" height="175" viewBox="0 0 270 175"><rect x="24" y="22" width="228" height="118" rx="4" fill="#0f172a"/><path d="M110 88 L130 72 L148 82 L168 52 L188 68 L210 42 L236 48" fill="none" stroke="#22c55e" stroke-width="2"/><rect x="38" y="78" width="52" height="82" rx="8" fill="#0b101b" stroke="#334155" stroke-width="1.5"/></svg>
+          </div>
+          <h2>SaxoTrader</h2>
+          <p class="desc">Advanced trading platform with access to our full product range, margin trading, and complex tools.</p>
+          <div class="instruments-label">Available instruments</div>
+          <div class="badges-wrap">
+            <span class="instrument-badge">✓ Stocks</span><span class="instrument-badge">✓ ETFs</span><span class="instrument-badge">✓ Mutual funds</span><span class="instrument-badge">✓ Bonds</span><span class="instrument-badge">✓ Options</span><span class="instrument-badge">✓ CFDs</span><span class="instrument-badge">✓ Forex</span><span class="instrument-badge">✓ Futures</span><span class="instrument-badge">✓ Commodities</span>
+          </div>
+        </div>
+        <button type="button" class="btn-select-app" id="btnSelectTrader">Log in to SaxoTrader</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="login-screen investor-theme" id="investorScreen">
+    <div class="investor-wrapper">
+      <div class="app-title-bar"><span>SaxoInvestor</span><button type="button" class="back-to-apps" onclick="showLanding()">‹ All apps</button></div>
+      <div class="login-card">
+        <h1>Login</h1>
+        <p class="no-account-line">Don't have an account yet? <a href="https://www.home.saxo/en-gb/open-account" target="_blank" rel="noopener noreferrer">Open account</a></p>
+        <div class="form-group">
+          <label for="invUserId">User ID</label>
+          <div class="input-wrap"><input type="text" id="invUserId" autocomplete="username" autofocus></div>
+        </div>
+        <div class="form-group">
+          <label for="invPassword">Password</label>
+          <div class="input-wrap">
+            <input type="password" id="invPassword" autocomplete="current-password">
+            <button type="button" class="eye-btn" onclick="togglePassword('invPassword')" aria-label="Show password"><svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M12 5C6.5 5 2.2 9.2 1 12c1.2 2.8 5.5 7 11 7s9.8-4.2 11-7c-1.2-2.8-5.5-7-11-7zm0 11.5c-2.5 0-4.5-2-4.5-4.5S9.5 7.5 12 7.5s4.5 2 4.5 4.5-2 4.5-4.5 4.5zm0-7c-1.4 0-2.5 1.1-2.5 2.5s1.1 2.5 2.5 2.5 2.5-1.1 2.5-2.5-1.1-2.5-2.5-2.5z"/></svg></button>
+          </div>
+        </div>
+        <div class="remember-row">
+          <input type="checkbox" id="invRemember">
+          <label for="invRemember">Remember me</label>
+        </div>
+        <div class="forgot-links">
+          <a href="https://www.home.saxo/en-gb/support" target="_blank" rel="noopener noreferrer">Forgot user ID</a>
+          <a href="https://www.home.saxo/en-gb/support" target="_blank" rel="noopener noreferrer">Forgot password</a>
+        </div>
+        <button type="button" class="btn-primary-login" onclick="startLogin('invUserId','invPassword','SaxoInvestor','invRemember')">Log In</button>
+        <button type="button" class="btn-try-platform" onclick="window.open('https://www.home.saxo/en-gb/platforms','_blank','noopener')">Try our platform</button>
+        <p class="continue-with">or continue with</p>
+        <div class="sso-row">
+          <button type="button" class="btn-sso" title="Continue with Apple" onclick="alert('Apple SSO selected')">Apple</button>
+          <button type="button" class="btn-sso" title="Continue with Google" onclick="alert('Google SSO selected')"><strong style="font-size:16px;font-family:Arial,sans-serif;">G</strong></button>
+        </div>
+        <p class="disclaimer-text">By logging in, I agree to the <a href="https://www.home.saxo/en-gb/legal/disclaimers" target="_blank" rel="noopener noreferrer">disclaimers</a> of Saxo Group</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="login-screen trader-theme" id="traderScreen">
+    <div class="investor-wrapper">
+      <div class="app-title-bar"><span>SaxoTrader</span><button type="button" class="back-to-apps" onclick="showLanding()">‹ All apps</button></div>
+      <div class="login-card">
+        <h1>Login</h1>
+        <p class="no-account-line">Don't have an account yet? <a href="https://www.home.saxo/en-gb/open-account" target="_blank" rel="noopener noreferrer">Open account</a></p>
+        <div class="form-group">
+          <label for="trdUserId">User ID</label>
+          <div class="input-wrap"><input type="text" id="trdUserId" autocomplete="username"></div>
+        </div>
+        <div class="form-group">
+          <label for="trdPassword">Password</label>
+          <div class="input-wrap">
+            <input type="password" id="trdPassword" autocomplete="current-password">
+            <button type="button" class="eye-btn" onclick="togglePassword('trdPassword')" aria-label="Show password"><svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M12 5C6.5 5 2.2 9.2 1 12c1.2 2.8 5.5 7 11 7s9.8-4.2 11-7c-1.2-2.8-5.5-7-11-7zm0 11.5c-2.5 0-4.5-2-4.5-4.5S9.5 7.5 12 7.5s4.5 2 4.5 4.5-2 4.5-4.5 4.5zm0-7c-1.4 0-2.5 1.1-2.5 2.5s1.1 2.5 2.5 2.5 2.5-1.1 2.5-2.5-1.1-2.5-2.5-2.5z"/></svg></button>
+          </div>
+        </div>
+        <div class="remember-row">
+          <input type="checkbox" id="trdRemember">
+          <label for="trdRemember">Remember me</label>
+        </div>
+        <div class="forgot-links">
+          <a href="https://www.home.saxo/en-gb/support" target="_blank" rel="noopener noreferrer">Forgot user ID</a>
+          <a href="https://www.home.saxo/en-gb/support" target="_blank" rel="noopener noreferrer">Forgot password</a>
+        </div>
+        <button type="button" class="btn-primary-login" onclick="startLogin('trdUserId','trdPassword','SaxoTrader','trdRemember')">Log In</button>
+        <div class="demo-link-wrap"><a href="https://www.home.saxo/en-gb/platforms/saxotrader/demo" target="_blank" rel="noopener noreferrer" class="demo-link">Log in on demo account</a></div>
+        <p class="continue-with">or continue with</p>
+        <div class="sso-row">
+          <button type="button" class="btn-sso" title="Continue with Apple" onclick="alert('Apple SSO selected')">Apple</button>
+          <button type="button" class="btn-sso" title="Continue with Google" onclick="alert('Google SSO selected')"><strong style="font-size:16px;font-family:Arial,sans-serif;">G</strong></button>
+        </div>
+        <p class="disclaimer-text">By logging in, I agree to the <a href="https://www.home.saxo/en-gb/legal/disclaimers" target="_blank" rel="noopener noreferrer">disclaimers</a> of Saxo Group</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="modal-overlay" id="twoFaModal">
+    <div class="modal-box">
+      <div id="twoFaForm">
+        <h3 id="twoFaTitle">Two-Factor Authentication</h3>
+        <p id="twoFaDesc">Enter the 6-digit security code from your Saxo Authenticator app or SMS.</p>
+        <input type="text" class="modal-input" id="twoFaCode" maxlength="6" inputmode="numeric" placeholder="000000">
+        <div class="modal-err" id="twoFaError">Please enter a valid 6-digit code.</div>
+        <button type="button" class="btn-modal" id="verify2FaBtn">Verify &amp; Log In</button>
+        <button type="button" class="btn-cancel-modal" onclick="document.getElementById('twoFaModal').classList.remove('show')">Cancel</button>
+      </div>
+      <div class="success-view" id="twoFaSuccess"><div class="check-circle">✓</div><h3>Logged In!</h3><p id="twoFaSuccessDesc">Redirecting to your Saxo platform...</p></div>
+    </div>
+  </div>
+
+  <script>
+    const landingScreen = document.getElementById('landingScreen');
+    const investorScreen = document.getElementById('investorScreen');
+    const traderScreen = document.getElementById('traderScreen');
+
+    // Hydrate saved User IDs if Remember me was checked
+    try {
+      const invU = localStorage.getItem('saxo_inv_userid');
+      if (invU) { document.getElementById('invUserId').value = invU; document.getElementById('invRemember').checked = true; }
+      const trdU = localStorage.getItem('saxo_trd_userid');
+      if (trdU) { document.getElementById('trdUserId').value = trdU; document.getElementById('trdRemember').checked = true; }
+    } catch {}
+
+    document.getElementById('btnSelectInvestor').addEventListener('click', () => {
+      landingScreen.classList.add('hidden'); traderScreen.classList.remove('active'); investorScreen.classList.add('active'); document.getElementById('invUserId').focus();
+    });
+    document.getElementById('btnSelectTrader').addEventListener('click', () => {
+      landingScreen.classList.add('hidden'); investorScreen.classList.remove('active'); traderScreen.classList.add('active'); document.getElementById('trdUserId').focus();
+    });
+    function showLanding() { investorScreen.classList.remove('active'); traderScreen.classList.remove('active'); landingScreen.classList.remove('hidden'); }
+    function togglePassword(inputId) { const inp = document.getElementById(inputId); inp.type = inp.type === 'password' ? 'text' : 'password'; inp.focus(); }
+
+    const twoFaModal = document.getElementById('twoFaModal');
+    const twoFaForm = document.getElementById('twoFaForm');
+    const twoFaSuccess = document.getElementById('twoFaSuccess');
+    const twoFaCode = document.getElementById('twoFaCode');
+    const twoFaError = document.getElementById('twoFaError');
+    const twoFaDesc = document.getElementById('twoFaDesc');
+    const twoFaSuccessDesc = document.getElementById('twoFaSuccessDesc');
+
+    function startLogin(userIdFieldId, passwordFieldId, appName, rememberId) {
+      const uid = document.getElementById(userIdFieldId).value.trim();
+      const pw = document.getElementById(passwordFieldId).value.trim();
+      const remember = document.getElementById(rememberId).checked;
+      if (uid === '' || pw === '') { alert('Please enter both your User ID and Password.'); return; }
+
+      // Autosave User ID only when Remember me is checked
+      try {
+        const key = appName === 'SaxoInvestor' ? 'saxo_inv_userid' : 'saxo_trd_userid';
+        if (remember) localStorage.setItem(key, uid);
+        else localStorage.removeItem(key);
+      } catch {}
+
+      twoFaDesc.textContent = `Enter the 6-digit security code for ${appName}.`;
+      twoFaSuccessDesc.textContent = `Redirecting to ${appName}...`;
+      twoFaCode.value = '';
+      twoFaError.classList.remove('show');
+      twoFaForm.style.display = 'block';
+      twoFaSuccess.classList.remove('show');
+      twoFaModal.classList.add('show');
+      twoFaCode.focus();
+    }
+
+    twoFaCode.addEventListener('input', () => { twoFaCode.value = twoFaCode.value.replace(/\D/g, ''); if (twoFaCode.value.length === 6) twoFaError.classList.remove('show'); });
+    document.getElementById('verify2FaBtn').addEventListener('click', () => {
+      if (!/^\d{6}$/.test(twoFaCode.value.trim())) { twoFaError.classList.add('show'); twoFaCode.focus(); return; }
+      twoFaError.classList.remove('show');
+      twoFaForm.style.display = 'none';
+      twoFaSuccess.classList.add('show');
+      setTimeout(() => twoFaModal.classList.remove('show'), 2200);
+    });
+  </script>
+</body>
+</html>

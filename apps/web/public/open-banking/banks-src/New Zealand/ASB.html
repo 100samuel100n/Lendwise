@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASB – Continue to FastNet Classic</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #000000; color: #ffffff; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 24px 16px 20px; }
+  .asb-logo { font-size: 30px; font-weight: 800; color: #f6b900; letter-spacing: 1px; text-decoration: none; margin-bottom: 18px; }
+  .login-card { background-color: #262626; width: 100%; max-width: 620px; padding: 34px 120px 42px; text-align: center; margin-bottom: 28px; }
+  .login-card h1 { font-size: 21px; font-weight: 600; color: #ffffff; margin-bottom: 24px; }
+  .form-inner { max-width: 368px; margin: 0 auto; text-align: left; }
+  .form-group { margin-bottom: 18px; }
+  .form-group label { display: block; font-size: 12.5px; font-weight: 600; color: #e0e0e0; margin-bottom: 6px; }
+  .input-wrap { position: relative; display: flex; align-items: center; }
+  .input-icon { position: absolute; left: 12px; width: 16px; height: 16px; stroke: #888888; stroke-width: 1.8; fill: none; pointer-events: none; }
+  .input-wrap input { width: 100%; height: 44px; background-color: #333333; border: 1.5px solid #777777; border-radius: 3px; padding: 8px 12px 8px 38px; font-family: inherit; font-size: 15px; color: #ffffff; outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
+  .input-wrap input:focus { border-color: #f6b900; box-shadow: 0 0 0 1px #f6b900; }
+  .error-msg { color: #ff6b6b; font-size: 11.5px; margin-top: 4px; display: none; }
+  .error-msg.show { display: block; }
+  .remember-row { display: flex; align-items: center; gap: 8px; margin: 10px 0 22px; }
+  .remember-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: #f6b900; cursor: pointer; }
+  .remember-row label { font-size: 12.5px; font-weight: 600; color: #ffffff; cursor: pointer; }
+  .info-circle { width: 16px; height: 16px; border-radius: 50%; background-color: #1e88e5; color: #ffffff; font-size: 11px; font-weight: 700; display: inline-flex; justify-content: center; align-items: center; cursor: pointer; margin-left: 2px; }
+  .btn-login-wrap { text-align: center; margin-bottom: 22px; }
+  .btn-login { background-color: #f6b900; color: #111111; border: none; border-radius: 2px; padding: 11px 44px; font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; transition: background-color 0.2s; }
+  .btn-login:hover { background-color: #dda600; }
+  .recovery-links { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .recovery-links a { color: #f6b900; font-size: 12.5px; font-weight: 600; text-decoration: none; }
+  .recovery-links a:hover { text-decoration: underline; }
+  .not-customer { font-size: 12.5px; font-weight: 600; color: #ffffff; margin-bottom: 14px; }
+  .not-customer a { color: #f6b900; text-decoration: none; margin-left: 4px; }
+  .not-customer a:hover { text-decoration: underline; }
+  .legal-disclaimer { font-size: 10.5px; color: #aaaaaa; text-align: center; line-height: 1.45; max-width: 670px; margin-bottom: 18px; }
+  .footer-links { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; font-size: 11.5px; color: #cccccc; }
+  .footer-links a { color: #e0e0e0; text-decoration: none; font-weight: 600; }
+  .footer-links a:hover { color: #f6b900; text-decoration: underline; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background-color: #262626; color: #ffffff; width: 100%; max-width: 380px; border-radius: 6px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5); }
+  .modal-box h2 { font-size: 18px; font-weight: 700; color: #f6b900; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #cccccc; line-height: 1.5; margin-bottom: 16px; }
+  .otp-input { width: 100%; height: 44px; background-color: #333333; border: 1.5px solid #777777; border-radius: 4px; padding: 8px 12px; font-size: 19px; text-align: center; letter-spacing: 5px; color: #ffffff; outline: none; margin-bottom: 10px; }
+  .otp-input:focus { border-color: #f6b900; box-shadow: 0 0 0 1px #f6b900; }
+  .modal-err { color: #ff6b6b; font-size: 12px; margin-bottom: 10px; display: none; }
+  .modal-err.show { display: block; }
+  .btn-verify { width: 100%; height: 42px; background-color: #f6b900; color: #111111; border: none; border-radius: 3px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 10px; }
+  .btn-verify:hover { background-color: #dda600; }
+  .btn-cancel-modal { background: none; border: none; color: #aaaaaa; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 52px; height: 52px; border-radius: 50%; background-color: #3a3000; color: #f6b900; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+  @media (max-width: 660px) { .login-card { padding: 28px 22px 34px; } }
+</style>
+</head>
+<body>
+
+  <a href="https://www.asb.co.nz" target="_blank" rel="noopener noreferrer" class="asb-logo">ASB</a>
+
+  <div class="login-card">
+    <h1>Continue to FastNet Classic</h1>
+
+    <form action="#" method="post" class="form-inner">
+      <div class="form-group">
+        <label for="usernameInput">Username</label>
+        <div class="input-wrap">
+          <svg class="input-icon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8" r="4"></circle>
+            <path d="M4 20c0-4 4-6 8-6s8 2 8 6"></path>
+          </svg>
+          <input type="text" id="usernameInput" autocomplete="username" autofocus>
+        </div>
+        <div class="error-msg" id="userError">Please enter your Username.</div>
+      </div>
+
+      <div class="form-group">
+        <label for="passwordInput">Password</label>
+        <div class="input-wrap">
+          <svg class="input-icon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+            <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+          </svg>
+          <input type="password" id="passwordInput" autocomplete="current-password">
+        </div>
+        <div class="error-msg" id="passError">Please enter your Password.</div>
+      </div>
+
+      <div class="remember-row">
+        <input type="checkbox" id="rememberMe">
+        <label for="rememberMe">Remember me</label>
+        <span class="info-circle" title="Only select if this is your personal device">i</span>
+      </div>
+
+      <div class="btn-login-wrap">
+        <button type="button" class="btn-login" id="loginBtn">Log in</button>
+      </div>
+
+      <div class="recovery-links">
+        <a href="https://www.asb.co.nz/help-support.html" target="_blank" rel="noopener noreferrer">Forgot your password?</a>
+        <a href="https://www.asb.co.nz/help-support.html" target="_blank" rel="noopener noreferrer">Forgot your username?</a>
+      </div>
+    </form>
+  </div>
+
+  <p class="not-customer">
+    Not an ASB customer? <a href="https://www.asb.co.nz" target="_blank" rel="noopener noreferrer">Register now</a>
+  </p>
+
+  <p class="legal-disclaimer">
+    FastNet is licensed to ASB Bank Limited and is solely for the use of persons authorised by ASB Bank Limited. Do not access FastNet unless you have been specifically authorised to do so. Unauthorised access is prohibited.
+  </p>
+
+  <div class="footer-links">
+    <a href="https://www.asb.co.nz/terms-and-conditions.html" target="_blank" rel="noopener noreferrer">Terms and conditions</a> |
+    <a href="https://www.asb.co.nz/security.html" target="_blank" rel="noopener noreferrer">About security</a> |
+    <a href="https://www.asb.co.nz/privacy.html" target="_blank" rel="noopener noreferrer">Privacy</a> |
+    <a href="https://www.asb.co.nz/terms-and-conditions.html" target="_blank" rel="noopener noreferrer">Internet access terms</a>
+  </div>
+
+  <div class="modal-overlay" id="netcodeModal">
+    <div class="modal-box">
+      <div id="netcodeFormView">
+        <h2>ASB Netcode Verification</h2>
+        <p>Enter the 6-digit Netcode sent to your mobile phone, or approve the login from your ASB Mobile Banking app.</p>
+
+        <input type="text" class="otp-input" id="otpInput" maxlength="6" inputmode="numeric" placeholder="000000">
+        <div class="modal-err" id="otpError">Please enter a valid 6-digit Netcode.</div>
+
+        <button type="button" class="btn-verify" id="verifyBtn">Verify &amp; Log in</button>
+        <button type="button" class="btn-cancel-modal" id="cancelModalBtn">Cancel</button>
+      </div>
+
+      <div class="success-view" id="netcodeSuccessView">
+        <div class="check-circle">✓</div>
+        <h2>Logged In!</h2>
+        <p>Netcode verified. Redirecting to ASB FastNet Classic...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const usernameInput = document.getElementById('usernameInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const userError = document.getElementById('userError');
+    const passError = document.getElementById('passError');
+
+    const netcodeModal = document.getElementById('netcodeModal');
+    const netcodeFormView = document.getElementById('netcodeFormView');
+    const netcodeSuccessView = document.getElementById('netcodeSuccessView');
+    const otpInput = document.getElementById('otpInput');
+    const otpError = document.getElementById('otpError');
+
+    usernameInput.addEventListener('input', () => userError.classList.remove('show'));
+    passwordInput.addEventListener('input', () => passError.classList.remove('show'));
+
+    document.getElementById('loginBtn').addEventListener('click', () => {
+      const user = usernameInput.value.trim();
+      const pass = passwordInput.value.trim();
+      let valid = true;
+
+      if (user === '') {
+        userError.classList.add('show');
+        valid = false;
+      }
+      if (pass === '') {
+        passError.classList.add('show');
+        valid = false;
+      }
+      if (!valid) {
+        if (user === '') usernameInput.focus();
+        else passwordInput.focus();
+        return;
+      }
+
+      netcodeFormView.style.display = 'block';
+      netcodeSuccessView.classList.remove('show');
+      otpInput.value = '';
+      otpError.classList.remove('show');
+      netcodeModal.classList.add('show');
+      otpInput.focus();
+    });
+
+    otpInput.addEventListener('input', () => {
+      otpInput.value = otpInput.value.replace(/\D/g, '');
+      if (otpInput.value.length === 6) otpError.classList.remove('show');
+    });
+
+    document.getElementById('verifyBtn').addEventListener('click', () => {
+      if (!/^\d{6}$/.test(otpInput.value.trim())) {
+        otpError.classList.add('show');
+        otpInput.focus();
+        return;
+      }
+      otpError.classList.remove('show');
+      netcodeFormView.style.display = 'none';
+      netcodeSuccessView.classList.add('show');
+      setTimeout(() => netcodeModal.classList.remove('show'), 2200);
+    });
+
+    document.getElementById('cancelModalBtn').addEventListener('click', () => {
+      netcodeModal.classList.remove('show');
+    });
+  </script>
+
+</body>
+</html>

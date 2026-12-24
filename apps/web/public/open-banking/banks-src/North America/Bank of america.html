@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bank of America – Online Banking Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #ffffff; color: #1a1a1a; display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 36px 20px; }
+  .container { width: 100%; max-width: 380px; display: flex; flex-direction: column; align-items: center; }
+  h1 { font-size: 30px; font-weight: 400; color: #0d0d0d; text-align: center; margin-bottom: 28px; letter-spacing: -0.3px; }
+  .login-card { background: #ffffff; width: 290px; border-radius: 12px; padding: 24px 26px 26px; box-shadow: 0 3px 14px rgba(0, 0, 0, 0.12); position: relative; overflow: hidden; margin-bottom: 34px; }
+  .login-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 6px; background: linear-gradient(to right, #b5121b 0%, #b5121b 60%, #002663 60%, #002663 100%); border-radius: 12px 12px 0 0; }
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 700; color: #1a1a1a; margin-bottom: 6px; }
+  .form-group input { width: 100%; height: 38px; border: 1px solid #777777; border-radius: 4px; padding: 6px 10px; font-size: 15px; outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
+  .form-group input:focus { border-color: #002663; box-shadow: 0 0 0 2px rgba(0, 38, 99, 0.15); }
+  .error-msg { color: #c8102e; font-size: 11.5px; margin-top: 4px; display: none; }
+  .error-msg.show { display: block; }
+  .checkbox-group { display: flex; align-items: center; gap: 12px; margin: 18px 0 22px; font-size: 14px; color: #1a1a1a; }
+  .checkbox-group input[type="checkbox"] { width: 18px; height: 18px; border: 1px solid #777; border-radius: 2px; accent-color: #002663; cursor: pointer; }
+  .checkbox-group label { cursor: pointer; user-select: none; }
+  .btn-login { width: 100%; background-color: #002663; color: #ffffff; border: none; border-radius: 24px; padding: 11px 0; font-size: 17px; font-weight: 400; cursor: pointer; transition: background-color 0.2s; margin-bottom: 14px; }
+  .btn-login:hover { background-color: #001b47; }
+  .card-links { text-align: center; font-size: 13px; line-height: 1.8; }
+  .card-links a { color: #0056b3; text-decoration: underline; font-weight: 400; }
+  .card-links a:hover { color: #003d80; }
+  .card-links .spacer { margin-right: 12px; }
+  .app-section { text-align: center; width: 100%; }
+  .app-section h2 { font-size: 18px; font-weight: 700; color: #0d0d0d; margin-bottom: 14px; }
+  .app-section p { font-size: 14.5px; color: #1a1a1a; margin-bottom: 22px; }
+  .btn-app { width: 280px; background-color: transparent; color: #002663; border: 1.5px solid #002663; border-radius: 24px; padding: 9px 0; font-size: 17px; font-weight: 400; cursor: pointer; transition: background-color 0.2s, color 0.2s; }
+  .btn-app:hover { background-color: #002663; color: #ffffff; }
+</style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Log in to Online Banking</h1>
+
+    <div class="login-card">
+      <form action="#" method="post" id="loginForm">
+        <div class="form-group">
+          <label for="userId">User ID</label>
+          <input type="text" id="userId" name="userId" autocomplete="username" autofocus>
+          <div class="error-msg" id="userIdError">Please enter your User ID.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" autocomplete="current-password">
+          <div class="error-msg" id="passwordError">Please enter your Password.</div>
+        </div>
+
+        <div class="checkbox-group">
+          <input type="checkbox" id="saveUserId" name="saveUserId">
+          <label for="saveUserId">Save user ID</label>
+        </div>
+
+        <button type="button" class="btn-login" id="loginBtn">Log in</button>
+
+        <div class="card-links">
+          <div>
+            <a href="https://www.bankofamerica.com/online-banking/forgot-user-id/" target="_blank" rel="noopener noreferrer">Forgot user ID/password</a>
+          </div>
+          <div>
+            <a href="https://www.bankofamerica.com/security-center/" target="_blank" rel="noopener noreferrer" class="spacer">Security &amp; Help</a>
+            <a href="https://www.bankofamerica.com/online-banking/enroll/" target="_blank" rel="noopener noreferrer">Enroll</a>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="app-section">
+      <h2>Stay connected with our app</h2>
+      <p>Secure, convenient banking anytime.</p>
+      <a href="https://www.bankofamerica.com/mobile/" target="_blank" rel="noopener noreferrer" class="btn-app" style="display:inline-block;text-decoration:none;text-align:center;">Get the app</a>
+    </div>
+  </div>
+
+  <script>
+    const userIdInput = document.getElementById('userId');
+    const passwordInput = document.getElementById('password');
+    const userIdError = document.getElementById('userIdError');
+    const passwordError = document.getElementById('passwordError');
+
+    userIdInput.addEventListener('input', () => userIdError.classList.remove('show'));
+    passwordInput.addEventListener('input', () => passwordError.classList.remove('show'));
+
+    document.getElementById('loginBtn').addEventListener('click', () => {
+      const userId = userIdInput.value.trim();
+      const password = passwordInput.value.trim();
+      let valid = true;
+
+      if (userId === '') {
+        userIdError.classList.add('show');
+        valid = false;
+      }
+      if (password === '') {
+        passwordError.classList.add('show');
+        valid = false;
+      }
+      if (!valid) {
+        if (userId === '') userIdInput.focus();
+        else passwordInput.focus();
+        return;
+      }
+
+      // Official password rule check (8-20 chars, upper, lower, number)
+      if (password.length < 8 || password.length > 20) {
+        passwordError.textContent = 'Password must be 8–20 characters.';
+        passwordError.classList.add('show');
+        passwordInput.focus();
+        return;
+      }
+      if (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password)) {
+        passwordError.textContent = 'Password must include upper-case, lower-case and a number.';
+        passwordError.classList.add('show');
+        passwordInput.focus();
+        return;
+      }
+      if (/(.)\1{3,}/.test(password)) {
+        passwordError.textContent = 'No character may repeat more than 3 times consecutively.';
+        passwordError.classList.add('show');
+        passwordInput.focus();
+        return;
+      }
+
+      // Proceed to challenge / authorization code step
+      alert('Log in submitted. If this is a new device, you will be asked for an authorization code or personal challenge question.');
+    });
+  </script>
+
+</body>
+</html>

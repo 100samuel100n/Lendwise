@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DNB – Log in to online bank</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #ffffff; color: #222222; min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; padding: 40px 24px; }
+  .login-container { width: 100%; max-width: 780px; padding: 16px 36px 36px; }
+  .close-row { display: flex; justify-content: flex-end; margin-bottom: 14px; }
+  .close-btn { background: none; border: none; display: inline-flex; align-items: center; gap: 8px; font-family: inherit; font-size: 14.5px; font-weight: 500; color: #00655f; cursor: pointer; padding: 4px 6px; }
+  .close-btn:hover { text-decoration: underline; }
+  .close-x { font-size: 18px; line-height: 1; font-weight: 600; }
+  h1 { font-size: 28px; font-weight: 600; color: #333333; margin-bottom: 16px; letter-spacing: -0.3px; }
+  .instructions p { font-size: 15.5px; line-height: 1.55; color: #333333; margin-bottom: 18px; max-width: 560px; }
+  .input-row { display: flex; align-items: center; gap: 14px; margin: 22px 0 24px; }
+  .user-input { width: 226px; height: 42px; border: 1.5px solid #00655f; border-radius: 5px; padding: 8px 12px; font-family: inherit; font-size: 14.5px; color: #111111; outline: none; background-color: #ffffff; transition: border-color 0.2s, box-shadow 0.2s; }
+  .user-input::placeholder { color: #777777; }
+  .user-input:focus { border-color: #004d48; box-shadow: 0 0 0 2px rgba(0, 101, 95, 0.16); }
+  .help-circle { width: 30px; height: 30px; border: 1.5px solid #00655f; border-radius: 50%; background: none; color: #00655f; font-family: inherit; font-size: 15px; font-weight: 600; display: inline-flex; justify-content: center; align-items: center; cursor: pointer; transition: background-color 0.15s, color 0.15s; }
+  .help-circle:hover { background-color: #e6f2f1; }
+  .error-msg { color: #c8102e; font-size: 12px; margin-top: -14px; margin-bottom: 14px; display: none; }
+  .error-msg.show { display: block; }
+  .btn-login { background-color: #00655f; color: #ffffff; border: none; border-radius: 22px; padding: 10px 28px; font-family: inherit; font-size: 14.5px; font-weight: 500; cursor: pointer; transition: background-color 0.2s; }
+  .btn-login:hover { background-color: #004d48; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background-color: #ffffff; width: 100%; max-width: 390px; border-radius: 8px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35); }
+  .modal-box h2 { font-size: 18px; font-weight: 700; color: #00655f; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444444; line-height: 1.5; margin-bottom: 16px; }
+  .sca-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+  .sca-btn { background-color: #f4f7f7; border: 1px solid #cfdcdb; border-radius: 5px; padding: 11px 14px; display: flex; align-items: center; gap: 10px; font-family: inherit; font-size: 13px; font-weight: 600; color: #222222; cursor: pointer; text-align: left; }
+  .sca-btn.selected, .sca-btn:hover { border-color: #00655f; background-color: #e6f2f1; }
+  .otp-input { width: 100%; height: 44px; border: 1.5px solid #888888; border-radius: 5px; padding: 8px 12px; font-size: 19px; text-align: center; letter-spacing: 5px; outline: none; margin-bottom: 10px; }
+  .otp-input:focus { border-color: #00655f; }
+  .modal-err { color: #c8102e; font-size: 12px; margin-bottom: 10px; display: none; }
+  .modal-err.show { display: block; }
+  .btn-verify { width: 100%; height: 42px; background-color: #00655f; color: #ffffff; border: none; border-radius: 21px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-verify:hover { background-color: #004d48; }
+  .btn-cancel-modal { background: none; border: none; color: #666666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 52px; height: 52px; border-radius: 50%; background-color: #e6f2f1; color: #00655f; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+  @media (max-width: 520px) { .login-container { padding: 10px 12px 24px; } }
+</style>
+</head>
+<body>
+
+  <div class="login-container" id="loginContainer">
+    <div class="close-row">
+      <button type="button" class="close-btn" id="closeBtn">
+        <span class="close-x">×</span> Close
+      </button>
+    </div>
+
+    <h1>Log in to online bank</h1>
+
+    <div class="instructions">
+      <p>Personal customers: type your <strong>11-digit Norwegian national identity number</strong> (fødselsnummer).</p>
+      <p>Corporate customers: type your assigned <strong>TB or NB number</strong>.</p>
+    </div>
+
+    <form action="#" method="post">
+      <div class="input-row">
+        <input type="text" id="userIdInput" class="user-input" placeholder="User ID" autocomplete="username" autofocus>
+        <button type="button" class="help-circle" id="helpBtn" aria-label="Help with user ID">?</button>
+      </div>
+      <div class="error-msg" id="inputError">Please enter your 11-digit national identity number or TB/NB number.</div>
+
+      <button type="button" class="btn-login" id="loginBtn">Log in</button>
+    </form>
+  </div>
+
+  <div class="modal-overlay" id="otpModal">
+    <div class="modal-box">
+      <div id="otpFormView">
+        <h2>DNB BankID Verification</h2>
+        <p>Confirm your login with BankID. You will need your <strong>personal password</strong> (minimum 8 characters) and either the BankID app or your code token.</p>
+
+        <div class="sca-options">
+          <button type="button" class="sca-btn selected" data-method="app">
+            📱 Approve in BankID app
+          </button>
+          <button type="button" class="sca-btn" data-method="token">
+            🔑 Enter code from code token
+          </button>
+        </div>
+
+        <div id="otpSection" style="display: none;">
+          <input type="text" class="otp-input" id="otpInput" maxlength="6" inputmode="numeric" placeholder="000000">
+          <div class="modal-err" id="otpError">Please enter a valid code from your code token.</div>
+        </div>
+
+        <button type="button" class="btn-verify" id="verifyBtn">Confirm &amp; Log in</button>
+        <button type="button" class="btn-cancel-modal" id="cancelModalBtn">Cancel</button>
+      </div>
+
+      <div class="success-view" id="otpSuccessView">
+        <div class="check-circle">✓</div>
+        <h2>Logged In!</h2>
+        <p>BankID verified. Redirecting to DNB Online Banking...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const userIdInput = document.getElementById('userIdInput');
+    const inputError = document.getElementById('inputError');
+    const helpBtn = document.getElementById('helpBtn');
+    const closeBtn = document.getElementById('closeBtn');
+
+    const otpModal = document.getElementById('otpModal');
+    const otpFormView = document.getElementById('otpFormView');
+    const otpSuccessView = document.getElementById('otpSuccessView');
+    const otpSection = document.getElementById('otpSection');
+    const otpInput = document.getElementById('otpInput');
+    const otpError = document.getElementById('otpError');
+
+    let selectedSca = 'app';
+
+    helpBtn.addEventListener('click', () => {
+      alert('Personal customers: type your 11-digit Norwegian national identity number (fødselsnummer).\nCorporate customers: type your assigned TB or NB number.');
+    });
+
+    closeBtn.addEventListener('click', () => {
+      userIdInput.value = '';
+      inputError.classList.remove('show');
+      userIdInput.focus();
+    });
+
+    userIdInput.addEventListener('input', () => inputError.classList.remove('show'));
+
+    document.querySelectorAll('.sca-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.sca-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedSca = btn.getAttribute('data-method');
+        otpSection.style.display = (selectedSca === 'token') ? 'block' : 'none';
+        if (selectedSca === 'token') otpInput.focus();
+      });
+    });
+
+    document.getElementById('loginBtn').addEventListener('click', () => {
+      const val = userIdInput.value.trim();
+      if (val === '') {
+        inputError.classList.add('show');
+        userIdInput.focus();
+        return;
+      }
+
+      // Personal: 11 digits; Corporate: TB/NB alphanumeric
+      const isPersonal = /^\d{11}$/.test(val);
+      const isCorporate = /^[A-Za-z0-9]+$/.test(val);
+      if (!isPersonal && !isCorporate) {
+        inputError.textContent = 'Please enter a valid 11-digit national identity number or TB/NB number.';
+        inputError.classList.add('show');
+        userIdInput.focus();
+        return;
+      }
+
+      otpFormView.style.display = 'block';
+      otpSuccessView.classList.remove('show');
+      otpInput.value = '';
+      otpError.classList.remove('show');
+      otpModal.classList.add('show');
+    });
+
+    otpInput.addEventListener('input', () => {
+      otpInput.value = otpInput.value.replace(/\D/g, '');
+      if (otpInput.value.length >= 6) otpError.classList.remove('show');
+    });
+
+    document.getElementById('verifyBtn').addEventListener('click', () => {
+      if (selectedSca === 'token' && otpInput.value.trim().length < 6) {
+        otpError.classList.add('show');
+        otpInput.focus();
+        return;
+      }
+      otpFormView.style.display = 'none';
+      otpSuccessView.classList.add('show');
+      setTimeout(() => otpModal.classList.remove('show'), 2200);
+    });
+
+    document.getElementById('cancelModalBtn').addEventListener('click', () => {
+      otpModal.classList.remove('show');
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NetBank – Log on | CommBank</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #1a1a1a; color: #ffffff; min-height: 100vh; display: flex; flex-direction: column; }
+  .split-wrapper { flex: 1; display: flex; min-height: calc(100vh - 38px); }
+  .left-panel { width: 50%; background-color: #1a1a1a; padding: 38px 60px 40px 140px; display: flex; flex-direction: column; }
+  .cba-logo { width: 52px; height: 52px; margin-bottom: 16px; display: inline-block; }
+  .left-panel h1 { font-size: 28px; font-weight: 700; color: #ffffff; margin-bottom: 38px; letter-spacing: -0.3px; }
+  .form-group { margin-bottom: 18px; max-width: 345px; }
+  .form-group label { display: block; font-size: 13.5px; font-weight: 700; color: #ffffff; margin-bottom: 8px; }
+  .input-wrap { position: relative; display: flex; align-items: center; }
+  .input-wrap input { width: 100%; height: 42px; background-color: #1a1a1a; border: 1px solid #666666; border-radius: 4px; padding: 8px 48px 8px 12px; font-family: inherit; font-size: 15px; color: #ffffff; outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
+  .input-wrap input:focus { border-color: #ffdd00; box-shadow: 0 0 0 2px rgba(255, 221, 0, 0.25); }
+  .show-toggle { position: absolute; right: 10px; background: none; border: none; font-family: inherit; font-size: 13.5px; font-weight: 600; color: #ffffff; text-decoration: underline; cursor: pointer; padding: 2px 4px; }
+  .show-toggle:hover { color: #ffdd00; }
+  .remember-block { max-width: 345px; margin: 6px 0 24px; }
+  .remember-row { display: flex; align-items: center; gap: 10px; }
+  .remember-row input[type="checkbox"] { width: 19px; height: 19px; accent-color: #ffdd00; cursor: pointer; }
+  .remember-row label { font-size: 13.5px; font-weight: 600; color: #ffffff; cursor: pointer; }
+  .remember-hint { font-size: 12px; color: #999999; margin-left: 29px; margin-top: 3px; }
+  .btn-logon { background-color: #ffffff; color: #1a1a1a; border: none; border-radius: 22px; padding: 10px 26px; font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; width: fit-content; margin-bottom: 36px; transition: background-color 0.2s; }
+  .btn-logon:hover { background-color: #ffdd00; }
+  .help-link { color: #ffffff; font-size: 12.5px; font-weight: 600; text-decoration: underline; margin-bottom: 20px; width: fit-content; }
+  .help-link:hover { color: #ffdd00; }
+  .financial-support { font-size: 12px; color: #aaaaaa; margin-bottom: 20px; }
+  .financial-support a { color: #cccccc; text-decoration: underline; }
+  .financial-support a:hover { color: #ffffff; }
+  .cookie-text { font-size: 11.5px; color: #999999; line-height: 1.55; max-width: 340px; margin-bottom: 10px; }
+  .cookie-text a { color: #cccccc; text-decoration: underline; }
+  .right-panel { width: 50%; background-color: #ffdd00; background-image: linear-gradient(135deg, #fff200 0%, #ffdd00 55%, #f5c700 100%); padding: 44px 48px 40px; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; color: #1a1a1a; }
+  .right-panel::before { content: ''; position: absolute; right: -50px; bottom: 120px; width: 180px; height: 320px; background-color: #555555; transform: rotate(28deg); opacity: 0.85; }
+  .mockup-wrap { display: flex; justify-content: center; align-items: center; padding: 10px 0 24px; position: relative; z-index: 2; }
+  .mockup-card { width: 340px; background-color: #ffffff; border-radius: 10px; padding: 14px; transform: rotate(-7deg); box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22); border: 4px solid #f0f0f0; }
+  .mockup-top { font-size: 8.5px; font-weight: 700; color: #222222; margin-bottom: 8px; }
+  .mockup-grid { display: flex; gap: 8px; margin-bottom: 8px; }
+  .mockup-col { flex: 1; background-color: #f8f8f8; border-radius: 4px; padding: 6px; font-size: 7px; color: #444444; }
+  .mockup-bar-yellow { background-color: #ffdd00; border-radius: 3px; padding: 5px 8px; font-size: 7.5px; font-weight: 700; color: #1a1a1a; margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .mockup-footer-bar { display: flex; justify-content: space-between; font-size: 6px; color: #777777; border-top: 1px solid #eeeeee; padding-top: 6px; }
+  .promo-copy { position: relative; z-index: 2; max-width: 390px; margin-top: auto; }
+  .promo-copy h2 { font-size: 20px; font-weight: 700; color: #1a1a1a; margin-bottom: 10px; }
+  .promo-copy p { font-size: 15px; line-height: 1.5; color: #1a1a1a; margin-bottom: 22px; }
+  .whats-new-link { color: #1a1a1a; font-size: 13.5px; font-weight: 600; text-decoration: underline; }
+  .whats-new-link:hover { opacity: 0.75; }
+  .bottom-footer { background-color: #1a1a1a; padding: 10px 22px; font-size: 11.5px; color: #aaaaaa; border-top: 1px solid #2b2b2b; }
+  .bottom-footer a { color: #cccccc; text-decoration: underline; }
+  .bottom-footer a:hover { color: #ffffff; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background-color: #ffffff; color: #1a1a1a; width: 100%; max-width: 390px; border-radius: 10px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45); }
+  .modal-box h2 { font-size: 18px; font-weight: 700; color: #1a1a1a; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444444; line-height: 1.5; margin-bottom: 16px; }
+  .otp-input { width: 100%; height: 44px; border: 1.5px solid #888888; border-radius: 5px; padding: 8px 12px; font-size: 19px; text-align: center; letter-spacing: 5px; outline: none; margin-bottom: 10px; }
+  .otp-input:focus { border-color: #1a1a1a; }
+  .modal-err { color: #c8102e; font-size: 12px; margin-bottom: 10px; display: none; }
+  .modal-err.show { display: block; }
+  .btn-verify { width: 100%; height: 42px; background-color: #ffdd00; color: #1a1a1a; border: none; border-radius: 21px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-verify:hover { background-color: #e6c700; }
+  .btn-cancel-modal { background: none; border: none; color: #666666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 52px; height: 52px; border-radius: 50%; background-color: #fff9cc; color: #1a1a1a; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+  @media (max-width: 960px) { .split-wrapper { flex-direction: column; } .left-panel, .right-panel { width: 100%; padding: 36px 28px; } }
+</style>
+</head>
+<body>
+  <div class="split-wrapper">
+    <section class="left-panel">
+      <svg class="cba-logo" viewBox="0 0 64 64"><polygon points="32,2 62,32 32,62 2,32" fill="#ffdd00"/><polygon points="32,8 46,32 32,56 18,32" fill="#ffcc00"/><polygon points="32,2 62,32 46,32 32,8" fill="#ffe94d"/></svg>
+      <h1>Log on to NetBank</h1>
+
+      <form action="#" method="post" novalidate>
+        <div class="form-group">
+          <label for="clientNumberInput">Client number</label>
+          <div class="input-wrap">
+            <input type="text" id="clientNumberInput" inputmode="numeric" maxlength="8" autocomplete="username" autofocus>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="passwordInput">Password</label>
+          <div class="input-wrap">
+            <input type="password" id="passwordInput" autocomplete="current-password">
+            <button type="button" class="show-toggle" id="showToggleBtn">Show</button>
+          </div>
+        </div>
+
+        <div class="remember-block">
+          <div class="remember-row">
+            <input type="checkbox" id="rememberClient">
+            <label for="rememberClient">Remember my client number</label>
+          </div>
+          <div class="remember-hint">Don't select this if anyone else uses this device</div>
+        </div>
+
+        <button type="button" class="btn-logon" id="logonBtn">Log on</button>
+      </form>
+
+      <a href="https://www.commbank.com.au/support/help.html" target="_blank" rel="noopener noreferrer" class="help-link">Get help logging on</a>
+
+      <p class="financial-support">
+        Need financial support? <a href="https://www.commbank.com.au/support/financial-support.html" target="_blank" rel="noopener noreferrer">Find out how we can help</a>
+      </p>
+
+      <p class="cookie-text">
+        We use cookies and similar technologies to recognise your device, including for advertising, personalisation and measurement purposes. For more, read our <a href="https://www.commbank.com.au/privacy/cookies.html" target="_blank" rel="noopener noreferrer">Cookie policy</a>
+      </p>
+    </section>
+
+    <section class="right-panel">
+      <div class="mockup-wrap">
+        <div class="mockup-card">
+          <div class="mockup-top">Good morning Sam</div>
+          <div class="mockup-grid">
+            <div class="mockup-col"><strong>Accounts</strong><br>Smart Access · $1,245.60<br>NetBank Saver · $10,200.00<br>GoalSaver · $3,400.00</div>
+            <div class="mockup-col"><strong>Quick actions</strong><br>Pay someone<br>Transfer money<br>Card settings</div>
+          </div>
+          <div class="mockup-bar-yellow"><span>Available balance</span><strong>$14,845.60</strong></div>
+          <div class="mockup-footer-bar"><span>Dashboard</span><span>Accounts</span><span>Payments</span><span>Cards</span></div>
+        </div>
+      </div>
+      <div class="promo-copy">
+        <h2>New look. Same secure logon.</h2>
+        <p>This is the first step to a smarter NetBank. The new experience is rolling out in stages, so you'll see it as it becomes available to you.</p>
+        <a href="https://www.commbank.com.au/digital/netbank/whats-new.html" target="_blank" rel="noopener noreferrer" class="whats-new-link">See what's new</a>
+      </div>
+    </section>
+  </div>
+
+  <footer class="bottom-footer">
+    <a href="https://www.commbank.com.au/security/terms-of-use.html" target="_blank" rel="noopener noreferrer">Terms of use</a> |
+    <a href="https://www.commbank.com.au/security.html" target="_blank" rel="noopener noreferrer">Security</a> |
+    <a href="https://www.commbank.com.au/privacy.html" target="_blank" rel="noopener noreferrer">Privacy</a>
+    © Commonwealth Bank of Australia 2026 ABN 48 123 123 124
+  </footer>
+
+  <div class="modal-overlay" id="netcodeModal">
+    <div class="modal-box">
+      <div id="netcodeFormView">
+        <h2>NetCode Verification</h2>
+        <p>We've sent a 6-digit NetCode to your CommBank app / mobile phone. Enter it below to finish logging on.</p>
+        <input type="text" class="otp-input" id="netcodeInput" maxlength="6" inputmode="numeric" placeholder="000000">
+        <div class="modal-err" id="netcodeError">Please enter a valid 6-digit NetCode.</div>
+        <button type="button" class="btn-verify" id="verifyBtn">Verify &amp; Log on</button>
+        <button type="button" class="btn-cancel-modal" id="cancelModalBtn">Cancel</button>
+      </div>
+      <div class="success-view" id="netcodeSuccessView">
+        <div class="check-circle">✓</div>
+        <h2>Logged on!</h2>
+        <p>NetCode verified. Redirecting to your CommBank NetBank dashboard...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const clientInput = document.getElementById('clientNumberInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const showToggleBtn = document.getElementById('showToggleBtn');
+    const logonBtn = document.getElementById('logonBtn');
+    const rememberClient = document.getElementById('rememberClient');
+
+    const netcodeModal = document.getElementById('netcodeModal');
+    const netcodeFormView = document.getElementById('netcodeFormView');
+    const netcodeSuccessView = document.getElementById('netcodeSuccessView');
+    const netcodeInput = document.getElementById('netcodeInput');
+    const netcodeError = document.getElementById('netcodeError');
+
+    // Hydrate saved client number (only if Remember was previously checked)
+    const SAVED_KEY = 'cba_remembered_client_number';
+    try {
+      const saved = localStorage.getItem(SAVED_KEY);
+      if (saved) {
+        clientInput.value = saved;
+        rememberClient.checked = true;
+      }
+    } catch {}
+
+    showToggleBtn.addEventListener('click', () => {
+      const isPass = passwordInput.type === 'password';
+      passwordInput.type = isPass ? 'text' : 'password';
+      showToggleBtn.textContent = isPass ? 'Hide' : 'Show';
+      passwordInput.focus();
+    });
+
+    clientInput.addEventListener('input', () => {
+      clientInput.value = clientInput.value.replace(/\D/g, '').slice(0, 8);
+    });
+
+    logonBtn.addEventListener('click', () => {
+      const client = clientInput.value.trim();
+      const pass = passwordInput.value.trim();
+
+      if (client.length !== 8) {
+        alert('Please enter your 8-digit Client number.');
+        clientInput.focus();
+        return;
+      }
+      if (pass === '') {
+        alert('Please enter your Password.');
+        passwordInput.focus();
+        return;
+      }
+
+      // Enforce autosave ONLY when Remember my client number is ticked
+      try {
+        if (rememberClient.checked) localStorage.setItem(SAVED_KEY, client);
+        else localStorage.removeItem(SAVED_KEY);
+      } catch {}
+
+      netcodeFormView.style.display = 'block';
+      netcodeSuccessView.classList.remove('show');
+      netcodeInput.value = '';
+      netcodeError.classList.remove('show');
+      netcodeModal.classList.add('show');
+      netcodeInput.focus();
+    });
+
+    netcodeInput.addEventListener('input', () => {
+      netcodeInput.value = netcodeInput.value.replace(/\D/g, '');
+      if (netcodeInput.value.length === 6) netcodeError.classList.remove('show');
+    });
+
+    document.getElementById('verifyBtn').addEventListener('click', () => {
+      if (!/^\d{6}$/.test(netcodeInput.value.trim())) {
+        netcodeError.classList.add('show'); netcodeInput.focus(); return;
+      }
+      netcodeError.classList.remove('show');
+      netcodeFormView.style.display = 'none';
+      netcodeSuccessView.classList.add('show');
+      setTimeout(() => netcodeModal.classList.remove('show'), 2200);
+    });
+
+    document.getElementById('cancelModalBtn').addEventListener('click', () => netcodeModal.classList.remove('show'));
+  </script>
+</body>
+</html>

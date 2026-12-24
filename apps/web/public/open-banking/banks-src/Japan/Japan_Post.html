@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Japan Post Bank – Yucho Direct Banking Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #ffffff; color: #222222; padding: 14px 12px 50px; display: flex; justify-content: center; }
+  .yucho-wrapper { width: 100%; max-width: 760px; }
+  .lang-bar { display: flex; justify-content: flex-end; gap: 6px; margin-bottom: 8px; }
+  .lang-btn { background: none; border: 1px solid #5a8f00; color: #3d6b00; font-family: inherit; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 3px; cursor: pointer; }
+  .lang-btn.active { background-color: #5a8f00; color: #ffffff; }
+  .top-title-bar { display: flex; align-items: center; gap: 12px; background-color: #f7f7f7; border: 1px solid #dcdcdc; border-radius: 3px; padding: 12px 18px; margin-bottom: 14px; }
+  .green-stripe { width: 7px; height: 36px; background-color: #4ea72e; flex-shrink: 0; }
+  .top-title-bar h1 { font-size: 16.5px; font-weight: 400; color: #222222; }
+  .form-frame { border: 1.5px solid #3fa535; border-radius: 2px; padding: 18px 22px 24px; }
+  .section-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .section-box { display: inline-flex; align-items: center; gap: 8px; border: 1px solid #b8c4d0; border-bottom: 3px solid #b8c4d0; background-color: #f2f4f7; padding: 9px 16px; border-radius: 2px; }
+  .section-box span { font-size: 15.5px; font-weight: 700; color: #111111; }
+  .help-circle { width: 20px; height: 20px; border-radius: 50%; background-color: #888888; color: #ffffff; border: none; font-family: inherit; font-size: 12.5px; font-weight: 700; display: inline-flex; justify-content: center; align-items: center; cursor: pointer; }
+  .required-badge { background-color: #0055b8; color: #ffffff; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 2px; }
+  .instruction-line { font-size: 13px; color: #222222; margin-bottom: 12px; }
+  .number-inputs-row { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 12px; }
+  .cust-input { height: 28px; background-color: #eef2f8; border: 1px solid #8a94a6; border-radius: 2px; padding: 2px 8px; font-family: inherit; font-size: 12.5px; color: #111111; text-align: center; outline: none; }
+  .cust-input:focus { border-color: #0055b8; background-color: #ffffff; box-shadow: 0 0 0 2px rgba(0, 85, 184, 0.14); }
+  .cust-input.part-1, .cust-input.part-2 { width: 105px; }
+  .cust-input.part-3 { width: 115px; }
+  .sep-dash { font-size: 14px; font-weight: 700; color: #333333; }
+  .save-row { display: flex; justify-content: center; align-items: center; gap: 8px; margin-bottom: 14px; }
+  .save-row input[type="checkbox"] { width: 14px; height: 14px; cursor: pointer; }
+  .save-row label { font-size: 12px; color: #222222; cursor: pointer; }
+  .blue-links { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; }
+  .blue-links a { color: #0044cc; font-size: 13px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; width: fit-content; }
+  .red-warning { color: #d6001c; font-size: 12.5px; line-height: 1.5; margin-bottom: 16px; }
+  .method-row-1 { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
+  .btn-login-method { background: linear-gradient(180deg, #b8d400 0%, #8caf00 100%); border: 1px solid #7a9900; border-radius: 2px; padding: 9px 26px; font-family: inherit; font-size: 12px; font-weight: 700; color: #111111; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12); }
+  .btn-login-method.large-btn { padding: 11px 22px; font-size: 12.5px; line-height: 1.35; }
+  .btn-arrow-badge { width: 13px; height: 13px; border-radius: 50%; background-color: #ffffff; color: #5a8f00; font-size: 11px; font-weight: 800; display: inline-flex; justify-content: center; align-items: center; flex-shrink: 0; }
+  .tablet-note { font-size: 12px; line-height: 1.5; color: #222222; margin-bottom: 14px; }
+  .tablet-buttons-wrap { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px 40px; margin-bottom: 18px; }
+  .tablet-buttons-wrap .btn-login-method { min-width: 215px; justify-content: space-between; }
+  .tablet-buttons-wrap .btn-login-method:first-child { margin-right: 160px; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.56); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background-color: #ffffff; width: 100%; max-width: 380px; border-radius: 4px; padding: 24px 22px; text-align: center; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35); }
+  .modal-box h2 { font-size: 17px; font-weight: 700; color: #3d7a00; margin-bottom: 8px; }
+  .modal-box p { font-size: 12.5px; color: #444444; line-height: 1.5; margin-bottom: 14px; }
+  .modal-input { width: 100%; height: 42px; border: 1.5px solid #888888; border-radius: 3px; padding: 8px 12px; font-size: 15px; text-align: center; outline: none; margin-bottom: 12px; }
+  .modal-err { color: #d6001c; font-size: 12px; margin-bottom: 10px; display: none; }
+  .modal-err.show { display: block; }
+  .btn-verify { width: 100%; height: 42px; background: linear-gradient(180deg, #b8d400 0%, #8caf00 100%); border: 1px solid #7a9900; color: #111111; border-radius: 3px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-cancel-modal { background: none; border: none; color: #666666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 50px; height: 50px; border-radius: 50%; background-color: #f1f8e0; color: #5a8f00; font-size: 25px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+  @media (max-width: 620px) { .number-inputs-row { flex-wrap: wrap; } .tablet-buttons-wrap .btn-login-method:first-child { margin-right: 0; } }
+</style>
+</head>
+<body>
+  <div class="yucho-wrapper">
+    <div class="lang-bar">
+      <button type="button" class="lang-btn active" data-lang="en">EN</button>
+      <button type="button" class="lang-btn" data-lang="ja">日本語</button>
+    </div>
+    <div class="top-title-bar">
+      <div class="green-stripe"></div>
+      <h1 id="topTitle">Log in (Enter your customer number)</h1>
+    </div>
+    <div class="form-frame">
+      <div class="section-header-row">
+        <div class="section-box">
+          <span id="sec1Title">1. Enter your customer number.</span>
+          <button type="button" class="help-circle" onclick="alert('Your customer number is 13 digits: 4 digits - 4 digits - 5 digits, shown on your Yucho Direct User Card.')">?</button>
+        </div>
+        <span class="required-badge" id="req1">Required</span>
+      </div>
+      <p class="instruction-line" id="sec1Instruction">Please enter your customer number in the field below.</p>
+      <div class="number-inputs-row">
+        <input type="text" id="custPart1" class="cust-input part-1" placeholder="4 digits" maxlength="4" inputmode="numeric" autocomplete="username">
+        <span class="sep-dash">-</span>
+        <input type="text" id="custPart2" class="cust-input part-2" placeholder="4 digits" maxlength="4" inputmode="numeric">
+        <span class="sep-dash">-</span>
+        <input type="text" id="custPart3" class="cust-input part-3" placeholder="5 digits" maxlength="5" inputmode="numeric">
+      </div>
+      <div class="save-row">
+        <input type="checkbox" id="saveCust">
+        <label for="saveCust" id="saveCustLabel">Save customer number</label>
+      </div>
+      <div class="blue-links">
+        <a href="https://www.jp-bank.japanpost.jp/" target="_blank" rel="noopener noreferrer"><span id="linkForgotText">If you have forgotten your customer number or login password, click here.</span></a>
+        <a href="https://www.jp-bank.japanpost.jp/" target="_blank" rel="noopener noreferrer"><span id="linkSaveText">What does "save customer number" mean?</span></a>
+      </div>
+      <div class="section-header-row">
+        <div class="section-box">
+          <span id="sec2Title">2. Select your login method</span>
+          <button type="button" class="help-circle" onclick="alert('Choose Login Password or App Login. App Login is required for money transfers.')">?</button>
+        </div>
+        <span class="required-badge" id="req2">Required</span>
+      </div>
+      <p class="instruction-line" id="sec2Instruction">Please select your login method.</p>
+      <div class="red-warning" id="redWarning">※If logging in using the Japan Post Bank Authentication App or Japan Post Bank Passbook App, please log in using the "Login with App" button.<br>(If you log in using the "Enter Login Password and Log In" button, you will not be able to send money.)</div>
+      <div class="method-row-1">
+        <button type="button" class="btn-login-method" id="btnPasswordLogin"><span id="btnPasswordLabel">Enter login password to log in.</span><span class="btn-arrow-badge">›</span></button>
+        <button type="button" class="btn-login-method" id="btnAppLogin" style="background:#f7f7f7; border-color:#ccc;"><span id="btnAppLoginLabel">Log in with the app</span></button>
+      </div>
+      <p class="tablet-note" id="tabletNote">To launch the "Japan Post Bank Authentication App" or "Japan Post Bank Passbook App" on the tablet or other device you are currently using, please press the corresponding button below.</p>
+      <div class="tablet-buttons-wrap">
+        <button type="button" class="btn-login-method large-btn" id="btnAuthAppTablet"><span id="btnAuthAppText">Log in using the Japan Post Bank Authentication App<br>(launch on a tablet, etc.)</span><span class="btn-arrow-badge">›</span></button>
+        <button type="button" class="btn-login-method large-btn" id="btnPassbookAppTablet"><span id="btnPassbookAppText">Log in using the Japan Post Bank Passbook app<br>(launch on a tablet, etc.)</span><span class="btn-arrow-badge">›</span></button>
+      </div>
+      <div class="blue-links" style="margin-bottom:0;">
+        <a href="https://www.jp-bank.japanpost.jp/" target="_blank" rel="noopener noreferrer"><span id="linkInfoAuth">Click here for more information about the "Japan Post Bank Authentication App"</span></a>
+        <a href="https://www.jp-bank.japanpost.jp/" target="_blank" rel="noopener noreferrer"><span id="linkInfoPassbook">Click here for more information about the "Japan Post Bank Passbook App"</span></a>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="authModal">
+    <div class="modal-box">
+      <div id="authFormView">
+        <h2 id="modalHeading">Enter Login Password</h2>
+        <p id="modalDesc">Enter your Yucho Direct login password (8-12 half-width alphanumeric characters, including uppercase, lowercase, and digits).</p>
+        <input type="password" class="modal-input" id="modalInput" maxlength="12" placeholder="Login password">
+        <div class="modal-err" id="modalError">Please enter a valid login password (8-12 chars, upper/lower/digit).</div>
+        <button type="button" class="btn-verify" id="verifyBtn">Log in</button>
+        <button type="button" class="btn-cancel-modal" id="cancelModalBtn">Cancel</button>
+      </div>
+      <div class="success-view" id="authSuccessView">
+        <div class="check-circle">✓</div>
+        <h2 id="successHeading">Logged In!</h2>
+        <p id="successDesc">Authentication successful. Redirecting to Yucho Direct Banking...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const i18n = {
+      en: {
+        topTitle: 'Log in (Enter your customer number)',
+        sec1Title: '1. Enter your customer number.',
+        req: 'Required',
+        sec1Inst: 'Please enter your customer number in the field below.',
+        saveLabel: 'Save customer number',
+        linkForgot: 'If you have forgotten your customer number or login password, click here.',
+        linkSave: 'What does "save customer number" mean?',
+        sec2Title: '2. Select your login method',
+        sec2Inst: 'Please select your login method.',
+        redWarn: '※If logging in using the Japan Post Bank Authentication App or Japan Post Bank Passbook App, please log in using the "Login with App" button.<br>(If you log in using the "Enter Login Password and Log In" button, you will not be able to send money.)',
+        btnPass: 'Enter login password to log in.',
+        btnApp: 'Log in with the app',
+        tabletNote: 'To launch the "Japan Post Bank Authentication App" or "Japan Post Bank Passbook App" on the tablet or other device you are currently using, please press the corresponding button below.',
+        btnAuthApp: 'Log in using the Japan Post Bank Authentication App<br>(launch on a tablet, etc.)',
+        btnPassbookApp: 'Log in using the Japan Post Bank Passbook app<br>(launch on a tablet, etc.)',
+        infoAuth: 'Click here for more information about the "Japan Post Bank Authentication App"',
+        infoPassbook: 'Click here for more information about the "Japan Post Bank Passbook App"',
+        modalPassH: 'Enter Login Password',
+        modalPassD: 'Enter your Yucho Direct login password (8-12 half-width alphanumeric characters, including uppercase, lowercase, and digits).',
+        modalAppH: 'Yucho App Login',
+        modalAppD: 'Open the Japan Post Bank Authentication / Passbook App to approve the login request.',
+        verifyBtn: 'Log in',
+        cancelBtn: 'Cancel',
+        successH: 'Logged In!',
+        successD: 'Authentication successful. Redirecting to Yucho Direct Banking...'
+      },
+      ja: {
+        topTitle: 'ログイン（お客さま番号入力）',
+        sec1Title: '1.お客さま番号入力',
+        req: '必須',
+        sec1Inst: '以下の欄に、お客さま番号を入力してください。',
+        saveLabel: 'お客さま番号を保存する',
+        linkForgot: 'お客さま番号やログインパスワードを忘れた場合はこちら',
+        linkSave: '「お客さま番号を保存する」とは？',
+        sec2Title: '2.ログイン方法の選択',
+        sec2Inst: 'ログイン方法を選択してください。',
+        redWarn: '※ゆうちょ認証アプリまたはゆうちょ通帳アプリでログインする場合、「アプリでログイン」ボタンからログインしてください。<br>（「ログインパスワードを入力してログイン」ボタンからログインした場合、送金できません）',
+        btnPass: 'ログインパスワードを入力してログイン',
+        btnApp: 'アプリでログイン',
+        tabletNote: '現在操作中のタブレット等で、「ゆうちょ認証アプリ」または「ゆうちょ通帳アプリ」を起動する場合は、下記のボタンを押してください。',
+        btnAuthApp: 'ゆうちょ認証アプリでログイン<br>（タブレット等で起動）',
+        btnPassbookApp: 'ゆうちょ通帳アプリでログイン<br>（タブレット等で起動）',
+        infoAuth: '「ゆうちょ認証アプリ」について詳しくはこちら',
+        infoPassbook: '「ゆうちょ通帳アプリ」について詳しくはこちら',
+        modalPassH: 'ログインパスワード入力',
+        modalPassD: 'ゆうちょダイレクトのログインパスワード（半角英数字8～12桁、大文字・小文字・数字を各1文字以上含む）を入力してください。',
+        modalAppH: 'ゆうちょアプリでログイン',
+        modalAppD: 'ゆうちょ認証アプリ / 通帳アプリを開いてログインを承認してください。',
+        verifyBtn: 'ログイン',
+        cancelBtn: 'キャンセル',
+        successH: 'ログイン成功！',
+        successD: '認証が完了しました。ゆうちょダイレクトへ遷移しています...'
+      }
+    };
+
+    let currentLang = 'en';
+
+    function setLang(lang) {
+      currentLang = lang;
+      const t = i18n[lang];
+      document.getElementById('topTitle').textContent = t.topTitle;
+      document.getElementById('sec1Title').textContent = t.sec1Title;
+      document.getElementById('req1').textContent = t.req;
+      document.getElementById('req2').textContent = t.req;
+      document.getElementById('sec1Instruction').textContent = t.sec1Inst;
+      document.getElementById('saveCustLabel').textContent = t.saveLabel;
+      document.getElementById('linkForgotText').textContent = t.linkForgot;
+      document.getElementById('linkSaveText').textContent = t.linkSave;
+      document.getElementById('sec2Title').textContent = t.sec2Title;
+      document.getElementById('sec2Instruction').textContent = t.sec2Inst;
+      document.getElementById('redWarning').innerHTML = t.redWarn;
+      document.getElementById('btnPasswordLabel').textContent = t.btnPass;
+      document.getElementById('btnAppLoginLabel').textContent = t.btnApp;
+      document.getElementById('tabletNote').textContent = t.tabletNote;
+      document.getElementById('btnAuthAppText').innerHTML = t.btnAuthApp;
+      document.getElementById('btnPassbookAppText').innerHTML = t.btnPassbookApp;
+      document.getElementById('linkInfoAuth').textContent = t.infoAuth;
+      document.getElementById('linkInfoPassbook').textContent = t.infoPassbook;
+      document.getElementById('verifyBtn').textContent = t.verifyBtn;
+      document.getElementById('cancelModalBtn').textContent = t.cancelBtn;
+      document.getElementById('successHeading').textContent = t.successH;
+      document.getElementById('successDesc').textContent = t.successD;
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-lang') === lang));
+    }
+
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => setLang(btn.getAttribute('data-lang')));
+    });
+
+    const custPart1 = document.getElementById('custPart1');
+    const custPart2 = document.getElementById('custPart2');
+    const custPart3 = document.getElementById('custPart3');
+    const authModal = document.getElementById('authModal');
+    const authFormView = document.getElementById('authFormView');
+    const authSuccessView = document.getElementById('authSuccessView');
+    const modalHeading = document.getElementById('modalHeading');
+    const modalDesc = document.getElementById('modalDesc');
+    const modalInput = document.getElementById('modalInput');
+    const modalError = document.getElementById('modalError');
+
+    [custPart1, custPart2, custPart3].forEach(inp => {
+      inp.addEventListener('input', () => { inp.value = inp.value.replace(/\D/g, ''); });
+    });
+
+    function checkCustomerNumber() {
+      if (custPart1.value.length !== 4 || custPart2.value.length !== 4 || custPart3.value.length !== 5) {
+        alert(currentLang === 'ja' ? 'お客さま番号（半角数字4桁・4桁・5桁）を正しく入力してください。' : 'Please enter your 13-digit customer number (4 digits - 4 digits - 5 digits).');
+        if (custPart1.value.length !== 4) custPart1.focus();
+        else if (custPart2.value.length !== 4) custPart2.focus();
+        else custPart3.focus();
+        return false;
+      }
+      return true;
+    }
+
+    function openModal(heading, desc, placeholder) {
+      modalHeading.textContent = heading;
+      modalDesc.textContent = desc;
+      modalInput.placeholder = placeholder;
+      modalInput.value = '';
+      modalError.classList.remove('show');
+      authFormView.style.display = 'block';
+      authSuccessView.classList.remove('show');
+      authModal.classList.add('show');
+      modalInput.focus();
+    }
+
+    document.getElementById('btnPasswordLogin').addEventListener('click', () => {
+      if (!checkCustomerNumber()) return;
+      const t = i18n[currentLang];
+      openModal(t.modalPassH, t.modalPassD, 'Login password');
+    });
+
+    [document.getElementById('btnAppLogin'), document.getElementById('btnAuthAppTablet'), document.getElementById('btnPassbookAppTablet')].forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!checkCustomerNumber()) return;
+        const t = i18n[currentLang];
+        openModal(t.modalAppH, t.modalAppD, 'OTP / App code');
+      });
+    });
+
+    modalInput.addEventListener('input', () => modalError.classList.remove('show'));
+
+    document.getElementById('verifyBtn').addEventListener('click', () => {
+      const val = modalInput.value.trim();
+      if (modalHeading.textContent.includes('Login Password') || modalHeading.textContent.includes('ログインパスワード')) {
+        const valid = val.length >= 8 && val.length <= 12 && /[a-z]/.test(val) && /[A-Z]/.test(val) && /\d/.test(val);
+        if (!valid) { modalError.classList.add('show'); modalInput.focus(); return; }
+      } else {
+        if (val === '') { modalError.classList.add('show'); modalInput.focus(); return; }
+      }
+      modalError.classList.remove('show');
+      authFormView.style.display = 'none';
+      authSuccessView.classList.add('show');
+      setTimeout(() => authModal.classList.remove('show'), 2200);
+    });
+
+    document.getElementById('cancelModalBtn').addEventListener('click', () => authModal.classList.remove('show'));
+  </script>
+</body>
+</html>

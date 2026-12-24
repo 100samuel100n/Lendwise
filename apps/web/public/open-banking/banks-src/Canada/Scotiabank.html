@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scotiabank Sign In</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f4f6f8; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; color: #1a1a1a; }
+  .card { background: #fff; width: 420px; border: 1px solid #e2e6ea; border-radius: 6px; padding: 18px 32px 44px; position: relative; box-shadow: 0 1px 4px rgba(0,0,0,0.03); }
+  .top-lock { position: absolute; top: 16px; right: 18px; width: 18px; height: 18px; color: #333; }
+  .header { text-align: center; margin-top: 38px; margin-bottom: 34px; }
+  .welcome-text { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+  .logo-text { font-size: 34px; font-weight: 800; color: #ec111a; letter-spacing: -0.8px; line-height: 1; }
+  .logo-text sup { font-size: 11px; font-weight: 400; }
+  .form-container { padding: 0 10px; }
+  .input-group { margin-bottom: 18px; }
+  .label-row { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+  .label-row label { font-size: 13px; font-weight: 700; color: #1a1a1a; }
+  .info-icon { width: 16px; height: 16px; border: 1.4px solid #444; border-radius: 50%; color: #444; font-size: 11px; font-weight: 700; display: inline-flex; justify-content: center; align-items: center; }
+  .input-wrapper { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #4a4a4a; padding-bottom: 6px; }
+  .input-wrapper:focus-within { border-bottom: 2px solid #ec111a; }
+  .field-icon { width: 18px; height: 18px; color: #333; flex-shrink: 0; }
+  .input-wrapper input { width: 100%; border: none; outline: none; font-size: 15px; padding: 4px 0; background: transparent; color: #1a1a1a; }
+  .checkbox-row { display: flex; align-items: center; gap: 10px; margin: 22px 0 34px; }
+  .checkbox-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: #ec111a; cursor: pointer; }
+  .checkbox-row label { font-size: 13px; color: #333; cursor: pointer; }
+  .btn-signin { width: 100%; height: 46px; background: #ec111a; color: #fff; border: none; border-radius: 5px; font-size: 15px; font-weight: 700; cursor: pointer; margin-bottom: 22px; }
+  .btn-signin:hover { background: #c80d15; }
+  .help-wrap { text-align: center; }
+  .help-link { color: #0068b5; font-size: 13.5px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+  .help-link:hover { text-decoration: underline; }
+  .chevron { width: 12px; height: 12px; stroke: #0068b5; stroke-width: 2.5; fill: none; }
+  .error-msg { color: #c8102e; font-size: 12px; margin-top: 5px; display: none; }
+  .error-msg.show { display: block; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background: #fff; width: 100%; max-width: 380px; border-radius: 8px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0,0,0,0.35); }
+  .modal-box h2 { font-size: 18px; font-weight: 700; color: #ec111a; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444; line-height: 1.5; margin-bottom: 16px; }
+  .otp-input { width: 100%; height: 44px; border: 1.5px solid #888; border-radius: 4px; padding: 8px 12px; font-size: 19px; text-align: center; letter-spacing: 5px; outline: none; margin-bottom: 10px; }
+  .btn-verify { width: 100%; height: 42px; background: #ec111a; color: #fff; border: none; border-radius: 4px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-cancel-modal { background: none; border: none; color: #666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 52px; height: 52px; border-radius: 50%; background: #fce6e8; color: #ec111a; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <svg class="top-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1"/></svg>
+
+    <div class="header">
+      <div class="welcome-text">Welcome to</div>
+      <div class="logo-text">Scotiabank<sup>®</sup></div>
+    </div>
+
+    <form class="form-container" action="#" method="post" novalidate>
+      <div class="input-group">
+        <div class="label-row">
+          <label for="username">Username or debit card number</label>
+          <a href="https://www.scotiabank.com/ca/en/personal/help-centre.html" target="_blank" rel="noopener noreferrer" class="info-icon" style="text-decoration:none;">i</a>
+        </div>
+        <div class="input-wrapper">
+          <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+          <input type="text" id="username" autocomplete="username" autofocus>
+        </div>
+        <div class="error-msg" id="userError">Enter your 16-digit ScotiaCard number (no spaces) or your Username.</div>
+      </div>
+
+      <div class="input-group">
+        <div class="label-row"><label for="password">Password</label></div>
+        <div class="input-wrapper">
+          <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1"/></svg>
+          <input type="password" id="password" autocomplete="current-password">
+        </div>
+        <div class="error-msg" id="passError">Please enter your Password.</div>
+      </div>
+
+      <div class="checkbox-row">
+        <input type="checkbox" id="remember">
+        <label for="remember">Remember my username or card number</label>
+      </div>
+
+      <button type="button" class="btn-signin" id="signInBtn">Sign in</button>
+
+      <div class="help-wrap">
+        <a href="https://www.scotiabank.com/ca/en/personal/help-centre.html" target="_blank" rel="noopener noreferrer" class="help-link">
+          Need help signing in?
+          <svg class="chevron" viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg>
+        </a>
+      </div>
+    </form>
+  </div>
+
+  <div class="modal-overlay" id="otpModal">
+    <div class="modal-box">
+      <div id="otpFormView">
+        <h2>Scotiabank Verification</h2>
+        <p>Enter the 6-digit security code sent to your registered phone to complete sign in.</p>
+        <input type="text" class="otp-input" id="otpInput" maxlength="6" inputmode="numeric" placeholder="000000">
+        <div class="error-msg" id="otpError">Please enter a valid 6-digit code.</div>
+        <button type="button" class="btn-verify" id="verifyBtn">Verify &amp; Sign in</button>
+        <button type="button" class="btn-cancel-modal" id="cancelModalBtn">Cancel</button>
+      </div>
+      <div class="success-view" id="otpSuccessView"><div class="check-circle">✓</div><h2>Signed In!</h2><p>Verification successful. Redirecting to Scotiabank Online Banking...</p></div>
+    </div>
+  </div>
+
+  <script>
+    const username = document.getElementById('username');
+    const password = document.getElementById('password');
+    const remember = document.getElementById('remember');
+    const userError = document.getElementById('userError');
+    const passError = document.getElementById('passError');
+    const otpModal = document.getElementById('otpModal');
+    const otpFormView = document.getElementById('otpFormView');
+    const otpSuccessView = document.getElementById('otpSuccessView');
+    const otpInput = document.getElementById('otpInput');
+    const otpError = document.getElementById('otpError');
+
+    const SAVED_KEY = 'scotiabank_remembered_user';
+    try {
+      const saved = localStorage.getItem(SAVED_KEY);
+      if (saved) { username.value = saved; remember.checked = true; }
+    } catch {}
+
+    username.addEventListener('input', () => userError.classList.remove('show'));
+    password.addEventListener('input', () => passError.classList.remove('show'));
+
+    document.getElementById('signInBtn').addEventListener('click', () => {
+      const user = username.value.trim();
+      const pass = password.value.trim();
+      let valid = true;
+      if (user === '') { userError.classList.add('show'); valid = false; }
+      if (pass === '') { passError.classList.add('show'); valid = false; }
+      if (!valid) { if (user === '') username.focus(); else password.focus(); return; }
+
+      try {
+        if (remember.checked) localStorage.setItem(SAVED_KEY, user);
+        else localStorage.removeItem(SAVED_KEY);
+      } catch {}
+
+      otpFormView.style.display = 'block';
+      otpSuccessView.classList.remove('show');
+      otpInput.value = '';
+      otpError.classList.remove('show');
+      otpModal.classList.add('show');
+      otpInput.focus();
+    });
+
+    otpInput.addEventListener('input', () => { otpInput.value = otpInput.value.replace(/\D/g, ''); if (otpInput.value.length === 6) otpError.classList.remove('show'); });
+    document.getElementById('verifyBtn').addEventListener('click', () => {
+      if (!/^\d{6}$/.test(otpInput.value.trim())) { otpError.classList.add('show'); otpInput.focus(); return; }
+      otpError.classList.remove('show');
+      otpFormView.style.display = 'none';
+      otpSuccessView.classList.add('show');
+      setTimeout(() => otpModal.classList.remove('show'), 2200);
+    });
+    document.getElementById('cancelModalBtn').addEventListener('click', () => otpModal.classList.remove('show'));
+  </script>
+</body>
+</html>

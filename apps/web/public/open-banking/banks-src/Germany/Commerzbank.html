@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Commerzbank – Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #fff; color: #1a1a1a; display: flex; justify-content: center; padding: 40px 20px 60px; min-height: 100vh; }
+  .login-container { width: 100%; max-width: 560px; }
+  h1 { font-size: 40px; font-weight: 700; color: #003a5d; margin-bottom: 48px; }
+  .form-group { margin-bottom: 32px; position: relative; }
+  .form-group label { display: block; font-size: 14px; color: #555; margin-bottom: 4px; }
+  .input-wrapper { position: relative; display: flex; align-items: center; border-bottom: 1px solid #555; padding-bottom: 4px; }
+  .input-wrapper:focus-within { border-bottom: 2px solid #003a5d; }
+  .input-wrapper input { width: 100%; border: none; outline: none; font-size: 16px; padding: 8px 36px 8px 0; background: transparent; color: #1a1a1a; }
+  .eye-btn { position: absolute; right: 0; background: none; border: none; cursor: pointer; color: #333; display: flex; padding: 4px; }
+  .eye-btn svg { width: 22px; height: 22px; }
+  .error-msg { color: #c8102e; font-size: 12px; margin-top: 6px; display: none; }
+  .error-msg.show { display: block; }
+  .btn-login { background: #ffd500; color: #003a5d; border: none; border-radius: 28px; padding: 14px 32px; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; margin-top: 8px; margin-bottom: 36px; }
+  .btn-arrow { width: 18px; height: 18px; stroke: #003a5d; stroke-width: 2.5; fill: none; }
+  .bottom-links { display: flex; flex-direction: column; gap: 14px; }
+  .link-row { display: flex; gap: 32px; font-size: 14px; font-weight: 600; }
+  .link-row a, .arrow-link { color: #003a5d; text-decoration: none; }
+  .link-row a:hover, .arrow-link:hover { text-decoration: underline; }
+  .arrow-link { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+  .arrow-link svg { width: 16px; height: 16px; stroke: #003a5d; stroke-width: 2.2; fill: none; }
+  .step2-panel { display: none; }
+  .step2-panel.active { display: block; }
+  .step1-panel.hidden { display: none; }
+  .back-link { display: inline-flex; align-items: center; gap: 6px; color: #003a5d; font-size: 14px; font-weight: 600; text-decoration: underline; margin-bottom: 28px; cursor: pointer; background: none; border: none; font-family: inherit; }
+  .tan-info-box { background: #f2f5f9; border-left: 3px solid #003a5d; padding: 14px 16px; font-size: 13px; line-height: 1.55; color: #333; margin-bottom: 28px; }
+  .tan-input-group { margin-bottom: 28px; }
+  .tan-input-group label { display: block; font-size: 14px; color: #555; margin-bottom: 4px; }
+  .tan-input-group input { width: 100%; border: none; border-bottom: 1px solid #555; padding: 8px 0; font-size: 16px; outline: none; background: transparent; }
+  .btn-verify { background: #003a5d; color: #fff; border: none; border-radius: 28px; padding: 14px 32px; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .success-box { display: none; background: #e8f5e9; border: 1px solid #a5d6a7; color: #1b5e20; padding: 14px 16px; font-size: 13.5px; margin-top: 20px; }
+  .success-box.show { display: block; }
+</style>
+</head>
+<body>
+  <div class="login-container">
+    <div class="step1-panel" id="step1">
+      <h1>Login</h1>
+      <form action="#" method="post" novalidate>
+        <div class="form-group">
+          <label for="username">Benutzername/Teilnehmernummer</label>
+          <div class="input-wrapper"><input type="text" id="username" autocomplete="username" autofocus></div>
+          <div class="error-msg" id="usernameError">Bitte geben Sie Ihren Benutzernamen oder Ihre Teilnehmernummer ein.</div>
+        </div>
+        <div class="form-group">
+          <label for="password">Passwort/PIN</label>
+          <div class="input-wrapper">
+            <input type="password" id="password" autocomplete="current-password">
+            <button type="button" class="eye-btn" id="togglePassword"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
+          <div class="error-msg" id="passwordError">Bitte geben Sie Ihr Passwort oder Ihre PIN ein.</div>
+        </div>
+        <button type="button" class="btn-login" id="loginBtn">Login <svg class="btn-arrow" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+      </form>
+      <div class="bottom-links">
+        <div class="link-row">
+          <a href="https://www.commerzbank.de/portal/de/privatkunden/service/online-banking/passwort-vergessen.html" target="_blank" rel="noopener noreferrer">Passwort vergessen?</a>
+          <a href="https://www.commerzbank.de/portal/de/privatkunden/service/online-banking/teilnehmernummer-vergessen.html" target="_blank" rel="noopener noreferrer">Teilnehmernummer vergessen?</a>
+        </div>
+        <a href="https://www.commerzbank.de/portal/de/privatkunden/service/online-banking/zugang-beantragen.html" target="_blank" rel="noopener noreferrer" class="arrow-link"><svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>Zugang beantragen</a>
+        <a href="https://www.commerzbank.de/portal/de/privatkunden/service/online-banking.html" target="_blank" rel="noopener noreferrer" class="arrow-link"><svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>Wichtige Informationen zum Digital Banking</a>
+      </div>
+    </div>
+
+    <div class="step2-panel" id="step2">
+      <button type="button" class="back-link" id="backBtn">‹ Zurück zum Login</button>
+      <h1>photoTAN</h1>
+      <div class="tan-info-box"><strong>Sicherheitsbestätigung:</strong> Gemäß PSD2 ist bei jeder Anmeldung eine Zwei-Faktor-Authentifizierung erforderlich. Bitte bestätigen Sie die Anmeldung mit Ihrer photoTAN-App oder Ihrem photoTAN-Lesegerät.</div>
+      <div class="tan-input-group">
+        <label for="tanCode">TAN eingeben</label>
+        <input type="text" id="tanCode" maxlength="6" inputmode="numeric" placeholder="6-stellige TAN">
+        <div class="error-msg" id="tanError">Bitte geben Sie eine gültige 6-stellige TAN ein.</div>
+      </div>
+      <button type="button" class="btn-verify" id="verifyBtn">Anmeldung bestätigen</button>
+      <div class="success-box" id="successBox"><strong>Anmeldung erfolgreich.</strong> Sie würden nun zu Ihrer Commerzbank-Kontoübersicht weitergeleitet.</div>
+    </div>
+  </div>
+
+  <script>
+    const step1 = document.getElementById('step1');
+    const step2 = document.getElementById('step2');
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
+    const usernameError = document.getElementById('usernameError');
+    const passwordError = document.getElementById('passwordError');
+    const loginBtn = document.getElementById('loginBtn');
+    const backBtn = document.getElementById('backBtn');
+    const tanInput = document.getElementById('tanCode');
+    const tanError = document.getElementById('tanError');
+    const verifyBtn = document.getElementById('verifyBtn');
+    const successBox = document.getElementById('successBox');
+    const togglePassword = document.getElementById('togglePassword');
+
+    togglePassword.addEventListener('click', () => { passwordInput.type = passwordInput.type === 'password' ? 'text' : 'password'; });
+
+    loginBtn.addEventListener('click', () => {
+      const username = usernameInput.value.trim();
+      const password = passwordInput.value.trim();
+      let valid = true;
+      if (username === '') { usernameError.classList.add('show'); valid = false; } else usernameError.classList.remove('show');
+      if (password === '') { passwordError.classList.add('show'); valid = false; } else passwordError.classList.remove('show');
+      if (!valid) return;
+      step1.classList.add('hidden');
+      step2.classList.add('active');
+      tanInput.focus();
+    });
+
+    backBtn.addEventListener('click', () => { step2.classList.remove('active'); step1.classList.remove('hidden'); successBox.classList.remove('show'); usernameInput.focus(); });
+
+    verifyBtn.addEventListener('click', () => {
+      if (!/^\d{6}$/.test(tanInput.value.trim())) { tanError.classList.add('show'); tanInput.focus(); return; }
+      tanError.classList.remove('show');
+      successBox.classList.add('show');
+    });
+
+    tanInput.addEventListener('input', () => { tanInput.value = tanInput.value.replace(/\D/g, ''); if (tanInput.value.length === 6) tanError.classList.remove('show'); });
+  </script>
+</body>
+</html>

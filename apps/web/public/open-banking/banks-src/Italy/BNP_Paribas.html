@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BNP Paribas Italy – Accesso Area Clienti</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #ffffff; color: #1a1a1a; min-height: 100vh; padding: 0; }
+  .top-green-line { height: 3px; background-color: #00874e; width: 100%; }
+  .main-wrapper { padding: 8px 14px 40px; }
+  h1 { font-size: 26px; font-weight: 700; color: #00874e; margin-bottom: 8px; letter-spacing: -0.2px; }
+  .gray-box { background-color: #f4f6f8; padding: 12px; width: 100%; max-width: 500px; }
+  .white-form-box { background-color: #ffffff; padding: 16px 18px 18px; border-radius: 2px; }
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; font-size: 12px; font-weight: 600; color: #00874e; letter-spacing: 0.4px; margin-bottom: 5px; text-transform: uppercase; }
+  .form-group input { width: 100%; max-width: 280px; height: 38px; border: 1px solid #b0b8c4; border-radius: 2px; padding: 6px 10px; font-family: inherit; font-size: 14.5px; color: #111111; outline: none; background-color: #ffffff; }
+  .form-group input:focus { border-color: #00874e; box-shadow: 0 0 0 2px rgba(0, 135, 78, 0.15); }
+  .pin-row { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+  .pin-row input { flex: 0 1 280px; }
+  .btn-login { background-color: #00874e; color: #ffffff; border: none; border-radius: 3px; padding: 9px 28px; font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; height: 38px; }
+  .error-msg { color: #c8102e; font-size: 12px; margin-top: 5px; display: none; }
+  .error-msg.show { display: block; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background-color: #ffffff; width: 100%; max-width: 380px; border-radius: 6px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35); }
+  .modal-box h2 { font-size: 18px; font-weight: 700; color: #00874e; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444444; line-height: 1.5; margin-bottom: 18px; }
+  .sca-methods { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+  .sca-btn { background-color: #f4f6f8; border: 1px solid #d0d7e2; border-radius: 4px; padding: 11px 14px; display: flex; align-items: center; gap: 10px; font-family: inherit; font-size: 13px; font-weight: 600; color: #1a1a1a; cursor: pointer; text-align: left; }
+  .sca-btn.selected { border-color: #00874e; background-color: #e6f4ee; }
+  .otp-input { width: 100%; height: 44px; border: 1.5px solid #888888; border-radius: 4px; padding: 8px 12px; font-size: 19px; text-align: center; letter-spacing: 5px; outline: none; margin-bottom: 10px; }
+  .modal-err { color: #c8102e; font-size: 12px; margin-bottom: 10px; display: none; }
+  .modal-err.show { display: block; }
+  .btn-verify { width: 100%; height: 42px; background-color: #00874e; color: #ffffff; border: none; border-radius: 3px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-cancel-modal { background: none; border: none; color: #666666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 52px; height: 52px; border-radius: 50%; background-color: #e6f4ee; color: #00874e; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+  @media (max-width: 520px) { .pin-row { flex-direction: column; align-items: flex-start; } .btn-login { width: 100%; } }
+</style>
+</head>
+<body>
+  <div class="top-green-line"></div>
+  <div class="main-wrapper">
+    <h1>Accesso area clienti</h1>
+    <div class="gray-box">
+      <div class="white-form-box">
+        <form action="#" method="post" novalidate>
+          <div class="form-group">
+            <label for="customerNumber">Numero Cliente (min 8 caratteri)</label>
+            <input type="text" id="customerNumber" minlength="8" autocomplete="username" autofocus>
+            <div class="error-msg" id="customerError">Inserisci il Numero Cliente (almeno 8 caratteri).</div>
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="pinInput">PIN (min 4 cifre)</label>
+            <div class="pin-row">
+              <input type="password" id="pinInput" inputmode="numeric" maxlength="6" autocomplete="current-password">
+              <button type="button" class="btn-login" id="loginBtn">Login</button>
+            </div>
+            <div class="error-msg" id="pinError">Inserisci il PIN (almeno 4 cifre).</div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="otpModal">
+    <div class="modal-box">
+      <div id="otpFormView">
+        <h2>Conferma Accesso</h2>
+        <p>Seleziona il metodo di autenticazione forte per completare l'accesso al tuo Digital Banking.</p>
+        <div class="sca-methods" id="scaMethods">
+          <button type="button" class="sca-btn selected" data-method="push">📱 Notifica Push (App BNL Mobile Token)</button>
+          <button type="button" class="sca-btn" data-method="qr">📷 QR Code (Genera OTP dall'App BNL)</button>
+          <button type="button" class="sca-btn" data-method="sms">✉️ OTP via SMS</button>
+        </div>
+        <div id="qrSection" style="display: none; margin-bottom: 16px;">
+          <p style="font-size: 12px; margin-bottom: 10px;">Inquadra il QR code con l'App BNL e inserisci l'OTP generato.</p>
+          <input type="text" class="otp-input" id="qrOtpInput" maxlength="6" inputmode="numeric" placeholder="000000">
+          <div class="modal-err" id="qrOtpError">Inserisci l'OTP di 6 cifre generato dall'App.</div>
+        </div>
+        <div id="smsSection" style="display: none; margin-bottom: 16px;">
+          <input type="text" class="otp-input" id="smsOtpInput" maxlength="6" inputmode="numeric" placeholder="000000">
+          <div class="modal-err" id="smsOtpError">Inserisci l'OTP di 6 cifre ricevuto via SMS.</div>
+        </div>
+        <div id="pushSection" style="margin-bottom: 16px;">
+          <p style="font-size: 12.5px; color: #333; background: #f4f6f8; padding: 12px; border-radius: 4px;">Apri l'App BNL sul tuo smartphone e approva la notifica Push per autorizzare l'accesso.</p>
+        </div>
+        <button type="button" class="btn-verify" id="verifyOtpBtn">Conferma Accesso</button>
+        <button type="button" class="btn-cancel-modal" id="cancelOtpBtn">Annulla</button>
+      </div>
+      <div class="success-view" id="otpSuccessView">
+        <div class="check-circle">✓</div>
+        <h2>Accesso Autorizzato</h2>
+        <p>Autenticazione completata. Reindirizzamento alla tua Area Clienti BNL...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const customerInput = document.getElementById('customerNumber');
+    const pinInput = document.getElementById('pinInput');
+    const customerError = document.getElementById('customerError');
+    const pinError = document.getElementById('pinError');
+    const otpModal = document.getElementById('otpModal');
+    const otpFormView = document.getElementById('otpFormView');
+    const otpSuccessView = document.getElementById('otpSuccessView');
+    const pushSection = document.getElementById('pushSection');
+    const qrSection = document.getElementById('qrSection');
+    const smsSection = document.getElementById('smsSection');
+    const qrOtpInput = document.getElementById('qrOtpInput');
+    const smsOtpInput = document.getElementById('smsOtpInput');
+    const qrOtpError = document.getElementById('qrOtpError');
+    const smsOtpError = document.getElementById('smsOtpError');
+    let selectedMethod = 'push';
+
+    document.querySelectorAll('.sca-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.sca-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedMethod = btn.getAttribute('data-method');
+        updateScaUI();
+      });
+    });
+
+    function updateScaUI() {
+      pushSection.style.display = (selectedMethod === 'push') ? 'block' : 'none';
+      qrSection.style.display = (selectedMethod === 'qr') ? 'block' : 'none';
+      smsSection.style.display = (selectedMethod === 'sms') ? 'block' : 'none';
+      if (selectedMethod === 'qr') qrOtpInput.focus();
+      else if (selectedMethod === 'sms') smsOtpInput.focus();
+    }
+
+    customerInput.addEventListener('input', () => customerError.classList.remove('show'));
+    pinInput.addEventListener('input', () => { pinInput.value = pinInput.value.replace(/\D/g, ''); pinError.classList.remove('show'); });
+
+    document.getElementById('loginBtn').addEventListener('click', () => {
+      const cust = customerInput.value.trim();
+      const pin = pinInput.value.trim();
+      let valid = true;
+      if (cust.length < 8) { customerError.classList.add('show'); valid = false; }
+      if (pin.length < 4) { pinError.classList.add('show'); valid = false; }
+      if (!valid) return;
+      otpFormView.style.display = 'block';
+      otpSuccessView.classList.remove('show');
+      qrOtpInput.value = ''; smsOtpInput.value = '';
+      qrOtpError.classList.remove('show'); smsOtpError.classList.remove('show');
+      selectedMethod = 'push';
+      document.querySelectorAll('.sca-btn').forEach(b => b.classList.toggle('selected', b.getAttribute('data-method') === 'push'));
+      updateScaUI();
+      otpModal.classList.add('show');
+    });
+
+    [qrOtpInput, smsOtpInput].forEach(inp => {
+      inp.addEventListener('input', () => {
+        inp.value = inp.value.replace(/\D/g, '').slice(0, 6);
+        if (inp.value.length === 6) { qrOtpError.classList.remove('show'); smsOtpError.classList.remove('show'); }
+      });
+    });
+
+    document.getElementById('verifyOtpBtn').addEventListener('click', () => {
+      if (selectedMethod === 'qr' && !/^\d{6}$/.test(qrOtpInput.value.trim())) { qrOtpError.classList.add('show'); qrOtpInput.focus(); return; }
+      if (selectedMethod === 'sms' && !/^\d{6}$/.test(smsOtpInput.value.trim())) { smsOtpError.classList.add('show'); smsOtpInput.focus(); return; }
+      otpFormView.style.display = 'none';
+      otpSuccessView.classList.add('show');
+      setTimeout(() => otpModal.classList.remove('show'), 2200);
+    });
+
+    document.getElementById('cancelOtpBtn').addEventListener('click', () => otpModal.classList.remove('show'));
+  </script>
+</body>
+</html>

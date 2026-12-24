@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>George – Erste Bank Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #f2f4f8; color: #1a1a1a; min-height: 100vh; display: flex; flex-direction: column; }
+  .split-wrapper { flex: 1; display: flex; min-height: calc(100vh - 56px); }
+  .left-panel { width: 50%; background: #f2f4f8; padding: 26px 40px 30px; display: flex; flex-direction: column; align-items: center; position: relative; }
+  .left-inner { width: 100%; max-width: 370px; }
+  .george-brand { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 16px; }
+  .george-g-icon { width: 38px; height: 46px; }
+  .george-title-wrap h1 { font-size: 23px; font-weight: 700; color: #0052b4; line-height: 1.1; }
+  .george-title-wrap p { font-size: 13.5px; color: #0052b4; margin-top: 2px; }
+  .login-card { background: #fff; border-radius: 4px; box-shadow: 0 3px 12px rgba(0,0,0,0.08); overflow: hidden; margin-bottom: 20px; }
+  .tabs-row { display: flex; border-bottom: 1px solid #e2e6ec; }
+  .tab-btn { flex: 1; background: #fff; border: none; border-bottom: 2px solid transparent; padding: 12px 8px; font-family: inherit; font-size: 13px; font-weight: 600; color: #555; cursor: pointer; display: inline-flex; justify-content: center; align-items: center; gap: 6px; }
+  .tab-btn.active { color: #0052b4; border-bottom: 2px solid #0052b4; }
+  .card-body { padding: 16px 20px 18px; }
+  .float-field { position: relative; margin-bottom: 14px; }
+  .float-field input { width: 100%; height: 46px; border: 1px solid #8a94a6; border-radius: 4px; padding: 16px 38px 4px 12px; font-family: inherit; font-size: 14px; outline: none; }
+  .float-field input:focus { border-color: #0067c7; box-shadow: 0 0 0 2px rgba(0,103,199,0.14); }
+  .float-field label { position: absolute; left: 12px; top: 14px; font-size: 13.5px; color: #555; pointer-events: none; transition: all 0.15s ease; background: #fff; padding: 0 3px; }
+  .float-field input:focus + label, .float-field input:not(:placeholder-shown) + label { top: -7px; font-size: 10.5px; color: #0052b4; font-weight: 600; }
+  .kbd-icon { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #8a94a6; cursor: pointer; display: flex; }
+  .virtual-help { text-align: right; margin-bottom: 14px; }
+  .virtual-help a { color: #8a94a6; font-size: 11.5px; text-decoration: none; }
+  .virtual-help a:hover { text-decoration: underline; color: #0052b4; }
+  .btn-login { width: 100%; height: 42px; background: #0067c7; color: #fff; border: none; border-radius: 4px; font-family: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; margin-bottom: 16px; }
+  .btn-login:hover { background: #0052a3; }
+  .cant-login-wrap { text-align: center; }
+  .cant-login-link { color: #0052b4; font-size: 13.5px; text-decoration: underline; }
+  .security-warning { text-align: center; font-size: 13px; line-height: 1.5; color: #222; margin-bottom: 18px; padding: 0 8px; }
+  .left-footer-links { display: flex; justify-content: center; gap: 16px; font-size: 10px; margin-bottom: 4px; }
+  .left-footer-links a { color: #0052b4; text-decoration: underline; }
+  .copyright-small { text-align: center; font-size: 9.5px; color: #555; }
+  .help-bubble-btn { position: absolute; left: 42px; bottom: 0; width: 42px; height: 38px; background: #0067c7; border-radius: 6px 6px 0 0; border: none; color: #fff; font-size: 18px; font-weight: 700; cursor: pointer; }
+  .right-panel { width: 50%; background: #2c66d6; display: flex; flex-direction: column; justify-content: center; align-items: center; color: #fff; padding: 40px; }
+  .big-george-g { width: 135px; height: 185px; margin-bottom: 12px; }
+  .big-george-text { font-size: 44px; font-weight: 600; }
+  .bottom-bar { background: #2c66d6; height: 56px; padding: 0 24px; display: flex; justify-content: space-between; align-items: center; color: #fff; }
+  .erste-logo { display: flex; align-items: center; gap: 6px; text-decoration: none; color: #fff; }
+  .erste-text { font-size: 18px; font-weight: 800; line-height: 1; }
+  .erste-text small { display: block; font-size: 11px; font-weight: 500; margin-top: 1px; }
+  .bottom-lang { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; }
+  .bottom-lang-btn { background: none; border: none; color: #fff; font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; padding: 2px 4px; opacity: 0.78; }
+  .bottom-lang-btn.active { opacity: 1; text-decoration: underline; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.58); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background: #fff; width: 100%; max-width: 360px; border-radius: 6px; padding: 22px 20px; text-align: center; box-shadow: 0 12px 36px rgba(0,0,0,0.35); }
+  .modal-box h2 { font-size: 17px; font-weight: 700; color: #0052b4; margin-bottom: 8px; }
+  .modal-box p { font-size: 12.5px; color: #444; line-height: 1.45; margin-bottom: 14px; }
+  .vk-display { width: 100%; height: 40px; border: 1.5px solid #0067c7; border-radius: 4px; margin-bottom: 12px; font-size: 18px; letter-spacing: 4px; display: flex; justify-content: center; align-items: center; color: #111; background: #f8fbff; }
+  .vk-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
+  .vk-key { height: 38px; background: #f2f4f8; border: 1px solid #cfd6e0; border-radius: 4px; font-family: inherit; font-size: 15px; font-weight: 700; color: #111; cursor: pointer; }
+  .btn-vk-confirm { width: 100%; height: 40px; background: #0067c7; color: #fff; border: none; border-radius: 4px; font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-cancel-modal { background: none; border: none; color: #666; font-size: 12px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 50px; height: 50px; border-radius: 50%; background: #e6f2fb; color: #0067c7; font-size: 25px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+</style>
+</head>
+<body>
+  <div class="split-wrapper">
+    <section class="left-panel">
+      <div class="left-inner">
+        <div class="george-brand">
+          <svg class="george-g-icon" viewBox="0 0 48 58" fill="none"><circle cx="24" cy="20" r="14" stroke="#0067c7" stroke-width="6"/><path d="M36 34 C36 44, 28 50, 18 50" stroke="#0067c7" stroke-width="6" stroke-linecap="round"/></svg>
+          <div class="george-title-wrap"><h1>George</h1><p id="georgeTagline">Jednostavan. Pametan. Osoban.</p></div>
+        </div>
+
+        <div class="login-card">
+          <div class="tabs-row">
+            <button type="button" class="tab-btn active" id="tabToken">Token</button>
+            <button type="button" class="tab-btn" id="tabMToken">mToken</button>
+          </div>
+          <div class="card-body">
+            <div class="float-field">
+              <input type="text" id="serialInput" placeholder=" " autocomplete="username" autofocus>
+              <label for="serialInput" id="labelSerial">Serijski broj mTokena</label>
+            </div>
+            <div class="float-field">
+              <input type="password" id="otpInput" placeholder=" " autocomplete="one-time-code">
+              <label for="otpInput" id="labelOtp">Jednokratna zaporka</label>
+              <button type="button" class="kbd-icon" id="kbdBtn" title="Virtual keyboard"><svg width="20" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="6" y1="9" x2="6" y2="9"/><line x1="10" y1="9" x2="10" y2="9"/><line x1="14" y1="9" x2="14" y2="9"/><line x1="18" y1="9" x2="18" y2="9"/><line x1="8" y1="16" x2="16" y2="16"/></svg></button>
+            </div>
+            <div class="virtual-help"><a href="https://www.erstebank.hr/hr/stanovnistvo/online-bankarstvo/george" target="_blank" rel="noopener noreferrer" id="virtualHelpLink">Pomoć virtualnom tipkovnicom</a></div>
+            <button type="button" class="btn-login" id="loginBtn">Prijava</button>
+            <div class="cant-login-wrap"><a href="https://www.erstebank.hr/hr/stanovnistvo/podrska" target="_blank" rel="noopener noreferrer" class="cant-login-link" id="cantLoginLink">Ne mogu se prijaviti</a></div>
+          </div>
+        </div>
+
+        <p class="security-warning" id="securityWarning">Zapamtite, Banka Vas nikad neće tražiti vaše korisničke podatke. Ako vas netko zatraži korisničke podatke molimo prijavite Banci.</p>
+        <div class="left-footer-links">
+          <a href="https://www.erstebank.hr/hr/stanovnistvo/o-nama/zastita-privatnosti" target="_blank" rel="noopener noreferrer" id="privacyLink">Zaštita privatnosti</a>
+          <a href="https://www.erstebank.hr/hr/stanovnistvo/o-nama/obrada-podataka" target="_blank" rel="noopener noreferrer" id="dataInfoLink">Informacije o obradi podataka</a>
+        </div>
+        <div class="copyright-small" id="copyrightSmall">Erste&Steiermärkische Bank d.d.</div>
+      </div>
+      <a href="https://www.erstebank.hr/hr/stanovnistvo/podrska" target="_blank" rel="noopener noreferrer" class="help-bubble-btn" style="text-decoration:none;">?</a>
+    </section>
+
+    <section class="right-panel">
+      <svg class="big-george-g" viewBox="0 0 140 190" fill="none"><circle cx="70" cy="64" r="46" stroke="#fff" stroke-width="18"/><path d="M114 108 C114 142, 88 162, 54 162" stroke="#fff" stroke-width="18" stroke-linecap="round"/></svg>
+      <div class="big-george-text">George.</div>
+    </section>
+  </div>
+
+  <footer class="bottom-bar">
+    <a href="https://www.erstebank.hr/" target="_blank" rel="noopener noreferrer" class="erste-logo"><span class="erste-text">ERSTE<small>Bank</small></span></a>
+    <div class="bottom-lang">
+      <button type="button" class="bottom-lang-btn active" data-lang="hr">HR</button>
+      <span>|</span>
+      <button type="button" class="bottom-lang-btn" data-lang="en">EN</button>
+    </div>
+  </footer>
+
+  <div class="modal-overlay" id="vkModal">
+    <div class="modal-box">
+      <div id="vkFormView">
+        <h2 id="vkHeading">Virtualna tipkovnica</h2>
+        <p id="vkDesc">Unesite jednokratnu zaporku pomoću virtualne tipkovnice.</p>
+        <div class="vk-display" id="vkDisplay"></div>
+        <div class="vk-grid" id="vkGrid">
+          <button type="button" class="vk-key" data-k="1">1</button><button type="button" class="vk-key" data-k="2">2</button><button type="button" class="vk-key" data-k="3">3</button>
+          <button type="button" class="vk-key" data-k="4">4</button><button type="button" class="vk-key" data-k="5">5</button><button type="button" class="vk-key" data-k="6">6</button>
+          <button type="button" class="vk-key" data-k="7">7</button><button type="button" class="vk-key" data-k="8">8</button><button type="button" class="vk-key" data-k="9">9</button>
+          <button type="button" class="vk-key" data-k="DEL">⌫</button><button type="button" class="vk-key" data-k="0">0</button><button type="button" class="vk-key" data-k="CLR">C</button>
+        </div>
+        <button type="button" class="btn-vk-confirm" id="vkConfirmBtn">Potvrdi</button>
+        <button type="button" class="btn-cancel-modal" id="vkCancelBtn">Odustani</button>
+      </div>
+      <div class="success-view" id="vkSuccessView">
+        <div class="check-circle">✓</div>
+        <h2 id="successHeading">Prijava uspješna!</h2>
+        <p id="successDesc">Preusmjeravanje na George aplikaciju...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const i18n = {
+      hr: { tagline: 'Jednostavan. Pametan. Osoban.', labelSerial: 'Serijski broj mTokena', labelOtp: 'Jednokratna zaporka', virtualHelp: 'Pomoć virtualnom tipkovnicom', loginBtn: 'Prijava', cantLogin: 'Ne mogu se prijaviti', securityWarning: 'Zapamtite, Banka Vas nikad neće tražiti vaše korisničke podatke. Ako vas netko zatraži korisničke podatke molimo prijavite Banci.', privacy: 'Zaštita privatnosti', dataInfo: 'Informacije o obradi podataka', vkHeading: 'Virtualna tipkovnica', vkDesc: 'Unesite jednokratnu zaporku pomoću virtualne tipkovnice.', vkConfirm: 'Potvrdi', vkCancel: 'Odustani', successHeading: 'Prijava uspješna!', successDesc: 'Preusmjeravanje na George aplikaciju...' },
+      en: { tagline: 'Simple. Intelligent. Personal.', labelSerial: 'mToken serial number', labelOtp: 'Password', virtualHelp: 'Virtual keyboard help', loginBtn: 'Login', cantLogin: "I can't login", securityWarning: 'Remember, the Bank will never ask you for your login information. Please report if someone asks you for login information.', privacy: 'Privacy protection', dataInfo: 'Data Processing Information', vkHeading: 'Virtual Keyboard', vkDesc: 'Enter your one-time password using the virtual keyboard.', vkConfirm: 'Confirm', vkCancel: 'Cancel', successHeading: 'Login Successful!', successDesc: 'Redirecting to George app...' }
+    };
+
+    let currentLang = 'hr';
+    function setLang(lang) {
+      currentLang = lang;
+      const t = i18n[lang];
+      document.getElementById('georgeTagline').textContent = t.tagline;
+      document.getElementById('labelSerial').textContent = t.labelSerial;
+      document.getElementById('labelOtp').textContent = t.labelOtp;
+      document.getElementById('virtualHelpLink').textContent = t.virtualHelp;
+      document.getElementById('loginBtn').textContent = t.loginBtn;
+      document.getElementById('cantLoginLink').textContent = t.cantLogin;
+      document.getElementById('securityWarning').textContent = t.securityWarning;
+      document.getElementById('privacyLink').textContent = t.privacy;
+      document.getElementById('dataInfoLink').textContent = t.dataInfo;
+      document.getElementById('vkHeading').textContent = t.vkHeading;
+      document.getElementById('vkDesc').textContent = t.vkDesc;
+      document.getElementById('vkConfirmBtn').textContent = t.vkConfirm;
+      document.getElementById('vkCancelBtn').textContent = t.vkCancel;
+      document.getElementById('successHeading').textContent = t.successHeading;
+      document.getElementById('successDesc').textContent = t.successDesc;
+      document.querySelectorAll('.bottom-lang-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-lang') === lang));
+    }
+    document.querySelectorAll('.bottom-lang-btn').forEach(btn => btn.addEventListener('click', () => setLang(btn.getAttribute('data-lang'))));
+    setLang('hr');
+
+    const vkModal = document.getElementById('vkModal');
+    const vkFormView = document.getElementById('vkFormView');
+    const vkSuccessView = document.getElementById('vkSuccessView');
+    const vkDisplay = document.getElementById('vkDisplay');
+    let vkCode = '';
+
+    function openVirtualKeyboard(e) {
+      if (e) e.preventDefault();
+      vkCode = '';
+      vkDisplay.textContent = '';
+      vkFormView.style.display = 'block';
+      vkSuccessView.classList.remove('show');
+      vkModal.classList.add('show');
+    }
+
+    document.getElementById('virtualHelpLink').addEventListener('click', openVirtualKeyboard);
+    document.getElementById('kbdBtn').addEventListener('click', openVirtualKeyboard);
+
+    document.querySelectorAll('.vk-key').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const k = btn.getAttribute('data-k');
+        if (k === 'DEL') vkCode = vkCode.slice(0, -1);
+        else if (k === 'CLR') vkCode = '';
+        else if (vkCode.length < 8) vkCode += k;
+        vkDisplay.textContent = vkCode;
+      });
+    });
+
+    document.getElementById('vkConfirmBtn').addEventListener('click', () => {
+      if (vkCode.length === 0) { alert('Unesite kod / Please enter code.'); return; }
+      document.getElementById('otpInput').value = vkCode;
+      vkFormView.style.display = 'none';
+      vkSuccessView.classList.add('show');
+      setTimeout(() => vkModal.classList.remove('show'), 2200);
+    });
+    document.getElementById('vkCancelBtn').addEventListener('click', () => vkModal.classList.remove('show'));
+  </script>
+</body>
+</html>

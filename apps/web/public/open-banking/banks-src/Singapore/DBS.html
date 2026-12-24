@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DBS Bank – digibank Online Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #ffffff; color: #222222; min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; padding: 28px 20px 40px; }
+  .dbs-container { width: 100%; max-width: 388px; padding: 8px 22px 24px; }
+  .dbs-logo { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; margin-bottom: 30px; }
+  .dbs-star { width: 40px; height: 40px; }
+  .dbs-wordmark { font-family: 'Playfair Display', Georgia, serif; font-size: 34px; font-weight: 900; color: #111111; letter-spacing: -0.8px; line-height: 1; }
+  .maintenance-card { border: 1px solid #d8dce2; border-left: 5px solid #f5a623; border-radius: 4px; padding: 14px 16px; background-color: #ffffff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04); margin-bottom: 22px; }
+  .maint-header { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .warn-triangle { width: 18px; height: 18px; fill: #f5a623; flex-shrink: 0; }
+  .maint-header strong { font-size: 14px; font-weight: 700; color: #111111; }
+  .maintenance-card p { font-size: 12.5px; line-height: 1.48; color: #333333; padding-left: 28px; }
+  .maintenance-card a { color: #222222; text-decoration: underline; }
+  .maintenance-card a:hover { color: #d6001c; }
+  .form-group { margin-bottom: 14px; }
+  .dbs-input { width: 100%; height: 44px; border: 1px solid #b0b8c4; border-radius: 4px; padding: 8px 12px; font-family: inherit; font-size: 15px; color: #111111; outline: none; background-color: #ffffff; transition: border-color 0.2s, box-shadow 0.2s; }
+  .dbs-input::placeholder { color: #777777; }
+  .dbs-input:focus { border-color: #d6001c; box-shadow: 0 0 0 2px rgba(214, 0, 28, 0.14); }
+  .error-msg { color: #c8102e; font-size: 12px; margin-top: 4px; margin-bottom: 8px; display: none; }
+  .error-msg.show { display: block; }
+  .btn-login { background-color: #ff3b30; color: #ffffff; border: none; border-radius: 4px; padding: 11px 24px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 4px; margin-bottom: 30px; transition: background-color 0.2s; }
+  .btn-login:hover { background-color: #d92b21; }
+  .forgot-line { font-size: 13.5px; color: #222222; margin-bottom: 18px; }
+  .forgot-line a { color: #ff3b30; font-weight: 600; text-decoration: none; }
+  .forgot-line a:hover { text-decoration: underline; }
+  .register-link { display: inline-block; color: #ff3b30; font-size: 13.5px; font-weight: 700; text-decoration: none; margin-bottom: 26px; }
+  .register-link:hover { text-decoration: underline; }
+  .support-row { display: flex; align-items: center; gap: 18px; font-size: 12px; font-weight: 700; color: #222222; margin-bottom: 14px; }
+  .support-item { display: inline-flex; align-items: center; gap: 5px; color: #222222; text-decoration: none; cursor: pointer; }
+  .support-item:hover { color: #d6001c; }
+  .support-icon { width: 14px; height: 14px; stroke: #222222; stroke-width: 1.8; fill: none; }
+  .maint-footer-link { font-size: 12px; color: #777777; font-weight: 600; text-decoration: none; }
+  .maint-footer-link:hover { color: #111111; text-decoration: underline; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.58); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background-color: #ffffff; width: 100%; max-width: 385px; border-radius: 8px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35); }
+  .modal-box h2 { font-size: 18px; font-weight: 700; color: #d6001c; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444444; line-height: 1.5; margin-bottom: 16px; }
+  .otp-methods { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+  .otp-method-btn { background-color: #f4f6f9; border: 1px solid #d0d7e2; border-radius: 5px; padding: 11px 14px; display: flex; align-items: center; gap: 10px; font-family: inherit; font-size: 13px; font-weight: 600; color: #222222; cursor: pointer; text-align: left; transition: border-color 0.15s, background-color 0.15s; }
+  .otp-method-btn.selected, .otp-method-btn:hover { border-color: #d6001c; background-color: #fff3f2; }
+  .otp-input { width: 100%; height: 44px; border: 1.5px solid #888888; border-radius: 5px; padding: 8px 12px; font-size: 19px; text-align: center; letter-spacing: 5px; outline: none; margin-bottom: 10px; }
+  .otp-input:focus { border-color: #d6001c; }
+  .modal-err { color: #c8102e; font-size: 12px; margin-bottom: 10px; display: none; }
+  .modal-err.show { display: block; }
+  .btn-verify { width: 100%; height: 42px; background-color: #ff3b30; color: #ffffff; border: none; border-radius: 5px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-verify:hover { background-color: #d92b21; }
+  .btn-cancel-modal { background: none; border: none; color: #666666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 52px; height: 52px; border-radius: 50%; background-color: #fce6e8; color: #ff3b30; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+</style>
+</head>
+<body>
+
+  <div class="dbs-container">
+    <a href="https://www.dbs.com.sg" target="_blank" rel="noopener noreferrer" class="dbs-logo">
+      <svg class="dbs-star" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10 8 L38 8 L34 16 L44 16 L24 40 L20 28 L10 28 L16 20 L4 20 Z" fill="#e60012"/>
+        <path d="M24 14 L32 22 L24 34 L16 22 Z" fill="#ffffff"/>
+      </svg>
+      <span class="dbs-wordmark">DBS</span>
+    </a>
+
+    <div class="maintenance-card">
+      <div class="maint-header">
+        <svg class="warn-triangle" viewBox="0 0 24 24">
+          <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>
+        </svg>
+        <strong>Scheduled Maintenance</strong>
+      </div>
+      <p>To better serve you, we will be carrying out maintenance of our digital services. Please click <a href="https://www.dbs.com.sg" target="_blank" rel="noopener noreferrer">here</a> for more details.</p>
+    </div>
+
+    <form action="#" method="post">
+      <div class="form-group">
+        <input type="text" id="userIdInput" class="dbs-input" placeholder="User ID (5–20 chars, letters & numbers)" autocomplete="username" autofocus>
+        <div class="error-msg" id="userIdError">User ID must be 5–20 characters, letters and numbers only.</div>
+      </div>
+
+      <div class="form-group">
+        <input type="password" id="pinInput" class="dbs-input" placeholder="PIN (6–9 digits)" maxlength="9" inputmode="numeric" autocomplete="current-password">
+        <div class="error-msg" id="pinError">PIN must be 6–9 digits.</div>
+      </div>
+
+      <button type="button" class="btn-login" id="loginBtn">Log in</button>
+    </form>
+
+    <p class="forgot-line">
+      Forgot <a href="https://www.dbs.com.sg/personal/deposits/digital-banking/forgot-user-id-pin" target="_blank" rel="noopener noreferrer">User ID</a> or <a href="https://www.dbs.com.sg/personal/deposits/digital-banking/forgot-user-id-pin" target="_blank" rel="noopener noreferrer">PIN</a>?
+    </p>
+
+    <a href="https://www.dbs.com.sg/personal/deposits/digital-banking/register" target="_blank" rel="noopener noreferrer" class="register-link">Register for digibank access</a>
+
+    <div class="support-row">
+      <a href="https://www.dbs.com.sg/personal/support" target="_blank" rel="noopener noreferrer" class="support-item">
+        <svg class="support-icon" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="16" x2="12" y2="12"/>
+          <line x1="12" y1="8" x2="12.01" y2="8"/>
+        </svg>
+        Help &amp; Support
+      </a>
+      <a href="https://www.dbs.com.sg/personal/security" target="_blank" rel="noopener noreferrer" class="support-item">
+        <svg class="support-icon" viewBox="0 0 24 24">
+          <rect x="5" y="11" width="14" height="10" rx="2"/>
+          <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+        </svg>
+        Security &amp; You
+      </a>
+    </div>
+
+    <a href="https://www.dbs.com.sg" target="_blank" rel="noopener noreferrer" class="maint-footer-link">Scheduled Maintenance</a>
+  </div>
+
+  <div class="modal-overlay" id="otpModal">
+    <div class="modal-box">
+      <div id="otpFormView">
+        <h2>DBS Two-Factor Authentication</h2>
+        <p>Authorise this login using your DBS digibank Digital Token or an SMS OTP sent to your registered mobile number.</p>
+
+        <div class="otp-methods">
+          <button type="button" class="otp-method-btn selected" data-method="token">
+            📱 DBS digibank Digital Token (Push / Manual OTP)
+          </button>
+          <button type="button" class="otp-method-btn" data-method="sms">
+            ✉️ SMS OTP to Registered Mobile
+          </button>
+        </div>
+
+        <div id="otpSection" style="display: none; margin-bottom: 14px;">
+          <input type="text" class="otp-input" id="otpInput" maxlength="6" inputmode="numeric" placeholder="000000">
+          <div class="modal-err" id="otpError">Please enter a valid 6-digit OTP.</div>
+        </div>
+
+        <div id="pushSection" style="margin-bottom: 14px;">
+          <p style="font-size: 12px; color: #333; background: #f4f6f9; padding: 10px; border-radius: 4px;">
+            Approve the login notification in the DBS digibank app, or open Digital Token inside the app to generate a 6-digit OTP.
+          </p>
+        </div>
+
+        <button type="button" class="btn-verify" id="verifyBtn">Confirm &amp; Log in</button>
+        <button type="button" class="btn-cancel-modal" id="cancelModalBtn">Cancel</button>
+      </div>
+
+      <div class="success-view" id="otpSuccessView">
+        <div class="check-circle">✓</div>
+        <h2>Logged In!</h2>
+        <p>Authentication successful. Redirecting to DBS digibank dashboard...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const userIdInput = document.getElementById('userIdInput');
+    const pinInput = document.getElementById('pinInput');
+    const userIdError = document.getElementById('userIdError');
+    const pinError = document.getElementById('pinError');
+
+    const otpModal = document.getElementById('otpModal');
+    const otpFormView = document.getElementById('otpFormView');
+    const otpSuccessView = document.getElementById('otpSuccessView');
+    const otpSection = document.getElementById('otpSection');
+    const pushSection = document.getElementById('pushSection');
+    const otpInput = document.getElementById('otpInput');
+    const otpError = document.getElementById('otpError');
+
+    let selectedMethod = 'token';
+
+    userIdInput.addEventListener('input', () => userIdError.classList.remove('show'));
+    pinInput.addEventListener('input', () => {
+      pinInput.value = pinInput.value.replace(/\D/g, '');
+      pinError.classList.remove('show');
+    });
+
+    document.querySelectorAll('.otp-method-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.otp-method-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedMethod = btn.getAttribute('data-method');
+        otpSection.style.display = (selectedMethod === 'sms') ? 'block' : 'none';
+        pushSection.style.display = (selectedMethod === 'token') ? 'block' : 'none';
+        if (selectedMethod === 'sms') otpInput.focus();
+      });
+    });
+
+    document.getElementById('loginBtn').addEventListener('click', () => {
+      const user = userIdInput.value.trim();
+      const pin = pinInput.value.trim();
+      let valid = true;
+
+      // Official DBS User ID rule: 5-20 chars, letters and numbers only [citation:1]
+      if (user.length < 5 || user.length > 20 || !/^[A-Za-z0-9]+$/.test(user)) {
+        userIdError.classList.add('show');
+        valid = false;
+      }
+
+      // Official DBS PIN rule: 6-9 digit numbers [citation:1]
+      if (!/^\d{6,9}$/.test(pin)) {
+        pinError.classList.add('show');
+        valid = false;
+      }
+
+      if (!valid) {
+        if (user.length < 5 || user.length > 20 || !/^[A-Za-z0-9]+$/.test(user)) userIdInput.focus();
+        else pinInput.focus();
+        return;
+      }
+
+      otpFormView.style.display = 'block';
+      otpSuccessView.classList.remove('show');
+      otpInput.value = '';
+      otpError.classList.remove('show');
+      selectedMethod = 'token';
+      document.querySelectorAll('.otp-method-btn').forEach(b => b.classList.toggle('selected', b.getAttribute('data-method') === 'token'));
+      otpSection.style.display = 'none';
+      pushSection.style.display = 'block';
+      otpModal.classList.add('show');
+    });
+
+    otpInput.addEventListener('input', () => {
+      otpInput.value = otpInput.value.replace(/\D/g, '');
+      if (otpInput.value.length === 6) otpError.classList.remove('show');
+    });
+
+    document.getElementById('verifyBtn').addEventListener('click', () => {
+      if (selectedMethod === 'sms' && !/^\d{6}$/.test(otpInput.value.trim())) {
+        otpError.classList.add('show');
+        otpInput.focus();
+        return;
+      }
+      otpFormView.style.display = 'none';
+      otpSuccessView.classList.add('show');
+      setTimeout(() => otpModal.classList.remove('show'), 2200);
+    });
+
+    document.getElementById('cancelModalBtn').addEventListener('click', () => {
+      otpModal.classList.remove('show');
+    });
+  </script>
+
+</body>
+</html>

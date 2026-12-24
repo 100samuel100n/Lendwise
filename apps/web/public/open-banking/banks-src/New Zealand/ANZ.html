@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANZ Internet Banking – Log on</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: linear-gradient(180deg, #0e76b8 0%, #15679f 45%, #1a5888 100%); color: #ffffff; min-height: 100vh; display: flex; flex-direction: column; }
+  .top-navbar { background-color: #083b5c; height: 58px; padding: 0 20px; border-bottom: 1px solid #0b4870; }
+  .nav-inner { max-width: 1050px; margin: 0 auto; height: 100%; display: flex; justify-content: space-between; align-items: center; }
+  .anz-logo { display: flex; align-items: center; gap: 6px; text-decoration: none; color: #ffffff; font-size: 24px; font-weight: 800; letter-spacing: -0.8px; }
+  .anz-lotus { width: 24px; height: 24px; }
+  .nav-right { display: flex; align-items: center; gap: 14px; font-size: 12.5px; font-weight: 600; }
+  .btn-register-now { background-color: transparent; color: #ffffff; border: 1px solid #d0dce6; border-radius: 2px; padding: 7px 14px; font-family: inherit; font-size: 11px; font-weight: 700; letter-spacing: 0.4px; cursor: pointer; transition: background-color 0.15s, color 0.15s; }
+  .btn-register-now:hover { background-color: #ffffff; color: #083b5c; }
+  .main-area { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 28px 16px 40px; }
+  .login-column { width: 100%; max-width: 240px; }
+  .login-column h1 { font-size: 25px; font-weight: 400; color: #ffffff; margin-bottom: 24px; white-space: nowrap; margin-left: -48px; }
+  .form-group { margin-bottom: 18px; }
+  .form-group label { display: block; font-size: 12.5px; font-weight: 600; color: #ffffff; margin-bottom: 6px; }
+  .form-group input { width: 100%; height: 36px; background-color: #ffffff; border: 1px solid #b0c4d6; border-radius: 2px; padding: 6px 8px; font-family: inherit; font-size: 14.5px; color: #111111; outline: none; }
+  .form-group input:focus { border-color: #ffd100; box-shadow: 0 0 0 2px rgba(255, 209, 0, 0.3); }
+  .error-msg { color: #ffd100; font-size: 11.5px; margin-top: 4px; display: none; }
+  .error-msg.show { display: block; }
+  .forgot-wrap { text-align: right; margin-bottom: 10px; }
+  .forgot-link { color: #ffffff; font-size: 11.5px; font-weight: 600; text-decoration: none; }
+  .forgot-link:hover { text-decoration: underline; }
+  .btn-logon { width: 100%; height: 36px; background-color: #083b5c; color: #ffffff; border: 1px solid #d0dce6; border-radius: 2px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 7px; transition: background-color 0.2s; }
+  .btn-logon:hover { background-color: #0b4d77; }
+  .lock-icon { width: 14px; height: 14px; fill: #ffffff; }
+  .bottom-footer { text-align: center; padding: 20px 16px 18px; font-size: 11.5px; color: #e6f0f8; margin-top: auto; }
+  .footer-links { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; font-weight: 600; margin-bottom: 8px; }
+  .footer-links a { color: #ffffff; text-decoration: none; }
+  .footer-links a:hover { text-decoration: underline; }
+  .copyright { font-size: 11px; color: #d0e2f0; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background-color: #ffffff; color: #1a1a1a; width: 100%; max-width: 380px; border-radius: 6px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.4); }
+  .modal-box h2 { font-size: 18px; font-weight: 700; color: #083b5c; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444444; line-height: 1.5; margin-bottom: 16px; }
+  .otp-input { width: 100%; height: 44px; border: 1.5px solid #888888; border-radius: 4px; padding: 8px 12px; font-size: 19px; text-align: center; letter-spacing: 5px; outline: none; margin-bottom: 10px; }
+  .otp-input:focus { border-color: #0e76b8; }
+  .modal-err { color: #c8102e; font-size: 12px; margin-bottom: 10px; display: none; }
+  .modal-err.show { display: block; }
+  .btn-verify { width: 100%; height: 42px; background-color: #0e76b8; color: #ffffff; border: none; border-radius: 4px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-verify:hover { background-color: #0b5e94; }
+  .btn-cancel-modal { background: none; border: none; color: #666666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 52px; height: 52px; border-radius: 50%; background-color: #e6f2fb; color: #0e76b8; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+</style>
+</head>
+<body>
+
+  <header class="top-navbar">
+    <div class="nav-inner">
+      <a href="https://www.anz.co.nz" target="_blank" rel="noopener noreferrer" class="anz-logo">
+        ANZ
+        <svg class="anz-lotus" viewBox="0 0 32 32" fill="none">
+          <circle cx="16" cy="16" r="14" fill="#0e76b8"/>
+          <path d="M16 6 C18 11, 22 13, 22 18 C22 22, 19 25, 16 25 C13 25, 10 22, 10 18 C10 13, 14 11, 16 6 Z" fill="#ffffff"/>
+          <path d="M16 12 C17.5 15, 19 16.5, 19 19.5 C19 22, 17.5 23.5, 16 23.5 C14.5 23.5, 13 22, 13 19.5 C13 16.5, 14.5 15, 16 12 Z" fill="#0e76b8"/>
+        </svg>
+      </a>
+      <div class="nav-right">
+        <span>New to ANZ Internet Banking?</span>
+        <a href="https://www.anz.co.nz/personal/online-banking/" target="_blank" rel="noopener noreferrer" class="btn-register-now" style="text-decoration:none;">REGISTER NOW</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-area">
+    <div class="login-column">
+      <h1>ANZ Internet Banking</h1>
+
+      <form action="#" method="post">
+        <div class="form-group">
+          <label for="customerNumberInput">Customer number</label>
+          <input type="text" id="customerNumberInput" inputmode="numeric" autocomplete="username" autofocus>
+          <div class="error-msg" id="custError">Please enter your Customer number.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="passwordInput">Password</label>
+          <input type="password" id="passwordInput" autocomplete="current-password">
+          <div class="error-msg" id="passError">Please enter your Password.</div>
+        </div>
+
+        <div class="forgot-wrap">
+          <a href="https://www.anz.co.nz/personal/online-banking/" target="_blank" rel="noopener noreferrer" class="forgot-link">Forgot password?</a>
+        </div>
+
+        <button type="button" class="btn-logon" id="logonBtn">
+          <svg class="lock-icon" viewBox="0 0 24 24">
+            <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
+          </svg>
+          Log on
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <footer class="bottom-footer">
+    <div class="footer-links">
+      <a href="https://www.anz.co.nz/privacy/" target="_blank" rel="noopener noreferrer">ANZ Privacy Statement</a>
+      <a href="https://www.anz.co.nz/terms/" target="_blank" rel="noopener noreferrer">Website Terms of Use</a>
+      <a href="https://www.anz.co.nz/personal/online-banking/" target="_blank" rel="noopener noreferrer">Electronic Banking Conditions</a>
+      <a href="https://www.anz.co.nz/contact/" target="_blank" rel="noopener noreferrer">Contact Us</a>
+    </div>
+    <div class="copyright">
+      Copyright 2026 © ANZ Bank New Zealand Limited. All rights reserved.
+    </div>
+  </footer>
+
+  <div class="modal-overlay" id="otpModal">
+    <div class="modal-box">
+      <div id="otpFormView">
+        <h2>ANZ OnlineCode</h2>
+        <p>Enter the 6-digit OnlineCode sent to your mobile phone to complete your log on. The code expires after 5 minutes.</p>
+
+        <input type="text" class="otp-input" id="otpInput" maxlength="6" inputmode="numeric" placeholder="000000">
+        <div class="modal-err" id="otpError">Please enter a valid 6-digit OnlineCode.</div>
+
+        <button type="button" class="btn-verify" id="verifyBtn">Verify &amp; Log on</button>
+        <button type="button" class="btn-cancel-modal" id="cancelModalBtn">Cancel</button>
+      </div>
+
+      <div class="success-view" id="otpSuccessView">
+        <div class="check-circle">✓</div>
+        <h2>Logged On!</h2>
+        <p>OnlineCode verified. Redirecting to ANZ Internet Banking...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const customerNumberInput = document.getElementById('customerNumberInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const custError = document.getElementById('custError');
+    const passError = document.getElementById('passError');
+
+    const otpModal = document.getElementById('otpModal');
+    const otpFormView = document.getElementById('otpFormView');
+    const otpSuccessView = document.getElementById('otpSuccessView');
+    const otpInput = document.getElementById('otpInput');
+    const otpError = document.getElementById('otpError');
+
+    customerNumberInput.addEventListener('input', () => custError.classList.remove('show'));
+    passwordInput.addEventListener('input', () => passError.classList.remove('show'));
+
+    document.getElementById('logonBtn').addEventListener('click', () => {
+      const cust = customerNumberInput.value.trim();
+      const pass = passwordInput.value.trim();
+      let valid = true;
+
+      if (cust === '') {
+        custError.classList.add('show');
+        valid = false;
+      }
+      if (pass === '') {
+        passError.classList.add('show');
+        valid = false;
+      }
+      if (!valid) {
+        if (cust === '') customerNumberInput.focus();
+        else passwordInput.focus();
+        return;
+      }
+
+      otpFormView.style.display = 'block';
+      otpSuccessView.classList.remove('show');
+      otpInput.value = '';
+      otpError.classList.remove('show');
+      otpModal.classList.add('show');
+      otpInput.focus();
+    });
+
+    otpInput.addEventListener('input', () => {
+      otpInput.value = otpInput.value.replace(/\D/g, '');
+      if (otpInput.value.length === 6) otpError.classList.remove('show');
+    });
+
+    document.getElementById('verifyBtn').addEventListener('click', () => {
+      if (!/^\d{6}$/.test(otpInput.value.trim())) {
+        otpError.classList.add('show');
+        otpInput.focus();
+        return;
+      }
+      otpError.classList.remove('show');
+      otpFormView.style.display = 'none';
+      otpSuccessView.classList.add('show');
+      setTimeout(() => otpModal.classList.remove('show'), 2200);
+    });
+
+    document.getElementById('cancelModalBtn').addEventListener('click', () => {
+      otpModal.classList.remove('show');
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Santander NetBanco Portugal</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #f7f7f7; color: #222222; min-height: 100vh; }
+  .selector-screen { min-height: 100vh; background-color: #ffffff; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 40px 20px; }
+  .selector-screen.hidden { display: none; }
+  .selector-screen h1 { font-size: 34px; font-weight: 700; color: #111111; margin-bottom: 10px; }
+  .selector-screen p { font-size: 18px; color: #333333; margin-bottom: 36px; }
+  .selector-buttons { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; }
+  .btn-select-portal { background-color: #ffffff; color: #ec0000; border: 1px solid #e2e2e2; border-radius: 28px; padding: 16px 28px; font-family: inherit; font-size: 15.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 10px; cursor: pointer; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08); transition: transform 0.15s, box-shadow 0.15s; }
+  .btn-select-portal:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14); }
+  .btn-select-portal svg { width: 20px; height: 20px; stroke: #ec0000; stroke-width: 2; fill: none; }
+  .particulars-screen { display: none; min-height: 100vh; background-color: #f8f7f5; flex-direction: column; }
+  .particulars-screen.active { display: flex; }
+  .top-white-header { background-color: #ffffff; height: 66px; display: flex; justify-content: space-between; align-items: center; padding: 0 64px; border-bottom: 1px solid #e6e6e6; }
+  .santander-logo-light { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: #ec0000; font-size: 20px; font-weight: 700; }
+  .santander-logo-light svg { width: 24px; height: 24px; }
+  .header-lang-bar { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+  .lang-link { background: none; border: none; font-family: inherit; font-size: 13px; color: #555555; cursor: pointer; padding: 2px 4px; }
+  .lang-link.active { color: #111111; font-weight: 700; }
+  .lang-link:hover { color: #ec0000; }
+  .globe-svg { width: 16px; height: 16px; stroke: #444444; stroke-width: 1.8; fill: none; }
+  .particulars-body { flex: 1; max-width: 1100px; width: 100%; margin: 0 auto; padding: 42px 32px 50px; display: flex; align-items: center; justify-content: space-between; gap: 48px; }
+  .illus-box { width: 370px; height: 355px; background-color: #fdf0e8; border-radius: 14px; display: flex; justify-content: center; align-items: center; flex-shrink: 0; overflow: hidden; }
+  .form-col { width: 100%; max-width: 435px; }
+  .part-heading { font-size: 22px; font-weight: 700; color: #333333; margin-bottom: 14px; }
+  .part-heading span { font-weight: 400; margin-left: 6px; }
+  .part-subtitle { font-size: 13px; line-height: 1.5; color: #666666; margin-bottom: 20px; }
+  .part-card { background-color: #ffffff; border-radius: 12px; padding: 32px 30px 28px; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06); margin-bottom: 16px; }
+  .float-field { position: relative; margin-bottom: 24px; }
+  .float-field input { width: 100%; height: 50px; border: 1.5px solid #d0d7de; border-radius: 6px; padding: 14px 12px 6px; font-family: inherit; font-size: 14.5px; color: #111111; outline: none; background-color: #ffffff; transition: border-color 0.2s; }
+  .float-field label { position: absolute; left: 12px; top: 15px; font-size: 14px; color: #555555; pointer-events: none; transition: all 0.15s ease; background-color: #ffffff; padding: 0 4px; }
+  .float-field input:focus, .float-field input:not(:placeholder-shown) { border-color: #1b4d7a; }
+  .float-field input:focus + label, .float-field input:not(:placeholder-shown) + label { top: -8px; font-size: 11px; font-weight: 600; color: #1b4d7a; }
+  .error-msg { color: #c8102e; font-size: 11.5px; margin-top: 4px; display: none; }
+  .error-msg.show { display: block; }
+  .forgot-pass-link { display: inline-block; color: #555555; font-size: 12.5px; font-weight: 600; text-decoration: none; margin-bottom: 32px; }
+  .forgot-pass-link:hover { text-decoration: underline; }
+  .part-actions { display: flex; justify-content: space-between; align-items: center; }
+  .new-register-link { color: #ec0000; font-size: 13.5px; font-weight: 700; text-decoration: none; }
+  .new-register-link:hover { text-decoration: underline; }
+  .btn-red-pill { background-color: #ec0000; color: #ffffff; border: none; border-radius: 22px; padding: 11px 34px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; transition: background-color 0.2s; }
+  .btn-red-pill:hover { background-color: #c80000; }
+  .part-footer-links { display: flex; gap: 20px; font-size: 12.5px; color: #555555; font-weight: 600; }
+  .part-footer-links a { color: #555555; text-decoration: none; }
+  .part-footer-links a:hover { text-decoration: underline; }
+  .empresas-screen { display: none; min-height: 100vh; flex-direction: column; }
+  .empresas-screen.active { display: flex; }
+  .top-red-header { background-color: #ec0000; height: 68px; display: flex; justify-content: space-between; align-items: center; padding: 0 64px; color: #ffffff; }
+  .emp-brand { display: flex; align-items: center; gap: 18px; }
+  .emp-brand .divider { width: 1px; height: 28px; background-color: rgba(255, 255, 255, 0.5); }
+  .emp-brand-text { font-size: 13px; font-weight: 700; line-height: 1.15; }
+  .emp-lang-bar { display: flex; align-items: center; gap: 12px; font-size: 13.5px; font-weight: 600; }
+  .emp-lang-btn { background: none; border: none; color: #ffffff; font-family: inherit; font-size: 13.5px; cursor: pointer; text-decoration: underline; opacity: 0.85; }
+  .emp-lang-btn.active { font-weight: 700; opacity: 1; }
+  .empresas-split { flex: 1; display: flex; }
+  .emp-left { width: 50%; background: linear-gradient(135deg, rgba(195, 230, 245, 0.85) 0%, rgba(240, 248, 252, 0.9) 45%, rgba(230, 200, 200, 0.7) 100%), radial-gradient(circle at 20% 80%, #b80000 0%, transparent 60%); background-color: #d8eef7; display: flex; justify-content: center; align-items: center; padding: 30px; }
+  .shield-card { width: 310px; background-color: #ffffff; border: 2px solid #a39042; border-radius: 0 0 60px 60px; padding: 28px 26px 30px; text-align: center; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18); position: relative; }
+  .shield-icon-gold { width: 32px; height: 32px; margin: 0 auto 8px; display: block; }
+  .shield-card h2 { font-size: 19px; font-weight: 600; color: #9b892e; margin-bottom: 12px; }
+  .shield-card p { font-size: 10.5px; line-height: 1.55; color: #222222; margin-bottom: 10px; }
+  .shield-card .view-tips { display: inline-block; color: #1b4d7a; font-size: 14px; font-weight: 600; text-decoration: none; margin-top: 8px; line-height: 1.3; }
+  .shield-card .view-tips:hover { text-decoration: underline; }
+  .emp-right { width: 50%; background-color: #ffffff; display: flex; flex-direction: column; justify-content: space-between; }
+  .emp-form-wrap { padding: 52px 64px 40px; max-width: 480px; }
+  .emp-heading { font-size: 19px; font-weight: 700; color: #333333; margin-bottom: 12px; }
+  .emp-heading span { font-weight: 400; margin-left: 4px; }
+  .emp-subtitle { font-size: 13px; color: #666666; line-height: 1.45; margin-bottom: 22px; }
+  .emp-input { width: 100%; height: 44px; border: 1px solid #cfd6dc; border-radius: 4px; padding: 8px 12px; font-family: inherit; font-size: 13.5px; color: #111111; outline: none; margin-bottom: 16px; }
+  .emp-input:focus { border-color: #1b4d7a; box-shadow: 0 0 0 2px rgba(27, 77, 122, 0.14); }
+  .btn-emp-enter { width: 100%; height: 40px; background-color: #f69292; color: #ffffff; border: none; border-radius: 20px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 22px; transition: background-color 0.2s; }
+  .btn-emp-enter.enabled { background-color: #ec0000; cursor: pointer; }
+  .btn-emp-enter.enabled:hover { background-color: #c80000; }
+  .emp-links-stack { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+  .emp-links-stack a { color: #1b7a6e; font-size: 12.5px; text-decoration: none; }
+  .emp-links-stack a:hover { text-decoration: underline; }
+  .emp-divider { border: none; border-top: 1px solid #e2e5ea; margin-bottom: 16px; }
+  .emp-no-access { font-size: 12.5px; color: #666666; line-height: 1.5; }
+  .emp-no-access a { color: #1b7a6e; font-weight: 700; text-decoration: none; display: block; }
+  .emp-no-access a:hover { text-decoration: underline; }
+  .emp-helpdesk { background-color: #f4f6f9; padding: 20px 64px 26px; }
+  .emp-helpdesk h3 { font-size: 13.5px; font-weight: 700; color: #333333; margin-bottom: 8px; }
+  .emp-phone { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; color: #111111; margin-bottom: 4px; }
+  .emp-phone svg { width: 18px; height: 18px; stroke: #ec0000; stroke-width: 2; fill: none; }
+  .emp-small { font-size: 11px; color: #444444; line-height: 1.5; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background-color: #ffffff; width: 100%; max-width: 370px; border-radius: 8px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35); }
+  .modal-box h2 { font-size: 18px; font-weight: 700; color: #ec0000; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444444; line-height: 1.5; margin-bottom: 16px; }
+  .otp-input { width: 100%; height: 44px; border: 1.5px solid #888888; border-radius: 6px; padding: 8px 12px; font-size: 19px; text-align: center; letter-spacing: 5px; outline: none; margin-bottom: 10px; }
+  .otp-input:focus { border-color: #ec0000; }
+  .modal-err { color: #c8102e; font-size: 12px; margin-bottom: 10px; display: none; }
+  .modal-err.show { display: block; }
+  .btn-verify { width: 100%; height: 42px; background-color: #ec0000; color: #ffffff; border: none; border-radius: 21px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-verify:hover { background-color: #c80000; }
+  .btn-cancel-modal { background: none; border: none; color: #666666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 52px; height: 52px; border-radius: 50%; background-color: #e6f7ee; color: #0f8a3c; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+  @media (max-width: 900px) { .particulars-body, .empresas-split { flex-direction: column; } .emp-left, .emp-right { width: 100%; } .illus-box { width: 100%; max-width: 370px; } }
+</style>
+</head>
+<body>
+
+  <section class="selector-screen" id="selectorScreen">
+    <h1>NetBanking</h1>
+    <p>Exclusive area for customers.</p>
+    <div class="selector-buttons">
+      <button type="button" class="btn-select-portal" id="btnGoParticulars">
+        Enter NetBanco Particulares
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="8" r="4"></circle>
+          <path d="M4 20c0-4 4-6 8-6s8 2 8 6"></path>
+        </svg>
+      </button>
+      <button type="button" class="btn-select-portal" id="btnGoEmpresas">
+        Log in to NetBanco Empresas
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="3" width="16" height="18" rx="1"></rect>
+          <line x1="8" y1="7" x2="10" y2="7"></line>
+          <line x1="14" y1="7" x2="16" y2="7"></line>
+          <line x1="8" y1="11" x2="10" y2="11"></line>
+          <line x1="14" y1="11" x2="16" y2="11"></line>
+          <line x1="8" y1="15" x2="10" y2="15"></line>
+          <line x1="14" y1="15" x2="16" y2="15"></line>
+          <line x1="10" y1="21" x2="14" y2="21"></line>
+        </svg>
+      </button>
+    </div>
+  </section>
+
+  <section class="particulars-screen" id="particularsScreen">
+    <header class="top-white-header">
+      <a href="https://www.santander.pt" target="_blank" rel="noopener noreferrer" class="santander-logo-light" onclick="goSelector(event)">
+        <svg viewBox="0 0 32 32" fill="#ec0000">
+          <path d="M16 3 C19 9, 26 11, 27 18 C28 24, 22 29, 15 29 C9 29, 4 25, 4 19 C4 14, 9 12, 11 7 C12 5, 14 3, 16 3 Z"/>
+        </svg>
+        Santander
+      </a>
+      <div class="header-lang-bar">
+        <svg class="globe-svg" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="2" y1="12" x2="22" y2="12"/>
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+        </svg>
+        <button type="button" class="lang-link active" data-part-lang="pt">Português</button>
+        <span>|</span>
+        <button type="button" class="lang-link" data-part-lang="en">English</button>
+      </div>
+    </header>
+
+    <div class="particulars-body">
+      <div class="illus-box">
+        <svg width="280" height="260" viewBox="0 0 280 260" fill="none">
+          <ellipse cx="145" cy="235" rx="95" ry="10" fill="#f5d8c8"/>
+          <rect x="42" y="172" width="26" height="24" rx="4" fill="#d99b4e"/>
+          <path d="M42 178 H36 a5 5 0 0 0 0 10 h6" stroke="#111" stroke-width="2.5" fill="none"/>
+          <path d="M95 108 C105 95, 165 95, 175 112 L182 168 H92 Z" fill="#ec0000"/>
+          <circle cx="136" cy="74" r="24" fill="#ffffff" stroke="#111" stroke-width="2.5"/>
+          <path d="M112 68 C112 46, 152 42, 160 68 C168 82, 168 102, 154 108 C150 90, 140 82, 112 68 Z" fill="#111111"/>
+          <path d="M72 168 C95 130, 165 130, 185 168 L170 246 H125 L120 188 L88 246 H70 Z" fill="#ffffff" stroke="#111" stroke-width="2.5"/>
+          <polygon points="190,135 245,132 262,168 205,172" fill="#ffffff" stroke="#111" stroke-width="2.5"/>
+        </svg>
+      </div>
+
+      <div class="form-col">
+        <h1 class="part-heading">
+          <span id="partTitle">NetBanco Particulares</span> | <span id="partLoginWord">Login</span>
+        </h1>
+        <p class="part-subtitle" id="partDesc">
+          Para aceder às suas contas e documentos no NetBanco, introduza o seu Nome de Utilizador seguido da sua Palavra-Passe.
+        </p>
+
+        <div class="part-card">
+          <form action="#" method="post">
+            <div class="float-field">
+              <input type="text" id="partUserInput" placeholder=" " autocomplete="username" autofocus>
+              <label for="partUserInput" id="labelPartUser">Nome de utilizador</label>
+              <div class="error-msg" id="partUserError">Introduza o seu Nome de Utilizador.</div>
+            </div>
+
+            <div class="float-field">
+              <input type="password" id="partPassInput" placeholder=" " autocomplete="current-password">
+              <label for="partPassInput" id="labelPartPass">Palavra-passe</label>
+              <div class="error-msg" id="partPassError">Introduza a sua Palavra-Passe.</div>
+            </div>
+
+            <a href="https://www.santander.pt" target="_blank" rel="noopener noreferrer" class="forgot-pass-link" id="partForgotLink">Esqueceu-se da palavra-passe?</a>
+
+            <div class="part-actions">
+              <a href="https://www.santander.pt" target="_blank" rel="noopener noreferrer" class="new-register-link" id="partNewRegLink">Novo Registo</a>
+              <button type="button" class="btn-red-pill" id="partEnterBtn">Entrar</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="part-footer-links">
+          <a href="https://www.santander.pt" target="_blank" rel="noopener noreferrer" id="partMealCard">Cartão Refeição</a>
+          <a href="https://www.santander.pt" target="_blank" rel="noopener noreferrer" id="partNotClient">Ainda não sou cliente</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="empresas-screen" id="empresasScreen">
+    <header class="top-red-header">
+      <div class="emp-brand">
+        <a href="https://www.santander.pt" target="_blank" rel="noopener noreferrer" class="santander-logo-light" style="color:#ffffff;" onclick="goSelector(event)">
+          <svg viewBox="0 0 32 32" fill="#ffffff" width="22" height="22">
+            <path d="M16 3 C19 9, 26 11, 27 18 C28 24, 22 29, 15 29 C9 29, 4 25, 4 19 C4 14, 9 12, 11 7 C12 5, 14 3, 16 3 Z"/>
+          </svg>
+          Santander
+        </a>
+        <span class="divider"></span>
+        <span class="emp-brand-text">NetBanco<br>Empresas</span>
+      </div>
+      <div class="emp-lang-bar">
+        <button type="button" class="emp-lang-btn" data-emp-lang="pt">Português</button>
+        <span>|</span>
+        <button type="button" class="emp-lang-btn" data-emp-lang="es">Español</button>
+        <span>|</span>
+        <button type="button" class="emp-lang-btn active" data-emp-lang="en">English</button>
+      </div>
+    </header>
+
+    <div class="empresas-split">
+      <div class="emp-left">
+        <div class="shield-card">
+          <svg class="shield-icon-gold" viewBox="0 0 24 24" fill="none" stroke="#a39042" stroke-width="2">
+            <path d="M12 2L4 6v6c0 5.5 8 10 8 10s8-4.5 8-10V6l-8-4z"/>
+            <rect x="9" y="11" width="6" height="5" rx="1"/>
+            <path d="M10 11V9.5a2 2 0 0 1 4 0V11"/>
+          </svg>
+          <h2 id="shieldHeading">Protect yourself from online fraud</h2>
+          <p id="shieldP1">Stay safe on holiday. We never ask you for codes to cancel payments nor ask you to return transfers.</p>
+          <p id="shieldP2">Report fraud or scams · +351 217 807 399</p>
+          <a href="https://www.santander.pt" target="_blank" rel="noopener noreferrer" class="view-tips" id="shieldTipsLink">View online<br>safety tips</a>
+        </div>
+      </div>
+
+      <div class="emp-right">
+        <div class="emp-form-wrap">
+          <h1 class="emp-heading">
+            <span id="empTitle" style="font-weight:700;">NetBanco Empresas</span> | <span id="empLoginWord">Login</span>
+          </h1>
+          <p class="emp-subtitle" id="empDesc">To enter NetBanco Empresas, enter your username and access code.</p>
+
+          <input type="text" class="emp-input" id="empUserInput" placeholder="Username" autocomplete="username">
+          <input type="password" class="emp-input" id="empCodeInput" placeholder="Access Code" autocomplete="current-password">
+          <div class="error-msg" id="empError" style="margin-bottom:12px;">Please enter your Username and Access Code.</div>
+
+          <button type="button" class="btn-emp-enter" id="empEnterBtn">Enter</button>
+
+          <div class="emp-links-stack">
+            <a href="https://www.santander.pt" target="_blank" rel="noopener noreferrer" id="empForgotLink">Forgot your username or access code?</a>
+            <a href="https://www.santander.pt" target="_blank" rel="noopener noreferrer" id="empDigitalDocs">Access to Digital Documents</a>
+          </div>
+
+          <hr class="emp-divider">
+
+          <div class="emp-no-access">
+            <span id="empAlreadyClient">I am already a customer but I do not have access.</span>
+            <a href="https://www.santander.pt" target="_blank" rel="noopener noreferrer" id="empHowJoin">How to join NetBanco Empresas?</a>
+          </div>
+        </div>
+
+        <div class="emp-helpdesk">
+          <h3 id="helpdeskTitle">Helpdesk NetBanco Empresas</h3>
+          <div class="emp-phone">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+            </svg>
+            +351 217 807 130
+          </div>
+          <div class="emp-small" id="helpdeskSmall1">(National landline call cost)</div>
+          <div class="emp-small" id="helpdeskSmall2" style="margin-top:6px;">Personal attendance<br>Working days, from 8 am to 8 pm</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="modal-overlay" id="otpModal">
+    <div class="modal-box">
+      <div id="otpFormView">
+        <h2 id="otpHeading">Security Verification</h2>
+        <p id="otpDesc">Enter the 6-digit OTP code sent via SMS or Santander App to complete login.</p>
+
+        <input type="text" class="otp-input" id="otpInput" maxlength="6" inputmode="numeric" placeholder="000000">
+        <div class="modal-err" id="otpError">Please enter a valid 6-digit code.</div>
+
+        <button type="button" class="btn-verify" id="verifyOtpBtn">Confirm &amp; Enter</button>
+        <button type="button" class="btn-cancel-modal" id="cancelOtpBtn">Cancel</button>
+      </div>
+
+      <div class="success-view" id="otpSuccessView">
+        <div class="check-circle">✓</div>
+        <h2 id="successHeading">Authenticated!</h2>
+        <p id="successDesc">Redirecting to your NetBanco account...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const selectorScreen = document.getElementById('selectorScreen');
+    const particularsScreen = document.getElementById('particularsScreen');
+    const empresasScreen = document.getElementById('empresasScreen');
+
+    document.getElementById('btnGoParticulars').addEventListener('click', () => {
+      selectorScreen.classList.add('hidden');
+      empresasScreen.classList.remove('active');
+      particularsScreen.classList.add('active');
+    });
+
+    document.getElementById('btnGoEmpresas').addEventListener('click', () => {
+      selectorScreen.classList.add('hidden');
+      particularsScreen.classList.remove('active');
+      empresasScreen.classList.add('active');
+    });
+
+    function goSelector(e) {
+      e.preventDefault();
+      particularsScreen.classList.remove('active');
+      empresasScreen.classList.remove('active');
+      selectorScreen.classList.remove('hidden');
+    }
+
+    const partI18n = {
+      pt: {
+        loginWord: 'Login',
+        desc: 'Para aceder às suas contas e documentos no NetBanco, introduza o seu Nome de Utilizador seguido da sua Palavra-Passe.',
+        user: 'Nome de utilizador',
+        pass: 'Palavra-passe',
+        forgot: 'Esqueceu-se da palavra-passe?',
+        newReg: 'Novo Registo',
+        enter: 'Entrar',
+        mealCard: 'Cartão Refeição',
+        notClient: 'Ainda não sou cliente'
+      },
+      en: {
+        loginWord: 'Login',
+        desc: 'To access your accounts and documents at NetBanco, enter your Username followed by your Password.',
+        user: 'Username',
+        pass: 'Password',
+        forgot: 'Did you forget the password?',
+        newReg: 'New register',
+        enter: 'Enter',
+        mealCard: 'Meal Card',
+        notClient: 'Not a customer yet'
+      }
+    };
+
+    document.querySelectorAll('[data-part-lang]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const lang = btn.getAttribute('data-part-lang');
+        document.querySelectorAll('[data-part-lang]').forEach(b => b.classList.toggle('active', b === btn));
+        const t = partI18n[lang];
+        document.getElementById('partLoginWord').textContent = t.loginWord;
+        document.getElementById('partDesc').textContent = t.desc;
+        document.getElementById('labelPartUser').textContent = t.user;
+        document.getElementById('labelPartPass').textContent = t.pass;
+        document.getElementById('partForgotLink').textContent = t.forgot;
+        document.getElementById('partNewRegLink').textContent = t.newReg;
+        document.getElementById('partEnterBtn').textContent = t.enter;
+        document.getElementById('partMealCard').textContent = t.mealCard;
+        document.getElementById('partNotClient').textContent = t.notClient;
+      });
+    });
+
+    const empI18n = {
+      en: {
+        shieldHeading: 'Protect yourself from online fraud',
+        shieldP1: 'Stay safe on holiday. We never ask you for codes to cancel payments nor ask you to return transfers.',
+        shieldP2: 'Report fraud or scams · +351 217 807 399',
+        tipsLink: 'View online<br>safety tips',
+        desc: 'To enter NetBanco Empresas, enter your username and access code.',
+        phUser: 'Username',
+        phCode: 'Access Code',
+        enter: 'Enter',
+        forgot: 'Forgot your username or access code?',
+        docs: 'Access to Digital Documents',
+        already: 'I am already a customer but I do not have access.',
+        howJoin: 'How to join NetBanco Empresas?',
+        hdTitle: 'Helpdesk NetBanco Empresas',
+        hdSmall1: '(National landline call cost)',
+        hdSmall2: 'Personal attendance<br>Working days, from 8 am to 8 pm'
+      },
+      pt: {
+        shieldHeading: 'Proteja-se contra fraudes online',
+        shieldP1: 'Mantenha-se seguro. Nunca lhe pedimos códigos para cancelar pagamentos nem para devolver transferências.',
+        shieldP2: 'Reportar fraudes ou burlas · +351 217 807 399',
+        tipsLink: 'Ver dicas<br>de segurança online',
+        desc: 'Para entrar no NetBanco Empresas, introduza o seu nome de utilizador e código de acesso.',
+        phUser: 'Nome de utilizador',
+        phCode: 'Código de acesso',
+        enter: 'Entrar',
+        forgot: 'Esqueceu-se do nome de utilizador ou do código de acesso?',
+        docs: 'Acesso a Documentos Digitais',
+        already: 'Já sou cliente mas não tenho acesso.',
+        howJoin: 'Como aderir ao NetBanco Empresas?',
+        hdTitle: 'Helpdesk NetBanco Empresas',
+        hdSmall1: '(Custo de chamada para a rede fixa nacional)',
+        hdSmall2: 'Atendimento personalizado<br>Dias úteis, das 8h às 20h'
+      },
+      es: {
+        shieldHeading: 'Protéjase contra fraudes en línea',
+        shieldP1: 'Manténgase seguro. Nunca le pediremos códigos para cancelar pagos ni le pediremos que devuelva transferencias.',
+        shieldP2: 'Denuncie fraudes · +351 217 807 399',
+        tipsLink: 'Ver consejos de<br>seguridad en línea',
+        desc: 'Para entrar en NetBanco Empresas, introduzca su nombre de usuario y código de acceso.',
+        phUser: 'Nombre de usuario',
+        phCode: 'Código de acceso',
+        enter: 'Entrar',
+        forgot: '¿Olvidó su nombre de usuario o código de acceso?',
+        docs: 'Acceso a Documentos Digitales',
+        already: 'Ya soy cliente pero no tengo acceso.',
+        howJoin: '¿Cómo unirse a NetBanco Empresas?',
+        hdTitle: 'Helpdesk NetBanco Empresas',
+        hdSmall1: '(Coste de llamada a red fija nacional)',
+        hdSmall2: 'Atención personalizada<br>Días laborables, de 8h a 20h'
+      }
+    };
+
+    document.querySelectorAll('[data-emp-lang]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const lang = btn.getAttribute('data-emp-lang');
+        document.querySelectorAll('[data-emp-lang]').forEach(b => b.classList.toggle('active', b === btn));
+        const t = empI18n[lang];
+        document.getElementById('shieldHeading').textContent = t.shieldHeading;
+        document.getElementById('shieldP1').textContent = t.shieldP1;
+        document.getElementById('shieldP2').textContent = t.shieldP2;
+        document.getElementById('shieldTipsLink').innerHTML = t.tipsLink;
+        document.getElementById('empDesc').textContent = t.desc;
+        document.getElementById('empUserInput').placeholder = t.phUser;
+        document.getElementById('empCodeInput').placeholder = t.phCode;
+        document.getElementById('empEnterBtn').textContent = t.enter;
+        document.getElementById('empForgotLink').textContent = t.forgot;
+        document.getElementById('empDigitalDocs').textContent = t.docs;
+        document.getElementById('empAlreadyClient').textContent = t.already;
+        document.getElementById('empHowJoin').textContent = t.howJoin;
+        document.getElementById('helpdeskTitle').textContent = t.hdTitle;
+        document.getElementById('helpdeskSmall1').textContent = t.hdSmall1;
+        document.getElementById('helpdeskSmall2').innerHTML = t.hdSmall2;
+      });
+    });
+
+    const empUserInput = document.getElementById('empUserInput');
+    const empCodeInput = document.getElementById('empCodeInput');
+    const empEnterBtn = document.getElementById('empEnterBtn');
+    const empError = document.getElementById('empError');
+
+    function checkEmpForm() {
+      const ready = empUserInput.value.trim() !== '' && empCodeInput.value.trim() !== '';
+      empEnterBtn.classList.toggle('enabled', ready);
+    }
+    empUserInput.addEventListener('input', checkEmpForm);
+    empCodeInput.addEventListener('input', checkEmpForm);
+
+    const otpModal = document.getElementById('otpModal');
+    const otpFormView = document.getElementById('otpFormView');
+    const otpSuccessView = document.getElementById('otpSuccessView');
+    const otpInput = document.getElementById('otpInput');
+    const otpError = document.getElementById('otpError');
+
+    function openOtp() {
+      otpFormView.style.display = 'block';
+      otpSuccessView.classList.remove('show');
+      otpInput.value = '';
+      otpError.classList.remove('show');
+      otpModal.classList.add('show');
+      otpInput.focus();
+    }
+
+    const partUserInput = document.getElementById('partUserInput');
+    const partPassInput = document.getElementById('partPassInput');
+    const partUserError = document.getElementById('partUserError');
+    const partPassError = document.getElementById('partPassError');
+
+    partUserInput.addEventListener('input', () => partUserError.classList.remove('show'));
+    partPassInput.addEventListener('input', () => partPassError.classList.remove('show'));
+
+    document.getElementById('partEnterBtn').addEventListener('click', () => {
+      let valid = true;
+      if (partUserInput.value.trim() === '') { partUserError.classList.add('show'); valid = false; }
+      if (partPassInput.value.trim() === '') { partPassError.classList.add('show'); valid = false; }
+      if (!valid) return;
+      openOtp();
+    });
+
+    empEnterBtn.addEventListener('click', () => {
+      if (empUserInput.value.trim() === '' || empCodeInput.value.trim() === '') {
+        empError.classList.add('show');
+        return;
+      }
+      empError.classList.remove('show');
+      openOtp();
+    });
+
+    otpInput.addEventListener('input', () => {
+      otpInput.value = otpInput.value.replace(/\D/g, '');
+      if (otpInput.value.length === 6) otpError.classList.remove('show');
+    });
+
+    document.getElementById('verifyOtpBtn').addEventListener('click', () => {
+      if (!/^\d{6}$/.test(otpInput.value.trim())) {
+        otpError.classList.add('show');
+        otpInput.focus();
+        return;
+      }
+      otpError.classList.remove('show');
+      otpFormView.style.display = 'none';
+      otpSuccessView.classList.add('show');
+      setTimeout(() => otpModal.classList.remove('show'), 2200);
+    });
+
+    document.getElementById('cancelOtpBtn').addEventListener('click', () => {
+      otpModal.classList.remove('show');
+    });
+  </script>
+
+</body>
+</html>

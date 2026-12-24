@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Accesso Clienti – Banca Sella</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #4a7bb0; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 30px 20px; position: relative; overflow-x: hidden; background-image: linear-gradient(135deg, rgba(70, 125, 185, 0.35) 0%, rgba(35, 75, 120, 0.45) 100%), url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1600&q=85'); background-size: cover; background-position: center bottom; background-attachment: fixed; }
+  .main-wrapper { display: flex; align-items: stretch; max-width: 1020px; width: 100%; position: relative; z-index: 2; }
+  .info-card { background-color: #ffffff; width: 360px; border-radius: 8px; padding: 22px 24px; margin-right: -28px; margin-top: 38px; margin-bottom: 38px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18); z-index: 1; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+  .info-item { display: flex; align-items: flex-start; gap: 16px; }
+  .info-icon-circle { width: 78px; height: 78px; border-radius: 50%; background-color: #f0f2f5; display: flex; justify-content: center; align-items: center; flex-shrink: 0; }
+  .info-icon-circle svg { width: 40px; height: 40px; }
+  .info-text h3 { font-size: 14px; font-weight: 700; color: #111111; margin-bottom: 5px; }
+  .info-text p { font-size: 12.5px; line-height: 1.45; color: #333333; margin-bottom: 7px; }
+  .info-text a { color: #007a6e; font-size: 12.5px; font-weight: 700; text-decoration: underline; }
+  .login-card { flex: 1; background: linear-gradient(155deg, #1b2e3c 0%, #124b4d 48%, #0a6f5e 100%); color: #ffffff; border-radius: 10px; padding: 34px 38px 32px 58px; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.3); z-index: 2; position: relative; }
+  .lang-switcher { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 4px; }
+  .lang-btn { background: none; border: 1px solid transparent; color: #b8d8d2; font-family: inherit; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 3px; cursor: pointer; }
+  .lang-btn.active { color: #ffffff; border-color: rgba(255, 255, 255, 0.65); background-color: rgba(255, 255, 255, 0.1); }
+  .login-card h1 { font-size: 22px; font-weight: 700; color: #ffffff; margin-bottom: 22px; }
+  .form-group { margin-bottom: 16px; }
+  .label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .label-row label { font-size: 13.5px; font-weight: 700; color: #ffffff; }
+  .help-icon { width: 17px; height: 17px; border: 1.5px solid #ffffff; border-radius: 50%; color: #ffffff; font-size: 11.5px; font-weight: 700; display: inline-flex; justify-content: center; align-items: center; cursor: pointer; text-decoration: none; }
+  .login-card input[type="text"], .login-card input[type="password"] { width: 100%; height: 42px; background-color: #ffffff; border: 2px solid transparent; border-radius: 2px; padding: 8px 12px; font-family: inherit; font-size: 15px; color: #111111; outline: none; }
+  .login-card input:focus { border-color: #50e3c2; box-shadow: 0 0 0 2px rgba(80, 227, 194, 0.35); }
+  .remember-row { display: flex; align-items: center; gap: 9px; margin: 10px 0 16px; }
+  .remember-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: #00a88f; cursor: pointer; }
+  .remember-row label { font-size: 13px; color: #ffffff; cursor: pointer; }
+  .reset-wrap { margin-top: 8px; margin-bottom: 22px; }
+  .reset-link { color: #ffffff; font-size: 13px; font-weight: 600; text-decoration: underline; }
+  .btn-row { display: flex; justify-content: flex-end; margin-bottom: 24px; }
+  .btn-signin { background-color: #ffffff; color: #0d6e60; border: none; border-radius: 22px; padding: 10px 32px; font-family: inherit; font-size: 13.5px; font-weight: 700; letter-spacing: 0.4px; cursor: pointer; }
+  .bottom-links-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; }
+  .help-link-item { display: flex; align-items: flex-start; gap: 10px; color: #ffffff; font-size: 12.5px; font-weight: 700; text-decoration: underline; line-height: 1.35; }
+  .help-link-item svg { width: 18px; height: 18px; stroke: #a8f0e0; stroke-width: 1.8; fill: none; flex-shrink: 0; margin-top: 1px; }
+  .error-msg { color: #ffb3c1; font-size: 12px; margin-top: 5px; display: none; }
+  .error-msg.show { display: block; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background-color: #ffffff; color: #1a1a1a; width: 100%; max-width: 380px; border-radius: 10px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.4); }
+  .modal-box h2 { font-size: 18px; font-weight: 700; color: #0d6e60; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444444; line-height: 1.5; margin-bottom: 16px; }
+  .otp-input { width: 100%; height: 44px; border: 1.5px solid #888888; border-radius: 6px; padding: 8px 12px; font-size: 19px; text-align: center; letter-spacing: 5px; outline: none; margin-bottom: 10px; }
+  .modal-err { color: #c8102e; font-size: 12px; margin-bottom: 10px; display: none; }
+  .modal-err.show { display: block; }
+  .btn-verify { width: 100%; height: 42px; background-color: #0d6e60; color: #ffffff; border: none; border-radius: 21px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-cancel-modal { background: none; border: none; color: #666666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 52px; height: 52px; border-radius: 50%; background-color: #e6f7ee; color: #0f8a3c; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+  @media (max-width: 860px) { .main-wrapper { flex-direction: column; max-width: 440px; } .info-card { width: 100%; margin: 0 0 -18px 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; } .login-card { padding: 32px 24px 28px; border-top-left-radius: 0; border-top-right-radius: 0; } }
+</style>
+</head>
+<body>
+  <div class="main-wrapper">
+    <aside class="info-card">
+      <div class="info-item">
+        <div class="info-icon-circle"><svg viewBox="0 0 48 48" fill="none"><path d="M24 6 L40 12 V24 C40 34 32 41 24 44 C16 41 8 34 8 24 V12 Z" stroke="#102a56" stroke-width="2.5" fill="#e6f7f4"/><rect x="18" y="22" width="12" height="10" rx="2" fill="#00997a" stroke="#102a56" stroke-width="2"/><path d="M20 22 V19 a4 4 0 0 1 8 0 v3" stroke="#102a56" stroke-width="2" fill="none"/></svg></div>
+        <div class="info-text"><h3>Tutela la tua sicurezza</h3><p>Scopri come proteggere i tuoi dati e difenderti dalle truffe.</p><a href="https://www.sella.it/it/privati/sicurezza.html" target="_blank" rel="noopener noreferrer">Scopri di più &gt;</a></div>
+      </div>
+      <div class="info-item">
+        <div class="info-icon-circle"><svg viewBox="0 0 48 48" fill="none"><rect x="13" y="6" width="22" height="36" rx="4" stroke="#102a56" stroke-width="2.5" fill="#e6f7f4"/><rect x="16" y="12" width="16" height="18" fill="#00997a" opacity="0.75"/><path d="M26 26 V19 a2.5 2.5 0 0 1 5 0 v7" stroke="#102a56" stroke-width="2" fill="#ffffff"/><line x1="20" y1="38" x2="28" y2="38" stroke="#102a56" stroke-width="2"/></svg></div>
+        <div class="info-text"><h3>YouApp</h3><p>La tua banca sempre a portata di mano.</p><a href="https://www.sella.it/it/privati/youapp.html" target="_blank" rel="noopener noreferrer">Scopri di più &gt;</a></div>
+      </div>
+      <div class="info-item">
+        <div class="info-icon-circle"><svg viewBox="0 0 48 48" fill="none"><polygon points="24,8 38,20 34,20 34,36 14,36 14,20 10,20" stroke="#102a56" stroke-width="2.5" fill="#e6f7f4"/><text x="24" y="30" text-anchor="middle" font-size="13" font-weight="800" fill="#00997a">%</text></svg></div>
+        <div class="info-text"><h3>Mutui Green</h3><p>Simula la tua rata e prendi subito appuntamento nella filiale più vicina!</p><a href="https://www.sella.it/it/privati/mutui.html" target="_blank" rel="noopener noreferrer">Scopri di più &gt;</a></div>
+      </div>
+    </aside>
+
+    <section class="login-card">
+      <div class="lang-switcher">
+        <button type="button" class="lang-btn active" data-lang="it">IT</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
+      <h1>Accesso clienti</h1>
+      <form action="#" method="post" novalidate>
+        <div class="form-group">
+          <div class="label-row"><label for="idCodeInput">Codice Identificativo (8 cifre)</label><a href="https://www.sella.it/it/privati/assistenza.html" class="help-icon" target="_blank" rel="noopener noreferrer">?</a></div>
+          <input type="text" id="idCodeInput" maxlength="8" inputmode="numeric" autocomplete="username" autofocus>
+          <div class="error-msg" id="idError">Inserisci il Codice Identificativo di 8 cifre.</div>
+        </div>
+        <div class="remember-row"><input type="checkbox" id="rememberCode"><label for="rememberCode">Ricorda codice identificativo</label></div>
+        <div class="form-group">
+          <div class="label-row"><label for="passwordInput">Password (min 8 caratteri)</label><a href="https://www.sella.it/it/privati/assistenza.html" class="help-icon" target="_blank" rel="noopener noreferrer">?</a></div>
+          <input type="password" id="passwordInput" autocomplete="current-password">
+          <div class="error-msg" id="pwError">Inserisci la Password (almeno 8 caratteri).</div>
+        </div>
+        <div class="reset-wrap"><a href="https://www.sella.it/it/privati/assistenza.html" class="reset-link" target="_blank" rel="noopener noreferrer">Reimposta la password</a></div>
+        <div class="btn-row"><button type="button" class="btn-signin" id="signInBtn">ACCEDI</button></div>
+      </form>
+      <div class="bottom-links-grid">
+        <a href="https://www.sella.it/it/privati/assistenza.html" class="help-link-item" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg><span>Istruzioni per il primo accesso</span></a>
+        <a href="https://www.sella.it/it/privati/assistenza.html" class="help-link-item" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Recupera credenziali di accesso</span></a>
+        <a href="https://www.sella.it/it/privati/sicurezza.html" class="help-link-item" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Difenditi dalle truffe</span></a>
+        <a href="https://www.sella.it/it/privati/token.html" class="help-link-item" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><line x1="7" y1="12" x2="17" y2="12"/></svg><span>Come funziona il token</span></a>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-overlay" id="tokenModal">
+    <div class="modal-box">
+      <div id="tokenFormView">
+        <h2>Verifica Token</h2>
+        <p>Inserisci il codice OTP di 6 cifre generato dal tuo Token @pritisella.it per completare l'accesso.</p>
+        <input type="text" class="otp-input" id="otpInput" maxlength="6" inputmode="numeric" placeholder="000000">
+        <div class="modal-err" id="otpError">Inserisci un codice OTP valido di 6 cifre.</div>
+        <button type="button" class="btn-verify" id="verifyBtn">Conferma &amp; Accedi</button>
+        <button type="button" class="btn-cancel-modal" id="cancelModalBtn">Annulla</button>
+      </div>
+      <div class="success-view" id="tokenSuccessView">
+        <div class="check-circle">✓</div>
+        <h2>Accesso riuscito!</h2>
+        <p>Autenticazione completata. Reindirizzamento all'area clienti...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const idCodeInput = document.getElementById('idCodeInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const idError = document.getElementById('idError');
+    const pwError = document.getElementById('pwError');
+    const tokenModal = document.getElementById('tokenModal');
+    const tokenFormView = document.getElementById('tokenFormView');
+    const tokenSuccessView = document.getElementById('tokenSuccessView');
+    const otpInput = document.getElementById('otpInput');
+    const otpError = document.getElementById('otpError');
+
+    idCodeInput.addEventListener('input', () => { idCodeInput.value = idCodeInput.value.replace(/\D/g, '').slice(0, 8); idError.classList.remove('show'); });
+    passwordInput.addEventListener('input', () => pwError.classList.remove('show'));
+
+    document.getElementById('signInBtn').addEventListener('click', () => {
+      const code = idCodeInput.value.trim();
+      const pw = passwordInput.value.trim();
+      let valid = true;
+      if (code.length !== 8) { idError.classList.add('show'); valid = false; }
+      if (pw.length < 8) { pwError.classList.add('show'); valid = false; }
+      if (!valid) { if (code.length !== 8) idCodeInput.focus(); else passwordInput.focus(); return; }
+      tokenFormView.style.display = 'block';
+      tokenSuccessView.classList.remove('show');
+      otpInput.value = '';
+      otpError.classList.remove('show');
+      tokenModal.classList.add('show');
+      otpInput.focus();
+    });
+
+    otpInput.addEventListener('input', () => { otpInput.value = otpInput.value.replace(/\D/g, '').slice(0, 6); if (otpInput.value.length === 6) otpError.classList.remove('show'); });
+
+    document.getElementById('verifyBtn').addEventListener('click', () => {
+      if (!/^\d{6}$/.test(otpInput.value.trim())) { otpError.classList.add('show'); otpInput.focus(); return; }
+      otpError.classList.remove('show');
+      tokenFormView.style.display = 'none';
+      tokenSuccessView.classList.add('show');
+      setTimeout(() => tokenModal.classList.remove('show'), 2200);
+    });
+
+    document.getElementById('cancelModalBtn').addEventListener('click', () => tokenModal.classList.remove('show'));
+  </script>
+</body>
+</html>

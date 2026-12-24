@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Société Générale Private Banking – Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: #ffffff;
+    color: #222222;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ================= TOP HERO BANNER ================= */
+  .hero-banner {
+    width: 100%;
+    height: 330px;
+    background-color: #000000;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+  }
+
+  /* Colorful Painted Face Visual on Right */
+  .face-art {
+    position: absolute;
+    right: 0;
+    top: -30px;
+    width: 64%;
+    height: 420px;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .hero-text-wrap {
+    position: relative;
+    z-index: 3;
+    padding-left: 66px;
+    max-width: 760px;
+  }
+
+  .hero-text-wrap h1 {
+    font-size: 31px;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.25;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    margin-bottom: 22px;
+  }
+
+  .hero-underline {
+    width: 248px;
+    height: 7px;
+    background-color: #ffffff;
+  }
+
+  /* ================= MAIN WHITE LOGIN SECTION ================= */
+  .main-section {
+    flex: 1;
+    background-color: #ffffff;
+    padding: 12px 32px 30px;
+    position: relative;
+  }
+
+  /* Top Right FR | EN Switcher */
+  .lang-switch-wrap {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 18px;
+  }
+
+  .lang-switch {
+    display: inline-flex;
+    border: 1px solid #b8c4d0;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .lang-btn {
+    background-color: #ffffff;
+    border: none;
+    padding: 8px 18px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #444444;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+  }
+
+  .lang-btn:first-child {
+    border-right: 1px solid #b8c4d0;
+  }
+
+  .lang-btn:hover {
+    background-color: #f2f5f8;
+  }
+
+  .lang-btn.active {
+    background-color: #ffffff;
+    color: #111111;
+    font-weight: 700;
+  }
+
+  /* Centered Form Column */
+  .login-box {
+    width: 100%;
+    max-width: 372px;
+    margin: 0 auto;
+  }
+
+  /* Société Générale Private Banking Logo */
+  .sgpb-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 26px;
+    text-decoration: none;
+  }
+
+  .sg-square {
+    width: 22px;
+    height: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .sg-square .red-top {
+    flex: 1;
+    background-color: #e60028;
+  }
+
+  .sg-square .black-bot {
+    flex: 1;
+    background-color: #111111;
+  }
+
+  .sgpb-text {
+    line-height: 1.15;
+  }
+
+  .sgpb-text .brand {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #111111;
+    letter-spacing: 0.3px;
+    display: block;
+  }
+
+  .sgpb-text .sub {
+    font-size: 9.5px;
+    font-weight: 600;
+    color: #333333;
+    display: block;
+  }
+
+  /* Form Groups */
+  .form-group {
+    margin-bottom: 16px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: #222222;
+    margin-bottom: 6px;
+  }
+
+  .form-group input {
+    width: 100%;
+    height: 38px;
+    border: 1px solid #888888;
+    border-radius: 2px;
+    padding: 6px 10px;
+    font-family: inherit;
+    font-size: 14px;
+    color: #111111;
+    outline: none;
+    background-color: #ffffff;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .form-group input::placeholder {
+    color: #999999;
+  }
+
+  .form-group input:focus {
+    border-color: #111111;
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.1);
+  }
+
+  .error-msg {
+    color: #c8102e;
+    font-size: 11.5px;
+    margin-top: 4px;
+    display: none;
+  }
+
+  .error-msg.show {
+    display: block;
+  }
+
+  /* Reset / Next Button Row */
+  .button-row {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+    margin-bottom: 28px;
+  }
+
+  .btn-reset {
+    background-color: #ffffff;
+    color: #222222;
+    border: 1px solid #b8c4d0;
+    border-radius: 2px;
+    padding: 8px 16px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+
+  .btn-reset:hover {
+    background-color: #f2f5f8;
+  }
+
+  .btn-next {
+    background-color: #8c99a6;
+    color: #ffffff;
+    border: none;
+    border-radius: 2px;
+    padding: 8px 18px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: not-allowed;
+    transition: background-color 0.2s;
+  }
+
+  .btn-next.enabled {
+    background-color: #111111;
+    cursor: pointer;
+  }
+
+  .btn-next.enabled:hover {
+    background-color: #333333;
+  }
+
+  /* Footer Links under Form */
+  .form-footer-links {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    font-size: 10.5px;
+    color: #888888;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+
+  .form-footer-links a {
+    color: #777777;
+    text-decoration: none;
+  }
+
+  .form-footer-links a:hover {
+    color: #111111;
+    text-decoration: underline;
+  }
+
+  .copyright {
+    text-align: center;
+    font-size: 10.5px;
+    font-style: italic;
+    color: #777777;
+  }
+
+  /* ===== SECURITY ACCESS / OTP MODAL ===== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.62);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 100;
+  }
+
+  .modal-overlay.show {
+    display: flex;
+  }
+
+  .modal-box {
+    background-color: #ffffff;
+    width: 100%;
+    max-width: 380px;
+    border-radius: 4px;
+    padding: 26px 24px;
+    text-align: center;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.4);
+  }
+
+  .modal-box h2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #111111;
+    margin-bottom: 8px;
+  }
+
+  .modal-box p {
+    font-size: 13px;
+    color: #444444;
+    line-height: 1.5;
+    margin-bottom: 18px;
+  }
+
+  .otp-input {
+    width: 100%;
+    height: 44px;
+    border: 1.5px solid #888888;
+    border-radius: 3px;
+    padding: 8px 12px;
+    font-size: 19px;
+    text-align: center;
+    letter-spacing: 5px;
+    outline: none;
+    margin-bottom: 10px;
+  }
+
+  .otp-input:focus {
+    border-color: #111111;
+  }
+
+  .modal-err {
+    color: #c8102e;
+    font-size: 12px;
+    margin-bottom: 10px;
+    display: none;
+  }
+
+  .modal-err.show {
+    display: block;
+  }
+
+  .btn-verify {
+    width: 100%;
+    height: 42px;
+    background-color: #111111;
+    color: #ffffff;
+    border: none;
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-bottom: 8px;
+  }
+
+  .btn-verify:hover {
+    background-color: #333333;
+  }
+
+  .btn-cancel-modal {
+    background: none;
+    border: none;
+    color: #666666;
+    font-size: 12.5px;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  .success-view {
+    display: none;
+    padding: 8px 0;
+  }
+
+  .success-view.show {
+    display: block;
+  }
+
+  .check-circle {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background-color: #e6f7ee;
+    color: #0f8a3c;
+    font-size: 26px;
+    font-weight: 700;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0 auto 12px;
+  }
+
+  @media (max-width: 820px) {
+    .hero-banner {
+      height: 220px;
+    }
+    .hero-text-wrap {
+      padding-left: 24px;
+    }
+    .hero-text-wrap h1 {
+      font-size: 20px;
+    }
+    .face-art {
+      opacity: 0.45;
+      width: 90%;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ================= HERO BANNER ================= -->
+  <header class="hero-banner">
+    <!-- Colorful Painted Face SVG Illustration on Right -->
+    <svg class="face-art" viewBox="0 0 900 450" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMaxYMid slice">
+      <defs>
+        <radialGradient id="faceBase" cx="55%" cy="45%" r="65%">
+          <stop offset="0%" stop-color="#d9a88f"/>
+          <stop offset="65%" stop-color="#a6765c"/>
+          <stop offset="100%" stop-color="#3b2316"/>
+        </radialGradient>
+        <linearGradient id="stripe1" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#00a2ff"/>
+          <stop offset="100%" stop-color="#0051a8"/>
+        </linearGradient>
+        <linearGradient id="stripe2" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ff6a00"/>
+          <stop offset="100%" stop-color="#d92626"/>
+        </linearGradient>
+        <linearGradient id="stripe3" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ffe600"/>
+          <stop offset="100%" stop-color="#ff9900"/>
+        </linearGradient>
+      </defs>
+      <!-- Dark background base -->
+      <rect width="900" height="450" fill="#000000"/>
+      <!-- Face silhouette -->
+      <path d="M360 0 C310 110, 320 280, 400 430 L900 430 L900 0 Z" fill="url(#faceBase)"/>
+      <!-- Painted Colorful Stripes across face -->
+      <path d="M380 40 L520 0 L560 0 L400 110 Z" fill="#e6007e" opacity="0.85"/>
+      <path d="M350 130 L720 0 L760 0 L370 190 Z" fill="url(#stripe1)" opacity="0.88"/>
+      <path d="M350 210 L880 30 L900 80 L360 265 Z" fill="#22c55e" opacity="0.85"/>
+      <path d="M360 280 L900 120 L900 180 L370 330 Z" fill="url(#stripe2)" opacity="0.9"/>
+      <path d="M370 340 L900 210 L900 270 L385 390 Z" fill="url(#stripe3)" opacity="0.9"/>
+      <path d="M390 400 L900 300 L900 360 L410 440 Z" fill="#ec4899" opacity="0.88"/>
+      <path d="M450 440 L900 370 L900 440 Z" fill="#3b82f6" opacity="0.9"/>
+      <!-- Left Eye -->
+      <path d="M510 130 Q565 95 620 130 Q565 160 510 130 Z" fill="#ffffff"/>
+      <circle cx="565" cy="128" r="20" fill="#0d9488"/>
+      <circle cx="565" cy="128" r="9" fill="#111111"/>
+      <!-- Right Eye -->
+      <path d="M740 125 Q795 92 850 125 Q795 155 740 125 Z" fill="#ffffff"/>
+      <circle cx="795" cy="123" r="20" fill="#0d9488"/>
+      <circle cx="795" cy="123" r="9" fill="#111111"/>
+    </svg>
+
+    <div class="hero-text-wrap">
+      <h1>SEE THE WORLD DIFFERENTLY<br>WITH SOCIETE GENERALE PRIVATE BANKING</h1>
+      <div class="hero-underline"></div>
+    </div>
+  </header>
+
+  <!-- ================= MAIN WHITE LOGIN SECTION ================= -->
+  <main class="main-section">
+    <!-- Top Right FR | EN Switcher -->
+    <div class="lang-switch-wrap">
+      <div class="lang-switch">
+        <button type="button" class="lang-btn active" data-lang="fr">FR</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
+    </div>
+
+    <!-- Centered Form Box -->
+    <div class="login-box">
+      <!-- Société Générale Private Banking Logo -->
+      <a href="#" class="sgpb-logo">
+        <span class="sg-square">
+          <span class="red-top"></span>
+          <span class="black-bot"></span>
+        </span>
+        <span class="sgpb-text">
+          <span class="brand">SOCIETE GENERALE</span>
+          <span class="sub">Private Banking</span>
+        </span>
+      </a>
+
+      <form action="#" method="post">
+        <!-- Identifiant / User ID -->
+        <div class="form-group">
+          <label for="userIdInput" id="labelUserId">Identifiant</label>
+          <input type="text" id="userIdInput" autocomplete="username" autofocus>
+          <div class="error-msg" id="userError">Veuillez saisir votre identifiant.</div>
+        </div>
+
+        <!-- Mot de passe / Password -->
+        <div class="form-group">
+          <label for="passwordInput" id="labelPassword">Mot de passe</label>
+          <input type="password" id="passwordInput" placeholder="Mot de passe" autocomplete="current-password">
+          <div class="error-msg" id="passError">Veuillez saisir votre mot de passe.</div>
+        </div>
+
+        <!-- Réinitialiser / Reset + Suivant / Next -->
+        <div class="button-row">
+          <button type="button" class="btn-reset" id="resetBtn">Réinitialiser</button>
+          <button type="button" class="btn-next" id="nextBtn" disabled>Suivant</button>
+        </div>
+      </form>
+
+      <!-- Footer Links -->
+      <div class="form-footer-links">
+        <a href="#" id="linkHelp">Aide</a>
+        <span>|</span>
+        <a href="#" id="linkContact">Nous contacter</a>
+        <span>|</span>
+        <a href="#" id="linkPrivacy">Données personnelles et cookies</a>
+      </div>
+
+      <div class="copyright" id="copyrightText">
+        Copyright © Société Générale 2026
+      </div>
+    </div>
+  </main>
+
+  <!-- ===== SGPB SECURE ACCESS / OTP MODAL ===== -->
+  <div class="modal-overlay" id="otpModal">
+    <div class="modal-box">
+      <div id="otpFormView">
+        <h2 id="otpHeading">Validation de sécurité</h2>
+        <p id="otpDesc">Saisissez le code de sécurité à 6 chiffres envoyé par SMS pour accéder à votre espace Private Banking.</p>
+
+        <input type="text" class="otp-input" id="otpInput" maxlength="6" inputmode="numeric" placeholder="000000">
+        <div class="modal-err" id="otpError">Veuillez saisir un code à 6 chiffres valide.</div>
+
+        <button type="button" class="btn-verify" id="verifyBtn">Valider &amp; Se connecter</button>
+        <button type="button" class="btn-cancel-modal" id="cancelModalBtn">Annuler</button>
+      </div>
+
+      <div class="success-view" id="otpSuccessView">
+        <div class="check-circle">✓</div>
+        <h2 id="successHeading">Connexion réussie !</h2>
+        <p id="successDesc">Authentification réussie. Redirection vers votre espace Société Générale Private Banking...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== TRANSLATIONS (FR / EN) =====
+    const i18n = {
+      fr: {
+        userId: 'Identifiant',
+        password: 'Mot de passe',
+        phPassword: 'Mot de passe',
+        resetBtn: 'Réinitialiser',
+        nextBtn: 'Suivant',
+        help: 'Aide',
+        contact: 'Nous contacter',
+        privacy: 'Données personnelles et cookies',
+        userErr: 'Veuillez saisir votre identifiant.',
+        passErr: 'Veuillez saisir votre mot de passe.',
+        otpHeading: 'Validation de sécurité',
+        otpDesc: 'Saisissez le code de sécurité à 6 chiffres envoyé par SMS pour accéder à votre espace Private Banking.',
+        otpErr: 'Veuillez saisir un code à 6 chiffres valide.',
+        verifyBtn: 'Valider & Se connecter',
+        cancelBtn: 'Annuler',
+        successHeading: 'Connexion réussie !',
+        successDesc: 'Authentification réussie. Redirection vers votre espace Société Générale Private Banking...'
+      },
+      en: {
+        userId: 'User ID',
+        password: 'Password',
+        phPassword: 'Password',
+        resetBtn: 'Reset',
+        nextBtn: 'Next',
+        help: 'Help',
+        contact: 'Contact us',
+        privacy: 'Data policy and cookies policy',
+        userErr: 'Please enter your User ID.',
+        passErr: 'Please enter your Password.',
+        otpHeading: 'Security Verification',
+        otpDesc: 'Enter the 6-digit security code sent via SMS to access your Private Banking account.',
+        otpErr: 'Please enter a valid 6-digit code.',
+        verifyBtn: 'Verify & Sign In',
+        cancelBtn: 'Cancel',
+        successHeading: 'Logged In!',
+        successDesc: 'Authentication successful. Redirecting to Société Générale Private Banking...'
+      }
+    };
+
+    let currentLang = 'fr';
+
+    function setLang(lang) {
+      currentLang = lang;
+      const t = i18n[lang];
+
+      document.getElementById('labelUserId').textContent = t.userId;
+      document.getElementById('labelPassword').textContent = t.password;
+      document.getElementById('passwordInput').placeholder = t.phPassword;
+      document.getElementById('resetBtn').textContent = t.resetBtn;
+      document.getElementById('nextBtn').textContent = t.nextBtn;
+      document.getElementById('linkHelp').textContent = t.help;
+      document.getElementById('linkContact').textContent = t.contact;
+      document.getElementById('linkPrivacy').textContent = t.privacy;
+      document.getElementById('userError').textContent = t.userErr;
+      document.getElementById('passError').textContent = t.passErr;
+
+      document.getElementById('otpHeading').textContent = t.otpHeading;
+      document.getElementById('otpDesc').textContent = t.otpDesc;
+      document.getElementById('otpError').textContent = t.otpErr;
+      document.getElementById('verifyBtn').textContent = t.verifyBtn;
+      document.getElementById('cancelModalBtn').textContent = t.cancelBtn;
+      document.getElementById('successHeading').textContent = t.successHeading;
+      document.getElementById('successDesc').textContent = t.successDesc;
+
+      document.querySelectorAll('.lang-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-lang') === lang);
+      });
+    }
+
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => setLang(btn.getAttribute('data-lang')));
+    });
+
+    // ===== FORM VALIDATION & OTP FLOW =====
+    const userIdInput = document.getElementById('userIdInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const nextBtn = document.getElementById('nextBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    function validateForm() {
+      const ready = userIdInput.value.trim() !== '' && passwordInput.value.trim() !== '';
+      nextBtn.disabled = !ready;
+      nextBtn.classList.toggle('enabled', ready);
+    }
+
+    userIdInput.addEventListener('input', validateForm);
+    passwordInput.addEventListener('input', validateForm);
+
+    resetBtn.addEventListener('click', () => {
+      userIdInput.value = '';
+      passwordInput.value = '';
+      validateForm();
+      userIdInput.focus();
+    });
+
+    const otpModal = document.getElementById('otpModal');
+    const otpFormView = document.getElementById('otpFormView');
+    const otpSuccessView = document.getElementById('otpSuccessView');
+    const otpInput = document.getElementById('otpInput');
+    const otpError = document.getElementById('otpError');
+
+    nextBtn.addEventListener('click', () => {
+      if (nextBtn.disabled) return;
+
+      otpFormView.style.display = 'block';
+      otpSuccessView.classList.remove('show');
+      otpInput.value = '';
+      otpError.classList.remove('show');
+      otpModal.classList.add('show');
+      otpInput.focus();
+    });
+
+    otpInput.addEventListener('input', () => {
+      otpInput.value = otpInput.value.replace(/\D/g, '');
+      if (otpInput.value.length === 6) otpError.classList.remove('show');
+    });
+
+    document.getElementById('verifyBtn').addEventListener('click', () => {
+      if (!/^\d{6}$/.test(otpInput.value.trim())) {
+        otpError.classList.add('show');
+        otpInput.focus();
+        return;
+      }
+      otpError.classList.remove('show');
+      otpFormView.style.display = 'none';
+      otpSuccessView.classList.add('show');
+      setTimeout(() => otpModal.classList.remove('show'), 2200);
+    });
+
+    document.getElementById('cancelModalBtn').addEventListener('click', () => {
+      otpModal.classList.remove('show');
+    });
+  </script>
+
+</body>
+</html>

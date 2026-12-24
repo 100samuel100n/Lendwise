@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BNZ – Internet Banking Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #f7f8fa; color: #1a1a1a; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 24px 16px; }
+  .bnz-card { background-color: #ffffff; width: 100%; max-width: 465px; border: 1px solid #d8dee6; border-radius: 6px; padding: 44px 50px 40px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04); }
+  h1 { font-size: 26px; font-weight: 700; color: #0b1f4b; margin-bottom: 22px; }
+  .form-group { margin-bottom: 18px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 700; color: #1a1a1a; margin-bottom: 6px; }
+  .input-wrap { position: relative; display: flex; align-items: center; }
+  .input-wrap input { width: 100%; height: 40px; border: 1.5px solid #0072ce; border-radius: 4px; padding: 8px 38px 8px 12px; font-family: inherit; font-size: 15px; color: #111111; outline: none; background-color: #ffffff; transition: border-color 0.2s, box-shadow 0.2s; }
+  .input-wrap input:focus { border-color: #00569c; box-shadow: 0 0 0 2px rgba(0, 114, 206, 0.16); }
+  .eye-btn { position: absolute; right: 10px; background: none; border: none; cursor: pointer; color: #555555; display: flex; align-items: center; justify-content: center; padding: 2px; }
+  .eye-btn svg { width: 18px; height: 18px; }
+  .error-msg { color: #c8102e; font-size: 12px; margin-top: 4px; display: none; }
+  .error-msg.show { display: block; }
+  .terms-line { font-size: 11.5px; color: #222222; line-height: 1.45; margin-bottom: 18px; }
+  .terms-line a { color: #00569c; font-weight: 600; text-decoration: underline; }
+  .terms-line a:hover { color: #003d70; }
+  .security-notice { background-color: #eaf3fb; border-radius: 4px; padding: 16px 16px 14px; display: flex; gap: 10px; margin-bottom: 20px; }
+  .info-dot { width: 16px; height: 16px; border-radius: 50%; background-color: #0072ce; color: #ffffff; font-size: 11px; font-weight: 700; display: inline-flex; justify-content: center; align-items: center; flex-shrink: 0; margin-top: 2px; }
+  .security-text { font-size: 12.5px; line-height: 1.48; color: #222222; }
+  .security-text p { margin-bottom: 12px; }
+  .security-text a { color: #00569c; font-weight: 600; text-decoration: underline; }
+  .security-text a:hover { color: #003d70; }
+  .btn-login { width: 100%; height: 40px; background-color: #0072ce; color: #ffffff; border: none; border-radius: 4px; font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 7px; margin-bottom: 22px; transition: background-color 0.2s; }
+  .btn-login:hover { background-color: #005ca8; }
+  .lock-icon { width: 14px; height: 14px; stroke: #ffffff; stroke-width: 2; fill: none; }
+  .bottom-links { display: flex; gap: 20px; font-size: 11.5px; }
+  .bottom-links a { color: #1a1a1a; font-weight: 600; text-decoration: underline; }
+  .bottom-links a:hover { color: #0072ce; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background-color: #ffffff; width: 100%; max-width: 380px; border-radius: 6px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35); }
+  .modal-box h2 { font-size: 18px; font-weight: 700; color: #0b1f4b; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444444; line-height: 1.5; margin-bottom: 16px; }
+  .otp-input { width: 100%; height: 44px; border: 1.5px solid #888888; border-radius: 4px; padding: 8px 12px; font-size: 19px; text-align: center; letter-spacing: 5px; outline: none; margin-bottom: 10px; }
+  .otp-input:focus { border-color: #0072ce; }
+  .modal-err { color: #c8102e; font-size: 12px; margin-bottom: 10px; display: none; }
+  .modal-err.show { display: block; }
+  .btn-verify { width: 100%; height: 40px; background-color: #0072ce; color: #ffffff; border: none; border-radius: 4px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-verify:hover { background-color: #005ca8; }
+  .btn-cancel-modal { background: none; border: none; color: #666666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 52px; height: 52px; border-radius: 50%; background-color: #e6f2fb; color: #0072ce; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+  @media (max-width: 520px) { .bnz-card { padding: 28px 22px; } }
+</style>
+</head>
+<body>
+
+  <div class="bnz-card">
+    <h1>Welcome</h1>
+
+    <form action="#" method="post">
+      <div class="form-group">
+        <label for="accessNumberInput">Access number</label>
+        <div class="input-wrap">
+          <input type="text" id="accessNumberInput" inputmode="numeric" autocomplete="username" autofocus>
+        </div>
+        <div class="error-msg" id="accessError">Please enter your 9-digit Access number.</div>
+      </div>
+
+      <div class="form-group">
+        <label for="passwordInput">Password</label>
+        <div class="input-wrap">
+          <input type="password" id="passwordInput" autocomplete="current-password">
+          <button type="button" class="eye-btn" id="togglePassword" aria-label="Show password">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+              <line x1="3" y1="3" x2="21" y2="21"></line>
+            </svg>
+          </button>
+        </div>
+        <div class="error-msg" id="passwordError">Please enter your Password.</div>
+      </div>
+
+      <p class="terms-line">
+        By logging in you agree to our <a href="https://www.bnz.co.nz/terms-and-conditions" target="_blank" rel="noopener noreferrer">Internet Banking terms and conditions</a> and <a href="https://www.bnz.co.nz/privacy" target="_blank" rel="noopener noreferrer">Master Privacy Policy</a>.
+      </p>
+
+      <div class="security-notice">
+        <span class="info-dot">i</span>
+        <div class="security-text">
+          <p>
+            We've added a new security feature. When you use Internet Banking, we collect information about behaviour like how you type. This helps us to spot any activity that isn't yours, to detect and prevent fraud. Other ways to bank are available if you don't want to share this information.
+          </p>
+          <a href="https://www.bnz.co.nz/security" target="_blank" rel="noopener noreferrer">More about this feature and other ways to bank</a>
+        </div>
+      </div>
+
+      <button type="button" class="btn-login" id="loginBtn">
+        Log In
+        <svg class="lock-icon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+          <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+        </svg>
+      </button>
+    </form>
+
+    <div class="bottom-links">
+      <a href="https://www.bnz.co.nz/help" target="_blank" rel="noopener noreferrer">Forgot your password?</a>
+      <a href="https://www.bnz.co.nz/help" target="_blank" rel="noopener noreferrer">Find your Access Number</a>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="otpModal">
+    <div class="modal-box">
+      <div id="otpFormView">
+        <h2>BNZ NetGuard Verification</h2>
+        <p>Enter the authentication code from your NetGuard card, or approve the request in your BNZ Mobile app.</p>
+
+        <input type="text" class="otp-input" id="otpInput" maxlength="6" inputmode="numeric" placeholder="000000">
+        <div class="modal-err" id="otpError">Please enter a valid authentication code.</div>
+
+        <button type="button" class="btn-verify" id="verifyBtn">Verify &amp; Log In</button>
+        <button type="button" class="btn-cancel-modal" id="cancelModalBtn">Cancel</button>
+      </div>
+
+      <div class="success-view" id="otpSuccessView">
+        <div class="check-circle">✓</div>
+        <h2>Logged In!</h2>
+        <p>Verification successful. Redirecting to BNZ Internet Banking...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const accessInput = document.getElementById('accessNumberInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const togglePassword = document.getElementById('togglePassword');
+    const accessError = document.getElementById('accessError');
+    const passwordError = document.getElementById('passwordError');
+
+    const otpModal = document.getElementById('otpModal');
+    const otpFormView = document.getElementById('otpFormView');
+    const otpSuccessView = document.getElementById('otpSuccessView');
+    const otpInput = document.getElementById('otpInput');
+    const otpError = document.getElementById('otpError');
+
+    togglePassword.addEventListener('click', () => {
+      const isPass = passwordInput.type === 'password';
+      passwordInput.type = isPass ? 'text' : 'password';
+      passwordInput.focus();
+    });
+
+    accessInput.addEventListener('input', () => accessError.classList.remove('show'));
+    passwordInput.addEventListener('input', () => passwordError.classList.remove('show'));
+
+    document.getElementById('loginBtn').addEventListener('click', () => {
+      const acc = accessInput.value.trim();
+      const pass = passwordInput.value.trim();
+      let valid = true;
+
+      if (acc === '') {
+        accessError.classList.add('show');
+        valid = false;
+      } else if (!/^\d{9}$/.test(acc)) {
+        accessError.textContent = 'Access number must be 9 digits.';
+        accessError.classList.add('show');
+        valid = false;
+      } else {
+        accessError.classList.remove('show');
+      }
+
+      if (pass === '') {
+        passwordError.classList.add('show');
+        valid = false;
+      } else {
+        passwordError.classList.remove('show');
+      }
+
+      if (!valid) {
+        if (acc === '' || !/^\d{9}$/.test(acc)) accessInput.focus();
+        else passwordInput.focus();
+        return;
+      }
+
+      otpFormView.style.display = 'block';
+      otpSuccessView.classList.remove('show');
+      otpInput.value = '';
+      otpError.classList.remove('show');
+      otpModal.classList.add('show');
+      otpInput.focus();
+    });
+
+    otpInput.addEventListener('input', () => {
+      otpInput.value = otpInput.value.replace(/\D/g, '');
+      if (otpInput.value.length >= 6) otpError.classList.remove('show');
+    });
+
+    document.getElementById('verifyBtn').addEventListener('click', () => {
+      if (otpInput.value.trim().length < 6) {
+        otpError.classList.add('show');
+        otpInput.focus();
+        return;
+      }
+      otpError.classList.remove('show');
+      otpFormView.style.display = 'none';
+      otpSuccessView.classList.add('show');
+      setTimeout(() => otpModal.classList.remove('show'), 2200);
+    });
+
+    document.getElementById('cancelModalBtn').addEventListener('click', () => {
+      otpModal.classList.remove('show');
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Westpac Online Banking – Sign in</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #f4f5f7; color: #1a1a1a; min-height: 100vh; padding: 20px 24px 40px; }
+  .page-container { max-width: 780px; margin: 0 auto; }
+  .top-red-strip { height: 3px; background-color: #da1710; width: 100%; margin-bottom: 22px; }
+  h1 { font-size: 30px; font-weight: 400; color: #1a1a1a; margin-bottom: 22px; letter-spacing: -0.3px; }
+  .main-card { background-color: #ffffff; border: 1px solid #e6e8ec; padding: 28px 32px 30px; display: flex; justify-content: space-between; gap: 40px; }
+  .form-col { width: 280px; flex-shrink: 0; }
+  .form-group { margin-bottom: 20px; }
+  .form-group label { display: block; font-size: 16px; font-weight: 400; color: #222222; margin-bottom: 8px; }
+  .input-wrap { position: relative; display: flex; align-items: center; }
+  .input-wrap input { width: 100%; height: 44px; border: 1.5px solid #222222; border-radius: 4px; padding: 8px 40px 8px 10px; font-family: inherit; font-size: 16px; color: #111111; outline: none; background-color: #ffffff; transition: border-color 0.2s, box-shadow 0.2s; }
+  .input-wrap input:focus { border-color: #da1710; box-shadow: 0 0 0 2px rgba(218, 23, 16, 0.14); }
+  .eye-btn { position: absolute; right: 10px; background: none; border: none; cursor: pointer; color: #555555; display: flex; align-items: center; justify-content: center; padding: 2px; }
+  .eye-btn svg { width: 20px; height: 20px; }
+  .remember-row { display: flex; align-items: center; gap: 10px; margin: 22px 0 24px; }
+  .remember-row input[type="checkbox"] { width: 20px; height: 20px; border: 1.5px solid #333333; border-radius: 2px; accent-color: #da1710; cursor: pointer; }
+  .remember-row label { font-size: 14px; color: #222222; cursor: pointer; }
+  .btn-signin { width: 100%; height: 42px; background-color: #da1710; color: #ffffff; border: none; border-radius: 4px; font-family: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; transition: background-color 0.2s; }
+  .btn-signin:hover { background-color: #b8120c; }
+  .or-text { text-align: center; font-size: 15px; color: #333333; margin: 14px 0; }
+  .btn-passkey { width: 100%; height: 44px; background-color: #ffffff; color: #111111; border: 1.5px solid #da1710; border-radius: 4px; font-family: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; margin-bottom: 26px; transition: background-color 0.15s; }
+  .btn-passkey:hover { background-color: #fff3f2; }
+  .passkey-icon { width: 20px; height: 20px; fill: #111111; }
+  .forgot-link { display: inline-block; color: #222222; font-size: 13.5px; text-decoration: underline; }
+  .forgot-link:hover { color: #da1710; }
+  .error-msg { color: #da1710; font-size: 12px; margin-top: 5px; display: none; }
+  .error-msg.show { display: block; }
+  .security-col { flex: 1; max-width: 340px; padding-top: 18px; }
+  .security-header { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 22px; }
+  .padlock-icon { width: 32px; height: 32px; fill: #4a5568; flex-shrink: 0; }
+  .security-header h2 { font-size: 17px; font-weight: 700; color: #1a1a1a; margin-bottom: 2px; }
+  .security-header .sub { font-size: 13px; color: #333333; }
+  .security-list { padding-left: 18px; font-size: 14px; line-height: 1.45; color: #222222; margin-bottom: 78px; }
+  .security-list li { margin-bottom: 8px; }
+  .learn-safety-link { color: #222222; font-size: 13.5px; text-decoration: underline; }
+  .learn-safety-link:hover { color: #da1710; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background-color: #ffffff; width: 100%; max-width: 380px; border-radius: 6px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0,0,0,0.35); }
+  .modal-box h2 { font-size: 18px; font-weight: 700; color: #da1710; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444444; line-height: 1.5; margin-bottom: 16px; }
+  .otp-input { width: 100%; height: 44px; border: 1.5px solid #888888; border-radius: 4px; padding: 8px 12px; font-size: 19px; text-align: center; letter-spacing: 5px; outline: none; margin-bottom: 10px; }
+  .otp-input:focus { border-color: #da1710; }
+  .modal-err { color: #da1710; font-size: 12px; margin-bottom: 10px; display: none; }
+  .modal-err.show { display: block; }
+  .btn-verify { width: 100%; height: 42px; background-color: #da1710; color: #ffffff; border: none; border-radius: 4px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-verify:hover { background-color: #b8120c; }
+  .btn-cancel-modal { background: none; border: none; color: #666666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 52px; height: 52px; border-radius: 50%; background-color: #fde8e7; color: #da1710; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+  @media (max-width: 740px) { .main-card { flex-direction: column; } .form-col, .security-col { width: 100%; max-width: 100%; } .security-list { margin-bottom: 24px; } }
+</style>
+</head>
+<body>
+  <div class="page-container">
+    <div class="top-red-strip"></div>
+    <h1>Sign in to Westpac Online Banking</h1>
+
+    <div class="main-card">
+      <div class="form-col">
+        <form action="#" method="post" novalidate>
+          <div class="form-group">
+            <label for="customerIdInput">Customer ID</label>
+            <div class="input-wrap">
+              <input type="text" id="customerIdInput" maxlength="12" autocomplete="username" autofocus>
+            </div>
+            <div class="error-msg" id="customerError">Please enter your Customer ID.</div>
+          </div>
+
+          <div class="form-group">
+            <label for="passwordInput">Password</label>
+            <div class="input-wrap">
+              <input type="password" id="passwordInput" autocomplete="current-password">
+              <button type="button" class="eye-btn" id="togglePassword" aria-label="Show password">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5C6.5 5 2.2 9.2 1 12c1.2 2.8 5.5 7 11 7s9.8-4.2 11-7c-1.2-2.8-5.5-7-11-7zm0 11.5c-2.5 0-4.5-2-4.5-4.5S9.5 7.5 12 7.5s4.5 2 4.5 4.5-2 4.5-4.5 4.5zm0-7c-1.4 0-2.5 1.1-2.5 2.5s1.1 2.5 2.5 2.5 2.5-1.1 2.5-2.5-1.1-2.5-2.5-2.5z"/></svg>
+              </button>
+            </div>
+            <div class="error-msg" id="passwordError">Please enter your Password.</div>
+          </div>
+
+          <div class="remember-row">
+            <input type="checkbox" id="rememberCustomer">
+            <label for="rememberCustomer">Remember customer ID</label>
+          </div>
+
+          <button type="button" class="btn-signin" id="signInBtn">Sign in</button>
+
+          <div class="or-text">Or</div>
+
+          <button type="button" class="btn-passkey" id="passkeyBtn">
+            <svg class="passkey-icon" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+            Sign in with passkey
+          </button>
+        </form>
+
+        <a href="https://www.westpac.com.au/personal-banking/online-banking/help/" target="_blank" rel="noopener noreferrer" class="forgot-link">Forgot password or customer ID?</a>
+      </div>
+
+      <aside class="security-col">
+        <div class="security-header">
+          <svg class="padlock-icon" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+          <div>
+            <h2>Security reminder</h2>
+            <span class="sub">Westpac Protect™</span>
+          </div>
+        </div>
+
+        <ul class="security-list">
+          <li>Don't sign in if you are sharing access to your computer</li>
+          <li>Never share your security codes or passwords with anyone</li>
+          <li>Call us on 132 032 if you are being asked to do this</li>
+        </ul>
+
+        <a href="https://www.westpac.com.au/personal-banking/online-banking/security/" target="_blank" rel="noopener noreferrer" class="learn-safety-link">Learn more about staying safe</a>
+      </aside>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="otpModal">
+    <div class="modal-box">
+      <div id="otpFormView">
+        <h2 id="modalHeading">Westpac Protect™ SMS Code</h2>
+        <p id="modalDesc">Enter the 6-digit security code sent to your registered mobile phone to complete sign in.</p>
+        <input type="text" class="otp-input" id="otpInput" maxlength="6" inputmode="numeric" placeholder="000000">
+        <div class="modal-err" id="otpError">Please enter a valid 6-digit SMS code.</div>
+        <button type="button" class="btn-verify" id="verifyBtn">Verify &amp; Sign in</button>
+        <button type="button" class="btn-cancel-modal" id="cancelModalBtn">Cancel</button>
+      </div>
+      <div class="success-view" id="otpSuccessView">
+        <div class="check-circle">✓</div>
+        <h2>Signed In!</h2>
+        <p>Authentication successful. Redirecting to Westpac Online Banking...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const customerIdInput = document.getElementById('customerIdInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const togglePassword = document.getElementById('togglePassword');
+    const customerError = document.getElementById('customerError');
+    const passwordError = document.getElementById('passwordError');
+    const rememberCustomer = document.getElementById('rememberCustomer');
+
+    const otpModal = document.getElementById('otpModal');
+    const otpFormView = document.getElementById('otpFormView');
+    const otpSuccessView = document.getElementById('otpSuccessView');
+    const modalHeading = document.getElementById('modalHeading');
+    const modalDesc = document.getElementById('modalDesc');
+    const otpInput = document.getElementById('otpInput');
+    const otpError = document.getElementById('otpError');
+
+    // Hydrate saved Customer ID (only if Remember was previously checked)
+    const SAVED_KEY = 'westpac_remembered_customer_id';
+    try {
+      const saved = localStorage.getItem(SAVED_KEY);
+      if (saved) {
+        customerIdInput.value = saved;
+        rememberCustomer.checked = true;
+      }
+    } catch {}
+
+    togglePassword.addEventListener('click', () => {
+      passwordInput.type = passwordInput.type === 'password' ? 'text' : 'password';
+      passwordInput.focus();
+    });
+
+    customerIdInput.addEventListener('input', () => customerError.classList.remove('show'));
+    passwordInput.addEventListener('input', () => passwordError.classList.remove('show'));
+
+    function openOtpModal(heading, desc) {
+      modalHeading.textContent = heading;
+      modalDesc.textContent = desc;
+      otpFormView.style.display = 'block';
+      otpSuccessView.classList.remove('show');
+      otpInput.value = '';
+      otpError.classList.remove('show');
+      otpModal.classList.add('show');
+      otpInput.focus();
+    }
+
+    document.getElementById('signInBtn').addEventListener('click', () => {
+      const cust = customerIdInput.value.trim();
+      const pass = passwordInput.value.trim();
+      let valid = true;
+
+      if (cust === '') { customerError.classList.add('show'); valid = false; }
+      if (pass === '') { passwordError.classList.add('show'); valid = false; }
+      if (!valid) { if (cust === '') customerIdInput.focus(); else passwordInput.focus(); return; }
+
+      // Enforce autosave ONLY when Remember customer ID is ticked
+      try {
+        if (rememberCustomer.checked) localStorage.setItem(SAVED_KEY, cust);
+        else localStorage.removeItem(SAVED_KEY);
+      } catch {}
+
+      openOtpModal('Westpac Protect™ SMS Code', 'Enter the 6-digit security code sent to your registered mobile phone to complete sign in.');
+    });
+
+    document.getElementById('passkeyBtn').addEventListener('click', () => {
+      openOtpModal('Sign in with Passkey', 'Confirm your identity using your device passkey or enter the 6-digit verification code to continue.');
+    });
+
+    otpInput.addEventListener('input', () => {
+      otpInput.value = otpInput.value.replace(/\D/g, '');
+      if (otpInput.value.length === 6) otpError.classList.remove('show');
+    });
+
+    document.getElementById('verifyBtn').addEventListener('click', () => {
+      if (!/^\d{6}$/.test(otpInput.value.trim())) { otpError.classList.add('show'); otpInput.focus(); return; }
+      otpError.classList.remove('show');
+      otpFormView.style.display = 'none';
+      otpSuccessView.classList.add('show');
+      setTimeout(() => otpModal.classList.remove('show'), 2200);
+    });
+
+    document.getElementById('cancelModalBtn').addEventListener('click', () => otpModal.classList.remove('show'));
+  </script>
+</body>
+</html>

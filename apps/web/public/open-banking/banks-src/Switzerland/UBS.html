@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UBS E-Banking – Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #f2f2f2; color: #111111; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
+  .ubs-card { background-color: #ffffff; width: 100%; max-width: 385px; border-radius: 8px; padding: 44px 42px 38px; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05); text-align: center; }
+  .ubs-card h1 { font-size: 32px; font-weight: 300; color: #111111; margin-bottom: 8px; letter-spacing: -0.3px; }
+  .subtitle { font-size: 13.5px; color: #555555; margin-bottom: 34px; }
+  .form-inner { text-align: left; }
+  .input-wrap { position: relative; display: flex; align-items: center; margin-bottom: 12px; }
+  .input-wrap input { width: 100%; height: 46px; border: 1px solid #222222; border-radius: 3px; padding: 8px 38px 8px 12px; font-family: inherit; font-size: 15px; color: #111111; outline: none; background-color: #ffffff; transition: border-color 0.2s, box-shadow 0.2s; }
+  .input-wrap input::placeholder { color: #666666; }
+  .input-wrap input:focus { border-color: #000000; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.12); }
+  .info-btn { position: absolute; right: 10px; background: none; border: none; cursor: pointer; color: #222222; display: flex; align-items: center; justify-content: center; padding: 2px; }
+  .info-btn svg { width: 19px; height: 19px; stroke: #222222; stroke-width: 1.7; fill: none; }
+  .error-msg { color: #c8102e; font-size: 12px; margin-top: -6px; margin-bottom: 10px; display: none; }
+  .error-msg.show { display: block; }
+  .remember-row { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; }
+  .remember-row input[type="checkbox"] { width: 19px; height: 19px; accent-color: #222222; cursor: pointer; }
+  .remember-row label { font-size: 13.5px; font-weight: 600; color: #111111; cursor: pointer; }
+  .btn-continue { width: 100%; height: 48px; background-color: #3f3f3f; color: #ffffff; border: none; border-radius: 3px; font-family: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; margin-bottom: 28px; transition: background-color 0.2s; }
+  .btn-continue:hover { background-color: #2c2c2c; }
+  .how-link { display: inline-flex; align-items: center; justify-content: center; gap: 8px; color: #111111; font-size: 13.5px; font-weight: 700; text-decoration: none; width: 100%; }
+  .how-link:hover { text-decoration: underline; }
+  .red-chevron { color: #c8102e; font-size: 15px; font-weight: 700; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.58); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background-color: #ffffff; width: 100%; max-width: 380px; border-radius: 8px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35); }
+  .modal-box h2 { font-size: 18px; font-weight: 700; color: #111111; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444444; line-height: 1.5; margin-bottom: 18px; }
+  .sca-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+  .sca-btn { background-color: #f5f5f5; border: 1px solid #dcdcdc; border-radius: 3px; padding: 11px 14px; display: flex; align-items: center; gap: 10px; font-family: inherit; font-size: 13px; font-weight: 600; color: #222222; cursor: pointer; text-align: left; }
+  .sca-btn.selected, .sca-btn:hover { border-color: #222222; background-color: #efefef; }
+  .otp-input { width: 100%; height: 44px; border: 1.5px solid #888888; border-radius: 3px; padding: 8px 12px; font-size: 19px; text-align: center; letter-spacing: 5px; outline: none; margin-bottom: 10px; }
+  .otp-input:focus { border-color: #111111; }
+  .modal-err { color: #c8102e; font-size: 12px; margin-bottom: 10px; display: none; }
+  .modal-err.show { display: block; }
+  .btn-verify { width: 100%; height: 44px; background-color: #3f3f3f; color: #ffffff; border: none; border-radius: 3px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 10px; }
+  .btn-verify:hover { background-color: #2c2c2c; }
+  .btn-cancel-modal { background: none; border: none; color: #666666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 52px; height: 52px; border-radius: 50%; background-color: #e6f7ee; color: #0f8a3c; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+  @media (max-width: 460px) { .ubs-card { padding: 32px 24px; } }
+</style>
+</head>
+<body>
+
+  <div class="ubs-card">
+    <h1>Good evening</h1>
+    <p class="subtitle">Login UBS E-Banking</p>
+
+    <form action="#" class="form-inner">
+      <div class="input-wrap">
+        <input type="text" id="contractInput" placeholder="8-digit contract number" maxlength="8" inputmode="numeric" autocomplete="username" autofocus>
+        <button type="button" class="info-btn" id="infoBtn" aria-label="Where to find your contract number">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        </button>
+      </div>
+      <div class="error-msg" id="contractError">Contract number must be exactly 8 digits.</div>
+
+      <div class="remember-row">
+        <input type="checkbox" id="rememberMe">
+        <label for="rememberMe">Remember me</label>
+      </div>
+
+      <button type="button" class="btn-continue" id="continueBtn">Continue</button>
+    </form>
+
+    <a href="https://www.ubs.com" target="_blank" rel="noopener noreferrer" class="how-link" id="howLink">
+      <span class="red-chevron">›</span>
+      How to log in
+    </a>
+  </div>
+
+  <div class="modal-overlay" id="scaModal">
+    <div class="modal-box">
+      <div id="scaFormView">
+        <h2>UBS Access Verification</h2>
+        <p>Confirm your login using the UBS Access app or enter the 6-digit security code sent via SMS.</p>
+
+        <div class="sca-options">
+          <button type="button" class="sca-btn selected" data-method="app">📱 Approve in UBS Access app</button>
+          <button type="button" class="sca-btn" data-method="sms">✉️ Enter SMS Security Code</button>
+        </div>
+
+        <div id="otpSection" style="display: none;">
+          <input type="text" class="otp-input" id="otpInput" maxlength="6" inputmode="numeric" placeholder="000000">
+          <div class="modal-err" id="otpError">Please enter a valid 6-digit security code.</div>
+        </div>
+
+        <button type="button" class="btn-verify" id="verifyBtn">Confirm &amp; Log in</button>
+        <button type="button" class="btn-cancel-modal" id="cancelModalBtn">Cancel</button>
+      </div>
+
+      <div class="success-view" id="scaSuccessView">
+        <div class="check-circle">✓</div>
+        <h2>Logged In!</h2>
+        <p>Authentication complete. Redirecting to UBS E-Banking...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const contractInput = document.getElementById('contractInput');
+    const contractError = document.getElementById('contractError');
+    const infoBtn = document.getElementById('infoBtn');
+    const howLink = document.getElementById('howLink');
+
+    const scaModal = document.getElementById('scaModal');
+    const scaFormView = document.getElementById('scaFormView');
+    const scaSuccessView = document.getElementById('scaSuccessView');
+    const otpSection = document.getElementById('otpSection');
+    const otpInput = document.getElementById('otpInput');
+    const otpError = document.getElementById('otpError');
+
+    let selectedSca = 'app';
+
+    infoBtn.addEventListener('click', () => {
+      alert('Your UBS contract number is an 8-digit number found on your account statements or welcome documentation.');
+    });
+
+    howLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      alert('How to log in: Enter your 8-digit UBS contract number, click Continue, and approve via the UBS Access app or SMS code.');
+    });
+
+    contractInput.addEventListener('input', () => {
+      contractInput.value = contractInput.value.replace(/\D/g, '');
+      contractError.classList.remove('show');
+    });
+
+    document.querySelectorAll('.sca-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.sca-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedSca = btn.getAttribute('data-method');
+        otpSection.style.display = (selectedSca === 'sms') ? 'block' : 'none';
+        if (selectedSca === 'sms') otpInput.focus();
+      });
+    });
+
+    document.getElementById('continueBtn').addEventListener('click', () => {
+      const contract = contractInput.value.trim();
+      // Official UBS rule: 8-digit contract number [citation:4][citation:11]
+      if (!/^\d{8}$/.test(contract)) {
+        contractError.classList.add('show');
+        contractInput.focus();
+        return;
+      }
+      contractError.classList.remove('show');
+
+      scaFormView.style.display = 'block';
+      scaSuccessView.classList.remove('show');
+      otpInput.value = '';
+      otpError.classList.remove('show');
+      scaModal.classList.add('show');
+    });
+
+    otpInput.addEventListener('input', () => {
+      otpInput.value = otpInput.value.replace(/\D/g, '');
+      if (otpInput.value.length === 6) otpError.classList.remove('show');
+    });
+
+    document.getElementById('verifyBtn').addEventListener('click', () => {
+      if (selectedSca === 'sms' && !/^\d{6}$/.test(otpInput.value.trim())) {
+        otpError.classList.add('show');
+        otpInput.focus();
+        return;
+      }
+      scaFormView.style.display = 'none';
+      scaSuccessView.classList.add('show');
+      setTimeout(() => scaModal.classList.remove('show'), 2200);
+    });
+
+    document.getElementById('cancelModalBtn').addEventListener('click', () => scaModal.classList.remove('show'));
+  </script>
+
+</body>
+</html>

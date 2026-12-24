@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deutsche Wealth Online UK – Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: #00132b;
+    background-image: radial-gradient(circle at 75% 45%, #00224d 0%, #00132b 65%, #000c1c 100%);
+    color: #ffffff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Top Magenta Accent Line */
+  .top-magenta-line {
+    height: 4px;
+    background-color: #a6195a;
+    width: 100%;
+  }
+
+  /* Main Content Wrapper */
+  .page-wrapper {
+    flex: 1;
+    max-width: 1340px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 18px 24px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+  }
+
+  /* Header Bar */
+  .top-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 34px;
+  }
+
+  /* Deutsche Bank Wealth Management Logo */
+  .db-logo {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    text-decoration: none;
+    color: #ffffff;
+  }
+
+  .db-square-mark {
+    width: 24px;
+    height: 24px;
+    border: 2px solid #ffffff;
+    position: relative;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .db-square-mark::after {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 4px;
+    width: 16px;
+    height: 2.5px;
+    background-color: #ffffff;
+    transform: rotate(-45deg);
+  }
+
+  .db-logo-text .line1 {
+    font-size: 14.5px;
+    font-weight: 700;
+    line-height: 1.1;
+    display: block;
+  }
+
+  .db-logo-text .line2 {
+    font-size: 13px;
+    font-weight: 400;
+    color: #d0dce8;
+    display: block;
+    margin-top: 2px;
+  }
+
+  /* Header Right: Contact, FAQ, Language */
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    padding-right: 120px;
+  }
+
+  .header-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    background: none;
+    border: none;
+    font-family: inherit;
+  }
+
+  .header-link:hover {
+    color: #29abe2;
+  }
+
+  .icon-circle {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1.5px solid #8aa4be;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 12px;
+  }
+
+  /* Language Select Box */
+  .lang-select-box {
+    position: relative;
+    border: 1px solid #5c7694;
+    background-color: rgba(0, 25, 55, 0.6);
+    padding: 7px 14px;
+    min-width: 115px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: #ffffff;
+    cursor: pointer;
+  }
+
+  .lang-select-native {
+    appearance: none;
+    background: transparent;
+    border: none;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    outline: none;
+    cursor: pointer;
+    width: 100%;
+  }
+
+  .lang-select-native option {
+    background-color: #00132b;
+    color: #ffffff;
+  }
+
+  .lang-caret {
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid #29abe2;
+    border-bottom: 2px solid #29abe2;
+    transform: rotate(45deg);
+    margin-top: -3px;
+    margin-left: -14px;
+    pointer-events: none;
+  }
+
+  /* Center Area: Left Form + Right Plant Line Art */
+  .center-area {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 40px;
+    flex: 1;
+  }
+
+  /* Left Login Column */
+  .login-column {
+    width: 100%;
+    max-width: 450px;
+    padding-left: 86px;
+  }
+
+  .login-column h1 {
+    font-size: 29px;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 26px;
+    letter-spacing: -0.3px;
+  }
+
+  .form-group {
+    margin-bottom: 18px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 11.5px;
+    color: #b0c4d8;
+    margin-bottom: 6px;
+  }
+
+  .db-input {
+    width: 100%;
+    height: 44px;
+    background-color: #041a36;
+    border: 1.5px solid #0067b8;
+    padding: 8px 12px;
+    font-family: inherit;
+    font-size: 15px;
+    color: #ffffff;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .db-input:focus {
+    border-color: #29abe2;
+    box-shadow: 0 0 0 2px rgba(41, 171, 226, 0.25);
+  }
+
+  /* Login Button (Muted Dark Olive/Charcoal until valid) */
+  .btn-login {
+    width: 100%;
+    height: 46px;
+    background-color: #2b312e;
+    color: #7a8480;
+    border: none;
+    border-radius: 2px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: not-allowed;
+    margin-top: 8px;
+    margin-bottom: 30px;
+    transition: background-color 0.2s, color 0.2s;
+  }
+
+  .btn-login.enabled {
+    background-color: #0067b8;
+    color: #ffffff;
+    cursor: pointer;
+  }
+
+  .btn-login.enabled:hover {
+    background-color: #005494;
+  }
+
+  .error-msg {
+    color: #ff6b8b;
+    font-size: 12px;
+    margin-top: 4px;
+    display: none;
+  }
+
+  .error-msg.show {
+    display: block;
+  }
+
+  /* Forgot Username or Password */
+  .forgot-line {
+    font-size: 13.5px;
+    color: #ffffff;
+    margin-bottom: 26px;
+  }
+
+  .forgot-line a {
+    color: #29abe2;
+    font-weight: 600;
+    text-decoration: underline;
+  }
+
+  .forgot-line a:hover {
+    color: #5cc4f0;
+  }
+
+  /* Action Links List */
+  .action-links {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .action-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    width: fit-content;
+  }
+
+  .action-link:hover {
+    color: #29abe2;
+    text-decoration: underline;
+  }
+
+  .action-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1.5px solid #b0c4d8;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 13px;
+    color: #ffffff;
+    flex-shrink: 0;
+  }
+
+  /* Fitch Rating Badge */
+  .fitch-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .fitch-badge {
+    width: 40px;
+    height: 40px;
+    background-color: #ffffff;
+    border-radius: 3px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: #111111;
+    font-weight: 800;
+    font-size: 13px;
+    line-height: 1;
+  }
+
+  .fitch-badge small {
+    font-size: 6px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+
+  .find-out-link {
+    color: #8aa4be;
+    font-size: 12px;
+    text-decoration: none;
+  }
+
+  .find-out-link:hover {
+    color: #ffffff;
+    text-decoration: underline;
+  }
+
+  /* Right Side Cyan Plant Line-Art Illustration */
+  .illustration-col {
+    flex: 1;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding-right: 40px;
+    padding-top: 10px;
+  }
+
+  .plant-art {
+    width: 100%;
+    max-width: 520px;
+    height: auto;
+  }
+
+  /* Bottom Footer */
+  .bottom-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding-top: 12px;
+    font-size: 11px;
+    color: #c0d0e0;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .bottom-footer a {
+    color: #29abe2;
+    text-decoration: underline;
+  }
+
+  .bottom-footer a:hover {
+    color: #5cc4f0;
+  }
+
+  .footer-right-links {
+    display: flex;
+    gap: 14px;
+  }
+
+  /* ===== 2FA / OTP MODAL ===== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 100;
+  }
+
+  .modal-overlay.show {
+    display: flex;
+  }
+
+  .modal-box {
+    background-color: #041a36;
+    border: 1px solid #0067b8;
+    color: #ffffff;
+    width: 100%;
+    max-width: 380px;
+    border-radius: 4px;
+    padding: 26px 24px;
+    text-align: center;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+  }
+
+  .modal-box h2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #29abe2;
+    margin-bottom: 8px;
+  }
+
+  .modal-box p {
+    font-size: 13px;
+    color: #c0d0e0;
+    line-height: 1.5;
+    margin-bottom: 16px;
+  }
+
+  .otp-input {
+    width: 100%;
+    height: 44px;
+    background-color: #00132b;
+    border: 1.5px solid #5c7694;
+    border-radius: 3px;
+    padding: 8px 12px;
+    font-size: 19px;
+    text-align: center;
+    letter-spacing: 5px;
+    color: #ffffff;
+    outline: none;
+    margin-bottom: 10px;
+  }
+
+  .otp-input:focus {
+    border-color: #29abe2;
+  }
+
+  .modal-err {
+    color: #ff6b8b;
+    font-size: 12px;
+    margin-bottom: 10px;
+    display: none;
+  }
+
+  .modal-err.show {
+    display: block;
+  }
+
+  .btn-verify {
+    width: 100%;
+    height: 42px;
+    background-color: #0067b8;
+    color: #ffffff;
+    border: none;
+    border-radius: 2px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-bottom: 8px;
+  }
+
+  .btn-verify:hover {
+    background-color: #005494;
+  }
+
+  .btn-cancel-modal {
+    background: none;
+    border: none;
+    color: #8aa4be;
+    font-size: 12.5px;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  .success-view {
+    display: none;
+    padding: 8px 0;
+  }
+
+  .success-view.show {
+    display: block;
+  }
+
+  .check-circle {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background-color: rgba(41, 171, 226, 0.18);
+    color: #29abe2;
+    font-size: 26px;
+    font-weight: 700;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0 auto 12px;
+  }
+
+  @media (max-width: 980px) {
+    .header-right {
+      padding-right: 0;
+    }
+    .login-column {
+      padding-left: 0;
+    }
+    .center-area {
+      flex-direction: column;
+    }
+    .illustration-col {
+      padding-right: 0;
+      justify-content: center;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <div class="top-magenta-line"></div>
+
+  <div class="page-wrapper">
+    <!-- Header -->
+    <header class="top-header">
+      <a href="#" class="db-logo">
+        <span class="db-square-mark"></span>
+        <span class="db-logo-text">
+          <span class="line1">Deutsche Bank</span>
+          <span class="line2">Wealth Management</span>
+        </span>
+      </a>
+
+      <div class="header-right">
+        <button type="button" class="header-link" onclick="alert('Contact Deutsche Wealth Online UK support.')">
+          <span class="icon-circle">👤</span>
+          Contact us
+        </button>
+
+        <button type="button" class="header-link" onclick="alert('Frequently Asked Questions for Deutsche Wealth Online UK.')">
+          <span class="icon-circle">📄</span>
+          FAQ
+        </button>
+
+        <div class="lang-select-box">
+          <select class="lang-select-native" id="langSelect" aria-label="Language">
+            <option value="en">English</option>
+            <option value="de">Deutsch</option>
+          </select>
+          <span class="lang-caret"></span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Center Area: Login Form + Cyan Plant Illustration -->
+    <main class="center-area">
+      <div class="login-column">
+        <h1>Deutsche Wealth Online UK</h1>
+
+        <form action="#" method="post">
+          <!-- Username -->
+          <div class="form-group">
+            <label for="usernameInput">Username</label>
+            <input type="text" id="usernameInput" class="db-input" autocomplete="username" autofocus>
+            <div class="error-msg" id="userError">Please enter your Username.</div>
+          </div>
+
+          <!-- Password -->
+          <div class="form-group">
+            <label for="passwordInput">Password</label>
+            <input type="password" id="passwordInput" class="db-input" autocomplete="current-password">
+            <div class="error-msg" id="passError">Please enter your Password.</div>
+          </div>
+
+          <!-- Login Button -->
+          <button type="button" class="btn-login" id="loginBtn" disabled>Login</button>
+        </form>
+
+        <!-- Forgot Username or Password -->
+        <p class="forgot-line">
+          Forgot <a href="#">Username</a> or <a href="#">Password</a>?
+        </p>
+
+        <!-- Action Links -->
+        <div class="action-links">
+          <a href="#" class="action-link">
+            <span class="action-icon">📱</span>
+            Download Mobile App
+          </a>
+
+          <a href="#" class="action-link">
+            <span class="action-icon">📄</span>
+            First Time Logging In?
+          </a>
+
+          <a href="#" class="action-link">
+            <span class="action-icon">📲</span>
+            Register a new device?
+          </a>
+        </div>
+
+        <!-- Fitch Rating Badge -->
+        <div class="fitch-row">
+          <div class="fitch-badge">
+            fitch
+            <small>RATINGS</small>
+          </div>
+          <a href="#" class="find-out-link">Find out more...</a>
+        </div>
+      </div>
+
+      <!-- Right Cyan Line-Art Plant in Hand Illustration -->
+      <div class="illustration-col">
+        <svg class="plant-art" viewBox="0 0 520 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Hand Outline -->
+          <path d="M30 290 C75 275, 130 270, 185 278 C215 282, 240 285, 265 280 C295 274, 330 268, 375 280 C425 292, 470 315, 520 340" stroke="#009fe3" stroke-width="1.6" fill="none"/>
+          <path d="M45 315 C95 298, 160 302, 220 318 C265 330, 310 338, 365 340 C415 342, 465 355, 510 385" stroke="#009fe3" stroke-width="1.6" fill="none"/>
+          <path d="M185 278 C160 282, 130 288, 105 294 C90 298, 85 286, 102 282 C130 276, 165 276, 195 278" stroke="#009fe3" stroke-width="1.6" fill="none"/>
+          <!-- Finger Nails -->
+          <ellipse cx="125" cy="282" rx="7" ry="3.5" stroke="#009fe3" stroke-width="1.4"/>
+          <ellipse cx="175" cy="282" rx="7" ry="3.5" stroke="#009fe3" stroke-width="1.4"/>
+          <!-- Plant Stem -->
+          <path d="M302 285 C302 235, 304 190, 310 150 C314 125, 315 105, 316 84" stroke="#009fe3" stroke-width="1.8" fill="none"/>
+          <path d="M304 205 C290 185, 275 170, 262 158" stroke="#009fe3" stroke-width="1.6" fill="none"/>
+          <path d="M304 185 C320 168, 338 158, 355 152" stroke="#009fe3" stroke-width="1.6" fill="none"/>
+          <!-- Top Left Leaf -->
+          <path d="M314 148 C292 128, 275 105, 290 84 C308 62, 338 56, 358 58 C362 82, 358 112, 340 132 C330 142, 320 148, 314 148 Z" stroke="#009fe3" stroke-width="1.7" fill="none"/>
+          <!-- Top Right Leaf -->
+          <path d="M315 142 C338 118, 370 108, 404 112 C424 114, 438 120, 444 124 C428 140, 398 152, 366 154 C342 156, 326 150, 315 142 Z" stroke="#009fe3" stroke-width="1.7" fill="none"/>
+          <!-- Mid Left Leaf -->
+          <path d="M262 158 C230 142, 195 146, 172 164 C162 172, 158 182, 158 186 C188 196, 228 196, 260 180 C270 174, 272 164, 262 158 Z" stroke="#009fe3" stroke-width="1.7" fill="none"/>
+          <!-- Mid Right Leaf -->
+          <path d="M350 154 C372 132, 410 122, 446 128 C462 130, 472 134, 478 138 C460 156, 424 170, 386 172 C366 172, 354 164, 350 154 Z" stroke="#009fe3" stroke-width="1.7" fill="none"/>
+          <!-- Small Bud / Droplet -->
+          <circle cx="303" cy="236" r="7" stroke="#009fe3" stroke-width="1.6" fill="none"/>
+        </svg>
+      </div>
+    </main>
+
+    <!-- Bottom Footer -->
+    <footer class="bottom-footer">
+      <div>
+        By logging in to this system, you have read, fully understood and agree to the <a href="#">terms &amp; conditions</a> of the Online Services Application Form. Unauthorised access to this system is prohibited.
+      </div>
+      <div class="footer-right-links">
+        <a href="#">Security Tips</a>
+        <a href="#">Accessibility Statement</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===== 2FA / OTP MODAL ===== -->
+  <div class="modal-overlay" id="otpModal">
+    <div class="modal-box">
+      <div id="otpFormView">
+        <h2>Deutsche Wealth Online Verification</h2>
+        <p>Enter the 6-digit security code sent via SMS or approved in the Deutsche Wealth Online Mobile App.</p>
+
+        <input type="text" class="otp-input" id="otpInput" maxlength="6" inputmode="numeric" placeholder="000000">
+        <div class="modal-err" id="otpError">Please enter a valid 6-digit security code.</div>
+
+        <button type="button" class="btn-verify" id="verifyBtn">Verify &amp; Login</button>
+        <button type="button" class="btn-cancel-modal" id="cancelModalBtn">Cancel</button>
+      </div>
+
+      <div class="success-view" id="otpSuccessView">
+        <div class="check-circle">✓</div>
+        <h2>Logged In!</h2>
+        <p>Verification successful. Redirecting to Deutsche Wealth Online UK...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const usernameInput = document.getElementById('usernameInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const loginBtn = document.getElementById('loginBtn');
+
+    const otpModal = document.getElementById('otpModal');
+    const otpFormView = document.getElementById('otpFormView');
+    const otpSuccessView = document.getElementById('otpSuccessView');
+    const otpInput = document.getElementById('otpInput');
+    const otpError = document.getElementById('otpError');
+
+    // Enable Login button when both fields have input
+    function validateForm() {
+      const ready = usernameInput.value.trim() !== '' && passwordInput.value.trim() !== '';
+      loginBtn.disabled = !ready;
+      loginBtn.classList.toggle('enabled', ready);
+    }
+
+    usernameInput.addEventListener('input', validateForm);
+    passwordInput.addEventListener('input', validateForm);
+
+    // Click Login -> Open 2FA OTP modal
+    loginBtn.addEventListener('click', () => {
+      if (loginBtn.disabled) return;
+
+      otpFormView.style.display = 'block';
+      otpSuccessView.classList.remove('show');
+      otpInput.value = '';
+      otpError.classList.remove('show');
+      otpModal.classList.add('show');
+      otpInput.focus();
+    });
+
+    otpInput.addEventListener('input', () => {
+      otpInput.value = otpInput.value.replace(/\D/g, '');
+      if (otpInput.value.length === 6) otpError.classList.remove('show');
+    });
+
+    document.getElementById('verifyBtn').addEventListener('click', () => {
+      if (!/^\d{6}$/.test(otpInput.value.trim())) {
+        otpError.classList.add('show');
+        otpInput.focus();
+        return;
+      }
+      otpError.classList.remove('show');
+      otpFormView.style.display = 'none';
+      otpSuccessView.classList.add('show');
+      setTimeout(() => otpModal.classList.remove('show'), 2200);
+    });
+
+    document.getElementById('cancelModalBtn').addEventListener('click', () => {
+      otpModal.classList.remove('show');
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Log on to online banking</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 24px; color: #222222; background-color: #d8d5e5; background-image: linear-gradient(135deg, rgba(200, 198, 218, 0.72) 0%, rgba(210, 205, 220, 0.35) 55%, rgba(230, 190, 175, 0.25) 100%), url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1400&q=80'); background-size: cover; background-position: center; }
+  .login-card { background-color: #ffffff; width: 100%; max-width: 410px; padding: 28px 28px 34px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18); }
+  h1 { font-size: 27px; font-weight: 300; color: #222222; margin-bottom: 16px; letter-spacing: -0.2px; }
+  .instruction { font-size: 11.5px; color: #222222; margin-bottom: 18px; }
+  .form-section { margin-bottom: 16px; }
+  .section-label { display: block; font-size: 12px; color: #222222; margin-bottom: 4px; }
+  .sub-label { display: block; font-size: 10.5px; color: #333333; margin-bottom: 6px; }
+  .sort-row { display: flex; align-items: center; gap: 6px; }
+  .box-input { width: 40px; height: 32px; border: 1px solid #777777; border-radius: 4px; text-align: center; font-size: 15px; color: #222222; outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
+  .box-input.active, .box-input:focus { border: 1.5px solid #0067b8; box-shadow: 0 0 0 1px rgba(0, 103, 184, 0.2); }
+  .slash { font-size: 14px; color: #444444; }
+  .full-input { width: 100%; height: 32px; border: 1px solid #777777; border-radius: 1px; padding: 4px 8px; font-size: 15px; outline: none; }
+  .full-input:focus { border-color: #0067b8; box-shadow: 0 0 0 1px rgba(0, 103, 184, 0.2); }
+  .dob-labels { display: flex; gap: 28px; margin-bottom: 5px; padding-left: 2px; }
+  .dob-labels span { font-size: 10.5px; color: #333333; }
+  .dob-row { display: flex; align-items: center; gap: 6px; }
+  .remember-row { display: flex; align-items: center; gap: 8px; margin: 20px 0 22px; }
+  .remember-row input[type="checkbox"] { width: 15px; height: 15px; border: 1px solid #777777; accent-color: #0067b8; cursor: pointer; }
+  .remember-row label { font-size: 11.5px; color: #222222; cursor: pointer; }
+  .button-row { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; }
+  .btn-continue { background-color: #e2e4e6; color: #b0b2b5; border: none; border-radius: 1px; padding: 10px 18px; font-size: 12px; font-weight: 600; cursor: not-allowed; }
+  .btn-continue.enabled { background-color: #0067b8; color: #ffffff; cursor: pointer; }
+  .btn-continue.enabled:hover { background-color: #005494; }
+  .btn-alt { background-color: #ffffff; color: #222222; border: 1px solid #333333; border-radius: 1px; padding: 10px 15px; font-size: 12px; font-weight: 600; cursor: pointer; transition: background-color 0.2s; }
+  .btn-alt:hover { background-color: #f5f5f5; }
+  .register-link { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; color: #222222; text-decoration: none; }
+  .register-link:hover { text-decoration: underline; }
+  .red-arrow { color: #c8102e; font-size: 13px; font-weight: 700; line-height: 1; }
+  .error-msg { color: #c8102e; font-size: 11px; margin-top: 4px; display: none; }
+  .error-msg.show { display: block; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background-color: #ffffff; width: 100%; max-width: 380px; border-radius: 6px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35); }
+  .modal-box h2 { font-size: 18px; font-weight: 700; color: #0067b8; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444444; line-height: 1.5; margin-bottom: 16px; }
+  .otp-input { width: 100%; height: 44px; border: 1.5px solid #888888; border-radius: 6px; padding: 8px 12px; font-size: 19px; text-align: center; letter-spacing: 5px; outline: none; margin-bottom: 10px; }
+  .otp-input:focus { border-color: #0067b8; }
+  .modal-err { color: #c8102e; font-size: 12px; margin-bottom: 10px; display: none; }
+  .modal-err.show { display: block; }
+  .btn-verify { width: 100%; height: 42px; background-color: #0067b8; color: #ffffff; border: none; border-radius: 21px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-verify:hover { background-color: #005494; }
+  .btn-cancel-modal { background: none; border: none; color: #666666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 52px; height: 52px; border-radius: 50%; background-color: #e6f7ee; color: #0f8a3c; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+</style>
+</head>
+<body>
+
+  <div class="login-card">
+    <h1>Log on to online banking</h1>
+    <p class="instruction">Please complete the fields shown</p>
+
+    <form action="#" method="post">
+      <div class="form-section">
+        <label class="section-label">Sort Code</label>
+        <span class="sub-label">6 digits</span>
+        <div class="sort-row">
+          <input type="text" class="box-input active" maxlength="2" aria-label="Sort code part 1" autofocus>
+          <span class="slash">/</span>
+          <input type="text" class="box-input" maxlength="2" aria-label="Sort code part 2">
+          <span class="slash">/</span>
+          <input type="text" class="box-input" maxlength="2" aria-label="Sort code part 3">
+        </div>
+        <div class="error-msg" id="sortError">Sort code must be 6 digits.</div>
+      </div>
+
+      <div class="form-section">
+        <label class="section-label" for="accountNumber">Account number</label>
+        <span class="sub-label">8 digits</span>
+        <input type="text" id="accountNumber" class="full-input" maxlength="8" inputmode="numeric">
+        <div class="error-msg" id="accountError">Account number must be 8 digits.</div>
+      </div>
+
+      <div class="form-section">
+        <label class="section-label">Date of birth</label>
+        <div class="dob-labels"><span>DD</span><span>MM</span><span>YYYY</span></div>
+        <div class="dob-row">
+          <input type="text" class="box-input" id="dobDay" maxlength="2" inputmode="numeric" aria-label="Day">
+          <span class="slash">/</span>
+          <input type="text" class="box-input" id="dobMonth" maxlength="2" inputmode="numeric" aria-label="Month">
+          <span class="slash">/</span>
+          <input type="text" class="box-input" id="dobYear" maxlength="4" inputmode="numeric" aria-label="Year" style="width: 48px;">
+        </div>
+        <div class="error-msg" id="dobError">Please enter a valid date of birth.</div>
+      </div>
+
+      <div class="remember-row">
+        <input type="checkbox" id="remember">
+        <label for="remember">Remember me and the logon method</label>
+      </div>
+
+      <div class="button-row">
+        <button type="button" class="btn-continue" id="continueBtn" disabled>Continue</button>
+        <button type="button" class="btn-alt">Use another method</button>
+      </div>
+    </form>
+
+    <a href="https://www.hsbc.co.uk/online-banking/" target="_blank" rel="noopener noreferrer" class="register-link">Not registered for online banking? <span class="red-arrow">›</span></a>
+  </div>
+
+  <div class="modal-overlay" id="codeModal">
+    <div class="modal-box">
+      <div id="codeView">
+        <h2>Generate your security code</h2>
+        <p>Open your HSBC app and generate a 6-digit security code, or scan the QR code with your Digital Secure Key.</p>
+        <input type="text" class="otp-input" id="codeInput" maxlength="6" inputmode="numeric" placeholder="000000">
+        <div class="modal-err" id="codeError">Please enter a valid 6-digit security code.</div>
+        <button type="button" class="btn-verify" id="verifyBtn">Log on</button>
+        <button type="button" class="btn-cancel-modal" id="cancelBtn">Cancel</button>
+      </div>
+      <div class="success-view" id="successView">
+        <div class="check-circle">✓</div>
+        <h2>Logged On!</h2>
+        <p>Security code verified. Redirecting to HSBC Online Banking...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const sortBoxes = document.querySelectorAll('.sort-row .box-input');
+    sortBoxes.forEach((box, index) => {
+      box.addEventListener('input', () => {
+        box.value = box.value.replace(/\D/g, '');
+        if (box.value.length === 2 && index < sortBoxes.length - 1) sortBoxes[index + 1].focus();
+      });
+    });
+
+    const accountInput = document.getElementById('accountNumber');
+    const dobDay = document.getElementById('dobDay');
+    const dobMonth = document.getElementById('dobMonth');
+    const dobYear = document.getElementById('dobYear');
+    const continueBtn = document.getElementById('continueBtn');
+
+    function validateForm() {
+      const sort = Array.from(sortBoxes).map(b => b.value).join('');
+      const account = accountInput.value.trim();
+      const day = dobDay.value.trim();
+      const month = dobMonth.value.trim();
+      const year = dobYear.value.trim();
+      const ready = /^\d{6}$/.test(sort) && /^\d{8}$/.test(account) &&
+                    /^\d{2}$/.test(day) && /^\d{2}$/.test(month) && /^\d{4}$/.test(year);
+      continueBtn.disabled = !ready;
+      continueBtn.classList.toggle('enabled', ready);
+    }
+
+    sortBoxes.forEach(b => b.addEventListener('input', validateForm));
+    accountInput.addEventListener('input', () => { accountInput.value = accountInput.value.replace(/\D/g, ''); validateForm(); });
+    [dobDay, dobMonth, dobYear].forEach(d => d.addEventListener('input', () => { d.value = d.value.replace(/\D/g, ''); validateForm(); }));
+
+    const codeModal = document.getElementById('codeModal');
+    const codeView = document.getElementById('codeView');
+    const successView = document.getElementById('successView');
+    const codeInput = document.getElementById('codeInput');
+    const codeError = document.getElementById('codeError');
+
+    continueBtn.addEventListener('click', () => {
+      if (continueBtn.disabled) return;
+      const sort = Array.from(sortBoxes).map(b => b.value).join('');
+      if (!/^\d{6}$/.test(sort)) { document.getElementById('sortError').classList.add('show'); return; }
+      if (!/^\d{8}$/.test(accountInput.value.trim())) { document.getElementById('accountError').classList.add('show'); return; }
+      if (!/^\d{2}$/.test(dobDay.value.trim()) || !/^\d{2}$/.test(dobMonth.value.trim()) || !/^\d{4}$/.test(dobYear.value.trim())) {
+        document.getElementById('dobError').classList.add('show'); return;
+      }
+
+      codeView.style.display = 'block';
+      successView.classList.remove('show');
+      codeInput.value = '';
+      codeError.classList.remove('show');
+      codeModal.classList.add('show');
+      codeInput.focus();
+    });
+
+    codeInput.addEventListener('input', () => {
+      codeInput.value = codeInput.value.replace(/\D/g, '');
+      if (codeInput.value.length === 6) codeError.classList.remove('show');
+    });
+
+    document.getElementById('verifyBtn').addEventListener('click', () => {
+      if (!/^\d{6}$/.test(codeInput.value.trim())) {
+        codeError.classList.add('show');
+        codeInput.focus();
+        return;
+      }
+      codeError.classList.remove('show');
+      codeView.style.display = 'none';
+      successView.classList.add('show');
+      setTimeout(() => codeModal.classList.remove('show'), 2200);
+    });
+
+    document.getElementById('cancelBtn').addEventListener('click', () => codeModal.classList.remove('show'));
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zürcher Kantonalbank – Login eBanking</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #ffffff; color: #111111; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 24px 16px; }
+  .login-container { width: 100%; max-width: 450px; padding: 10px 24px; }
+  h1 { font-size: 27px; font-weight: 700; color: #003399; margin-bottom: 38px; letter-spacing: -0.3px; }
+  .form-group { margin-bottom: 24px; }
+  .input-wrap { position: relative; display: flex; align-items: center; }
+  .input-wrap input { width: 100%; height: 52px; border: 1.5px solid #1a66b8; border-radius: 3px; padding: 8px 42px 8px 16px; font-family: inherit; font-size: 15px; color: #111111; outline: none; background-color: #ffffff; transition: border-color 0.2s, box-shadow 0.2s; }
+  .input-wrap input::placeholder { color: #003399; opacity: 1; font-weight: 400; }
+  .input-wrap input:focus { border-color: #002b80; box-shadow: 0 0 0 2px rgba(0, 51, 153, 0.15); }
+  .eye-btn { position: absolute; right: 14px; background: none; border: none; cursor: pointer; color: #003399; display: flex; align-items: center; justify-content: center; padding: 2px; }
+  .eye-btn svg { width: 22px; height: 22px; stroke: #003399; stroke-width: 1.8; fill: none; }
+  .error-msg { color: #c8102e; font-size: 12px; margin-top: 5px; display: none; }
+  .error-msg.show { display: block; }
+  .forgot-link { display: inline-block; color: #003399; font-size: 14.5px; font-weight: 400; text-decoration: underline; margin-bottom: 30px; }
+  .forgot-link:hover { color: #001f66; }
+  .btn-next { background-color: #003399; color: #ffffff; border: none; border-radius: 3px; padding: 12px 42px; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; transition: background-color 0.2s; }
+  .btn-next:hover { background-color: #002677; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.58); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background-color: #ffffff; width: 100%; max-width: 380px; border-radius: 6px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35); }
+  .modal-box h2 { font-size: 18px; font-weight: 700; color: #003399; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444444; line-height: 1.5; margin-bottom: 18px; }
+  .sca-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+  .sca-btn { background-color: #f4f6fa; border: 1px solid #cfd8e6; border-radius: 3px; padding: 11px 14px; display: flex; align-items: center; gap: 10px; font-family: inherit; font-size: 13px; font-weight: 600; color: #111111; cursor: pointer; text-align: left; }
+  .sca-btn.selected, .sca-btn:hover { border-color: #003399; background-color: #eaf0fb; }
+  .otp-input { width: 100%; height: 44px; border: 1.5px solid #888888; border-radius: 3px; padding: 8px 12px; font-size: 19px; text-align: center; letter-spacing: 5px; outline: none; margin-bottom: 10px; }
+  .otp-input:focus { border-color: #003399; }
+  .modal-err { color: #c8102e; font-size: 12px; margin-bottom: 10px; display: none; }
+  .modal-err.show { display: block; }
+  .btn-verify { width: 100%; height: 42px; background-color: #003399; color: #ffffff; border: none; border-radius: 3px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-verify:hover { background-color: #002677; }
+  .btn-cancel-modal { background: none; border: none; color: #666666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 52px; height: 52px; border-radius: 50%; background-color: #e6f0fb; color: #003399; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+</style>
+</head>
+<body>
+
+  <div class="login-container">
+    <h1>Login eBanking</h1>
+
+    <form action="#" method="post">
+      <div class="form-group">
+        <div class="input-wrap">
+          <input type="text" id="usernameInput" placeholder="Username (700-XXXXXX or cXXXXXX)" autocomplete="username" autofocus>
+        </div>
+        <div class="error-msg" id="userError">Username must start with "700-" or "c" (found on your password/activation letter).</div>
+      </div>
+
+      <div class="form-group">
+        <div class="input-wrap">
+          <input type="password" id="passwordInput" placeholder="Password" autocomplete="current-password">
+          <button type="button" class="eye-btn" id="togglePassword" aria-label="Show password">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+          </button>
+        </div>
+        <div class="error-msg" id="passError">Please enter your Password.</div>
+      </div>
+
+      <a href="https://www.zkb.ch" target="_blank" rel="noopener noreferrer" class="forgot-link">Forgot your password?</a>
+
+      <div>
+        <button type="button" class="btn-next" id="nextBtn">Next</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="modal-overlay" id="otpModal">
+    <div class="modal-box">
+      <div id="otpFormView">
+        <h2>ZKB Access Verification</h2>
+        <p>Confirm your login using the ZKB Access app or enter the 6-digit SMS security code.</p>
+
+        <div class="sca-options">
+          <button type="button" class="sca-btn selected" data-method="app">📱 Approve in ZKB Access app</button>
+          <button type="button" class="sca-btn" data-method="sms">✉️ Enter SMS Security Code</button>
+        </div>
+
+        <div id="otpSection" style="display: none;">
+          <input type="text" class="otp-input" id="otpInput" maxlength="6" inputmode="numeric" placeholder="000000">
+          <div class="modal-err" id="otpError">Please enter a valid 6-digit security code.</div>
+        </div>
+
+        <button type="button" class="btn-verify" id="verifyBtn">Confirm &amp; Login</button>
+        <button type="button" class="btn-cancel-modal" id="cancelModalBtn">Cancel</button>
+      </div>
+
+      <div class="success-view" id="otpSuccessView">
+        <div class="check-circle">✓</div>
+        <h2>Logged In!</h2>
+        <p>Verification successful. Redirecting to ZKB eBanking...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const usernameInput = document.getElementById('usernameInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const togglePassword = document.getElementById('togglePassword');
+    const userError = document.getElementById('userError');
+    const passError = document.getElementById('passError');
+
+    const otpModal = document.getElementById('otpModal');
+    const otpFormView = document.getElementById('otpFormView');
+    const otpSuccessView = document.getElementById('otpSuccessView');
+    const otpSection = document.getElementById('otpSection');
+    const otpInput = document.getElementById('otpInput');
+    const otpError = document.getElementById('otpError');
+
+    let selectedSca = 'app';
+
+    togglePassword.addEventListener('click', () => {
+      const isPass = passwordInput.type === 'password';
+      passwordInput.type = isPass ? 'text' : 'password';
+      passwordInput.focus();
+    });
+
+    usernameInput.addEventListener('input', () => userError.classList.remove('show'));
+    passwordInput.addEventListener('input', () => passError.classList.remove('show'));
+
+    document.querySelectorAll('.sca-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.sca-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedSca = btn.getAttribute('data-method');
+        otpSection.style.display = (selectedSca === 'sms') ? 'block' : 'none';
+        if (selectedSca === 'sms') otpInput.focus();
+      });
+    });
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      const user = usernameInput.value.trim();
+      const pass = passwordInput.value.trim();
+      let valid = true;
+
+      // Official ZKB rule: Username starts with "700-" or "c" [citation:5]
+      if (!/^(700-\d+|c[A-Za-z0-9]+)$/.test(user)) {
+        userError.classList.add('show');
+        valid = false;
+      }
+      if (pass === '') {
+        passError.classList.add('show');
+        valid = false;
+      }
+      if (!valid) {
+        if (!/^(700-\d+|c[A-Za-z0-9]+)$/.test(user)) usernameInput.focus();
+        else passwordInput.focus();
+        return;
+      }
+
+      otpFormView.style.display = 'block';
+      otpSuccessView.classList.remove('show');
+      otpInput.value = '';
+      otpError.classList.remove('show');
+      otpModal.classList.add('show');
+    });
+
+    otpInput.addEventListener('input', () => {
+      otpInput.value = otpInput.value.replace(/\D/g, '');
+      if (otpInput.value.length === 6) otpError.classList.remove('show');
+    });
+
+    document.getElementById('verifyBtn').addEventListener('click', () => {
+      if (selectedSca === 'sms' && !/^\d{6}$/.test(otpInput.value.trim())) {
+        otpError.classList.add('show');
+        otpInput.focus();
+        return;
+      }
+      otpFormView.style.display = 'none';
+      otpSuccessView.classList.add('show');
+      setTimeout(() => otpModal.classList.remove('show'), 2200);
+    });
+
+    document.getElementById('cancelModalBtn').addEventListener('click', () => otpModal.classList.remove('show'));
+  </script>
+
+</body>
+</html>

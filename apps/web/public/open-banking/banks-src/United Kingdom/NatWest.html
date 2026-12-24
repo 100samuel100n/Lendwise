@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login step 1 - Online Banking | NatWest</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Merriweather:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: #f2f0f5;
+    color: #2d1b4e;
+    min-height: 100vh;
+  }
+
+  /* Top Purple Header Banner */
+  .top-banner {
+    background-color: #4c1b6b;
+    color: #ffffff;
+    padding: 28px 48px 24px;
+  }
+
+  .top-banner h1 {
+    font-family: 'Merriweather', Georgia, serif;
+    font-size: 32px;
+    font-weight: 900;
+    letter-spacing: -0.3px;
+    margin-bottom: 6px;
+  }
+
+  .top-banner p {
+    font-size: 13.5px;
+    color: #e9e1f2;
+  }
+
+  /* Main Content Area */
+  .main-area {
+    padding: 44px 48px;
+  }
+
+  .login-card {
+    max-width: 760px;
+    background-color: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+  }
+
+  /* Tabs Navigation */
+  .tabs-row {
+    display: flex;
+    align-items: flex-end;
+    border-bottom: 1px solid #5a3b73;
+    padding: 0 16px;
+  }
+
+  .tab-btn {
+    background-color: #ffffff;
+    border: 1px solid #5a3b73;
+    border-bottom: none;
+    border-radius: 6px 6px 0 0;
+    padding: 12px 22px;
+    font-family: inherit;
+    font-size: 14px;
+    color: #2d1b4e;
+    cursor: pointer;
+    position: relative;
+    top: 1px;
+    transition: color 0.15s, font-weight 0.15s;
+  }
+
+  .tab-btn.active {
+    color: #4c1b6b;
+    font-weight: 600;
+    border-bottom: 2px solid #ffffff;
+    z-index: 2;
+  }
+
+  /* Card Body with 2-Column Layout */
+  .card-body {
+    display: flex;
+    gap: 36px;
+    padding: 28px 32px 36px;
+    align-items: flex-start;
+  }
+
+  /* Left Form Column */
+  .form-column {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .form-group {
+    margin-bottom: 14px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 14px;
+    color: #2d1b4e;
+    margin-bottom: 8px;
+  }
+
+  .form-group input {
+    width: 100%;
+    height: 40px;
+    border: 1px solid #555555;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 15px;
+    color: #222222;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .form-group input:focus {
+    border-color: #4c1b6b;
+    box-shadow: 0 0 0 2px rgba(76, 27, 107, 0.15);
+  }
+
+  .forgot-link {
+    display: inline-block;
+    color: #4c1b6b;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: underline;
+    margin-bottom: 16px;
+  }
+
+  .forgot-link:hover {
+    color: #36124e;
+  }
+
+  /* Remember Me */
+  .remember-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .remember-row input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid #333333;
+    border-radius: 3px;
+    accent-color: #4c1b6b;
+    cursor: pointer;
+  }
+
+  .remember-row label {
+    font-size: 14px;
+    color: #2d1b4e;
+    cursor: pointer;
+  }
+
+  /* What does this mean? Expandable link */
+  .explain-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: none;
+    border: none;
+    color: #4c1b6b;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+    margin-bottom: 18px;
+    padding: 0;
+  }
+
+  .explain-toggle .plus-sign {
+    text-decoration: none;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1;
+  }
+
+  .explain-content {
+    display: none;
+    background-color: #f7f3fa;
+    border-left: 3px solid #4c1b6b;
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #2d1b4e;
+    margin-bottom: 18px;
+    border-radius: 0 4px 4px 0;
+  }
+
+  .explain-content.show {
+    display: block;
+  }
+
+  /* Continue Button */
+  .btn-continue {
+    background-color: #4c1b6b;
+    color: #ffffff;
+    border: none;
+    border-radius: 24px;
+    padding: 12px 28px;
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    margin-bottom: 24px;
+    display: inline-block;
+  }
+
+  .btn-continue:hover {
+    background-color: #3a1452;
+  }
+
+  /* Bottom Sign Up prompt */
+  .signup-text {
+    font-size: 12.5px;
+    color: #2d1b4e;
+  }
+
+  .signup-text a {
+    color: #4c1b6b;
+    font-weight: 600;
+    text-decoration: underline;
+  }
+
+  .signup-text a:hover {
+    color: #36124e;
+  }
+
+  /* Right Info Callout Box */
+  .info-column {
+    width: 245px;
+    flex-shrink: 0;
+  }
+
+  .info-box {
+    background-color: #f5effa;
+    border-radius: 6px;
+    padding: 22px 20px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .grad-cap-icon {
+    width: 22px;
+    height: 22px;
+    color: #4c1b6b;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .info-text {
+    font-size: 13px;
+    line-height: 1.55;
+    color: #2d1b4e;
+  }
+
+  .info-text p {
+    margin-bottom: 14px;
+  }
+
+  .info-text p:last-child {
+    margin-bottom: 0;
+  }
+
+  .info-text a {
+    color: #4c1b6b;
+    font-weight: 600;
+    text-decoration: underline;
+  }
+
+  .info-text a:hover {
+    color: #36124e;
+  }
+
+  /* Error message */
+  .error-msg {
+    color: #c8102e;
+    font-size: 12px;
+    margin-top: 6px;
+    display: none;
+  }
+
+  .error-msg.show {
+    display: block;
+  }
+
+  /* Responsive */
+  @media (max-width: 720px) {
+    .card-body {
+      flex-direction: column;
+    }
+    .info-column {
+      width: 100%;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Top Purple Header -->
+  <header class="top-banner">
+    <h1>Login step 1 - Online Banking</h1>
+    <p>You can use your customer number or your 16-digit debit or credit card number to log in.</p>
+  </header>
+
+  <!-- Main Area -->
+  <main class="main-area">
+    <div class="login-card">
+      <!-- Tabs -->
+      <div class="tabs-row" role="tablist">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="customer">
+          Customer number
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="card">
+          Card number
+        </button>
+      </div>
+
+      <!-- Card Body -->
+      <div class="card-body">
+        <!-- Left Form Column -->
+        <div class="form-column">
+          <!-- Customer Number Panel -->
+          <div id="panel-customer">
+            <div class="form-group">
+              <label for="customerNumber">Customer number</label>
+              <input type="text" id="customerNumber" autocomplete="username">
+              <div class="error-msg" id="errorCustomer">Please enter your customer number</div>
+            </div>
+          </div>
+
+          <!-- Card Number Panel -->
+          <div id="panel-card" style="display: none;">
+            <div class="form-group">
+              <label for="cardNumber">Card number</label>
+              <input type="text" id="cardNumber" maxlength="16" inputmode="numeric" autocomplete="cc-number">
+              <div class="error-msg" id="errorCard">Please enter your 16-digit card number</div>
+            </div>
+          </div>
+
+          <!-- Shared Links & Controls -->
+          <a href="#" class="forgot-link">Forgotten your login details?</a>
+
+          <div class="remember-row">
+            <input type="checkbox" id="remember">
+            <label for="remember">Remember me</label>
+          </div>
+
+          <button type="button" class="explain-toggle" id="explainBtn">
+            <span class="plus-sign" id="plusSign">+</span>
+            <span>What does this mean?</span>
+          </button>
+
+          <div class="explain-content" id="explainContent">
+            Your customer number is your date of birth (DDMMYY) followed by your unique number (up to 4 digits). If you use a debit or credit card number instead, enter all 16 digits without spaces.
+          </div>
+
+          <button type="button" class="btn-continue" id="continueBtn">Continue</button>
+
+          <p class="signup-text">
+            Not Registered for Online Banking? <a href="#">Sign up here.</a>
+          </p>
+        </div>
+
+        <!-- Right Info Callout Column -->
+        <div class="info-column">
+          <div class="info-box">
+            <!-- Graduation Cap Icon -->
+            <svg class="grad-cap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 10L12 5 2 10l10 5 10-5z"></path>
+              <path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"></path>
+            </svg>
+
+            <!-- Dynamic Info Text -->
+            <div class="info-text" id="infoCustomer">
+              <p>Your customer number is your date of birth (DDMMYY), followed by your unique number (up to 4 digits).</p>
+              <p>Mortgage only customers can also use this to log in.</p>
+              <p>If you've forgotten your customer number, it's just as secure to log in <a href="#">using your debit or credit card number</a> if you have one.</p>
+              <p>Or you can <a href="#">re-register for Online Banking</a>.</p>
+            </div>
+
+            <div class="info-text" id="infoCard" style="display: none;">
+              <p>Enter the 16 digit card number on your debit or credit card.</p>
+              <p>If you've forgotten your customer number, you can enter your debit or credit card number - it's just as secure.</p>
+              <p>Please note, we'll never ask you for your full card details to log in.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const panelCustomer = document.getElementById('panel-customer');
+    const panelCard = document.getElementById('panel-card');
+    const infoCustomer = document.getElementById('infoCustomer');
+    const infoCard = document.getElementById('infoCard');
+
+    const customerInput = document.getElementById('customerNumber');
+    const cardInput = document.getElementById('cardNumber');
+    const errorCustomer = document.getElementById('errorCustomer');
+    const errorCard = document.getElementById('errorCard');
+
+    // Tab Switching
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.getAttribute('data-tab');
+
+        tabBtns.forEach(b => {
+          b.classList.remove('active');
+          b.setAttribute('aria-selected', 'false');
+        });
+        btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
+
+        if (tab === 'customer') {
+          panelCustomer.style.display = 'block';
+          panelCard.style.display = 'none';
+          infoCustomer.style.display = 'block';
+          infoCard.style.display = 'none';
+          customerInput.focus();
+        } else {
+          panelCustomer.style.display = 'none';
+          panelCard.style.display = 'block';
+          infoCustomer.style.display = 'none';
+          infoCard.style.display = 'block';
+          cardInput.focus();
+        }
+      });
+    });
+
+    // "What does this mean?" toggle
+    const explainBtn = document.getElementById('explainBtn');
+    const explainContent = document.getElementById('explainContent');
+    const plusSign = document.getElementById('plusSign');
+
+    explainBtn.addEventListener('click', () => {
+      const isOpen = explainContent.classList.toggle('show');
+      plusSign.textContent = isOpen ? '−' : '+';
+    });
+
+    // Continue Validation
+    const continueBtn = document.getElementById('continueBtn');
+
+    continueBtn.addEventListener('click', () => {
+      const isCustomerTab = document.querySelector('.tab-btn.active').getAttribute('data-tab') === 'customer';
+
+      if (isCustomerTab) {
+        if (customerInput.value.trim() === '') {
+          errorCustomer.classList.add('show');
+          customerInput.focus();
+          return;
+        }
+        errorCustomer.classList.remove('show');
+        // Proceed to Step 2 (Memorable information / Password)
+        alert('Proceeding to Step 2 with Customer Number: ' + customerInput.value.trim());
+      } else {
+        if (cardInput.value.trim().length < 16) {
+          errorCard.textContent = 'Please enter a valid 16-digit card number';
+          errorCard.classList.add('show');
+          cardInput.focus();
+          return;
+        }
+        errorCard.classList.remove('show');
+        alert('Proceeding to Step 2 with Card Number ending in ' + cardInput.value.slice(-4));
+      }
+    });
+
+    // Clear errors on input
+    customerInput.addEventListener('input', () => errorCustomer.classList.remove('show'));
+    cardInput.addEventListener('input', () => {
+      cardInput.value = cardInput.value.replace(/\D/g, '');
+      errorCard.classList.remove('show');
+    });
+  </script>
+
+</body>
+</html>

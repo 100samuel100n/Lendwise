@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>National Bank Sign In</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #fff; color: #111; min-height: 100vh; border-top: 4px solid #c8102e; display: flex; justify-content: center; padding: 10px 20px 40px; }
+  .container { width: 100%; max-width: 420px; }
+  .top-bar { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+  .lang-link { color: #0066b3; font-size: 14px; text-decoration: underline; }
+  .logo-header { display: flex; align-items: center; gap: 10px; margin-bottom: 44px; }
+  .logo-mark { width: 58px; height: 50px; flex-shrink: 0; }
+  .logo-text { font-size: 19px; font-weight: 800; color: #111; line-height: 1.08; }
+  h1 { font-size: 27px; font-weight: 700; margin-bottom: 26px; }
+  .form-group { margin-bottom: 18px; }
+  .form-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .input-wrapper { position: relative; display: flex; align-items: center; }
+  .input-wrapper input { width: 100%; height: 42px; border: 1px solid #b8b8b8; border-radius: 4px; padding: 8px 40px 8px 12px; font-size: 14.5px; outline: none; }
+  .input-wrapper input:focus { border-color: #0067b8; box-shadow: 0 0 0 2px rgba(0,103,184,0.15); }
+  .eye-btn { position: absolute; right: 10px; background: none; border: none; cursor: pointer; color: #0067b8; display: flex; }
+  .forgot-wrap { margin-top: -2px; margin-bottom: 20px; }
+  .forgot-link { color: #0067b8; font-size: 13px; text-decoration: underline; }
+  .remember-row { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; }
+  .remember-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: #0067b8; cursor: pointer; }
+  .remember-row label { font-size: 14px; cursor: pointer; }
+  .info-icon { width: 18px; height: 18px; border: 1.5px solid #222; border-radius: 50%; color: #222; font-size: 12px; font-weight: 600; display: inline-flex; justify-content: center; align-items: center; cursor: pointer; }
+  .btn-signin { width: 100%; height: 44px; background: #0067b8; color: #fff; border: none; border-radius: 22px; font-size: 14.5px; font-weight: 700; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; }
+  .btn-signin:hover { background: #00569c; }
+  .lock-white { width: 17px; height: 17px; }
+  .error-msg { color: #c8102e; font-size: 12px; margin-top: 5px; display: none; }
+  .error-msg.show { display: block; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background: #fff; width: 100%; max-width: 380px; border-radius: 8px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0,0,0,0.35); }
+  .modal-box h2 { font-size: 18px; font-weight: 700; color: #0067b8; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444; line-height: 1.5; margin-bottom: 16px; }
+  .otp-input { width: 100%; height: 44px; border: 1.5px solid #888; border-radius: 4px; padding: 8px 12px; font-size: 19px; text-align: center; letter-spacing: 5px; outline: none; margin-bottom: 10px; }
+  .btn-verify { width: 100%; height: 42px; background: #0067b8; color: #fff; border: none; border-radius: 21px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-cancel-modal { background: none; border: none; color: #666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 52px; height: 52px; border-radius: 50%; background: #e6f2fb; color: #0067b8; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar"><a href="https://www.nbc.ca/fr.html" target="_blank" rel="noopener noreferrer" class="lang-link">Français</a></div>
+
+    <div class="logo-header">
+      <svg class="logo-mark" viewBox="0 0 64 56"><polygon points="2,8 26,4 40,18 38,50 14,54 2,36" fill="#d71920"/><polygon points="34,6 58,2 64,22 56,48 38,50 32,28" fill="#d71920"/></svg>
+      <div class="logo-text">NATIONAL<br>BANK</div>
+    </div>
+
+    <h1>Good evening</h1>
+
+    <form action="#" method="post" novalidate>
+      <div class="form-group">
+        <label for="email">Email ID</label>
+        <div class="input-wrapper"><input type="email" id="email" placeholder="Enter your email ID" autocomplete="username" autofocus></div>
+        <div class="error-msg" id="emailError">Please enter your registered Email address.</div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="input-wrapper">
+          <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password">
+          <button type="button" class="eye-btn" id="togglePassword" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        </div>
+        <div class="error-msg" id="passError">Please enter your Password.</div>
+      </div>
+
+      <div class="forgot-wrap"><a href="https://www.nbc.ca/en/online-banking/help.html" target="_blank" rel="noopener noreferrer" class="forgot-link">Forgotten password?</a></div>
+
+      <div class="remember-row">
+        <input type="checkbox" id="remember">
+        <label for="remember">Remember my email ID</label>
+        <a href="https://www.nbc.ca/en/online-banking/help.html" target="_blank" rel="noopener noreferrer" class="info-icon" style="text-decoration:none;">i</a>
+      </div>
+
+      <button type="button" class="btn-signin" id="signInBtn">
+        <svg class="lock-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        Sign in
+      </button>
+    </form>
+  </div>
+
+  <div class="modal-overlay" id="otpModal">
+    <div class="modal-box">
+      <div id="otpFormView">
+        <h2>National Bank Verification</h2>
+        <p>Enter the 6-digit security code sent to your registered phone or email to complete sign in.</p>
+        <input type="text" class="otp-input" id="otpInput" maxlength="6" inputmode="numeric" placeholder="000000">
+        <div class="error-msg" id="otpError">Please enter a valid 6-digit code.</div>
+        <button type="button" class="btn-verify" id="verifyBtn">Verify &amp; Sign in</button>
+        <button type="button" class="btn-cancel-modal" id="cancelModalBtn">Cancel</button>
+      </div>
+      <div class="success-view" id="otpSuccessView"><div class="check-circle">✓</div><h2>Signed In!</h2><p>Verification successful. Redirecting to National Bank Online Banking...</p></div>
+    </div>
+  </div>
+
+  <script>
+    const email = document.getElementById('email');
+    const password = document.getElementById('password');
+    const remember = document.getElementById('remember');
+    const togglePassword = document.getElementById('togglePassword');
+    const emailError = document.getElementById('emailError');
+    const passError = document.getElementById('passError');
+    const otpModal = document.getElementById('otpModal');
+    const otpFormView = document.getElementById('otpFormView');
+    const otpSuccessView = document.getElementById('otpSuccessView');
+    const otpInput = document.getElementById('otpInput');
+    const otpError = document.getElementById('otpError');
+
+    const SAVED_KEY = 'nationalbank_remembered_email';
+    try {
+      const saved = localStorage.getItem(SAVED_KEY);
+      if (saved) { email.value = saved; remember.checked = true; }
+    } catch {}
+
+    togglePassword.addEventListener('click', () => { password.type = password.type === 'password' ? 'text' : 'password'; password.focus(); });
+    email.addEventListener('input', () => emailError.classList.remove('show'));
+    password.addEventListener('input', () => passError.classList.remove('show'));
+
+    // Email address is mandatory for National Bank online banking
+    function isValidEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+
+    document.getElementById('signInBtn').addEventListener('click', () => {
+      const em = email.value.trim();
+      const pass = password.value.trim();
+      let valid = true;
+      if (!isValidEmail(em)) { emailError.classList.add('show'); valid = false; }
+      if (pass === '') { passError.classList.add('show'); valid = false; }
+      if (!valid) { if (!isValidEmail(em)) email.focus(); else password.focus(); return; }
+
+      try {
+        if (remember.checked) localStorage.setItem(SAVED_KEY, em);
+        else localStorage.removeItem(SAVED_KEY);
+      } catch {}
+
+      otpFormView.style.display = 'block';
+      otpSuccessView.classList.remove('show');
+      otpInput.value = '';
+      otpError.classList.remove('show');
+      otpModal.classList.add('show');
+      otpInput.focus();
+    });
+
+    otpInput.addEventListener('input', () => { otpInput.value = otpInput.value.replace(/\D/g, ''); if (otpInput.value.length === 6) otpError.classList.remove('show'); });
+    document.getElementById('verifyBtn').addEventListener('click', () => {
+      if (!/^\d{6}$/.test(otpInput.value.trim())) { otpError.classList.add('show'); otpInput.focus(); return; }
+      otpError.classList.remove('show');
+      otpFormView.style.display = 'none';
+      otpSuccessView.classList.add('show');
+      setTimeout(() => otpModal.classList.remove('show'), 2200);
+    });
+    document.getElementById('cancelModalBtn').addEventListener('click', () => otpModal.classList.remove('show'));
+  </script>
+</body>
+</html>

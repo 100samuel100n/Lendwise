@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BBVA – Online Banking Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #f4f6f9; color: #111111; min-height: 100vh; display: flex; flex-direction: column; }
+  .top-nav { background-color: #ffffff; border-bottom: 1px solid #e6e9ef; padding: 14px 24px; }
+  .nav-inner { max-width: 920px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+  .bbva-logo { font-size: 24px; font-weight: 700; color: #072146; text-decoration: none; letter-spacing: -0.8px; }
+  .nav-links { display: flex; align-items: center; gap: 14px; font-size: 11.5px; font-weight: 600; color: #072146; }
+  .nav-links a { color: #072146; text-decoration: none; }
+  .nav-links a:hover { text-decoration: underline; }
+  .nav-divider { color: #cbd5e1; }
+  .main-area { flex: 1; width: 100%; max-width: 920px; margin: 0 auto; padding: 12px 24px 50px; }
+  .secure-tag { display: flex; align-items: center; gap: 6px; font-size: 10.5px; color: #555555; margin-bottom: 12px; }
+  .secure-tag svg { width: 13px; height: 13px; stroke: #072146; stroke-width: 2; fill: none; }
+  .content-grid { display: flex; gap: 24px; align-items: flex-start; }
+  .left-col { width: 275px; flex-shrink: 0; }
+  .login-card { background-color: #ffffff; border-radius: 10px; padding: 18px 16px 20px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04); margin-bottom: 14px; }
+  .login-card h1 { font-family: 'Merriweather', Georgia, serif; font-size: 19px; font-weight: 900; color: #072146; line-height: 1.3; margin-bottom: 14px; }
+  .input-group { position: relative; margin-bottom: 8px; }
+  .input-group input { width: 100%; height: 38px; border: 1px solid #62728a; border-radius: 5px; padding: 6px 34px 6px 10px; font-family: inherit; font-size: 12.5px; color: #111111; outline: none; background-color: #ffffff; }
+  .input-group input::placeholder { color: #62728a; }
+  .input-group input:focus { border-color: #1973e8; box-shadow: 0 0 0 2px rgba(25, 115, 232, 0.15); }
+  .field-hint { font-size: 10px; color: #4a5a70; margin-bottom: 12px; padding-left: 2px; }
+  .eye-btn { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: #072146; display: flex; align-items: center; justify-content: center; padding: 2px; }
+  .eye-btn svg { width: 17px; height: 17px; }
+  .error-msg { color: #c8102e; font-size: 11px; margin-bottom: 8px; display: none; }
+  .error-msg.show { display: block; }
+  .actions-row { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+  .btn-signin { background-color: #072146; color: #ffffff; border: none; border-radius: 4px; padding: 8px 24px; font-family: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer; transition: background-color 0.2s; }
+  .btn-signin:hover { background-color: #0c3570; }
+  .forgot-link { color: #072146; font-size: 11px; font-weight: 600; text-decoration: none; }
+  .forgot-link:hover { text-decoration: underline; }
+  .short-line { width: 22px; border: none; border-top: 1px solid #cbd5e1; margin-bottom: 12px; }
+  .extra-links { display: flex; flex-direction: column; gap: 9px; }
+  .extra-links a { color: #072146; font-size: 11px; font-weight: 600; text-decoration: none; }
+  .extra-links a:hover { text-decoration: underline; }
+  .alert-card { background-color: #ffffff; width: 182px; border-radius: 10px; padding: 14px 14px 12px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04); }
+  .shield-icon { width: 54px; height: 54px; margin-bottom: 12px; }
+  .alert-card h2 { font-family: 'Merriweather', Georgia, serif; font-size: 14px; font-weight: 900; color: #072146; line-height: 1.3; margin-bottom: 10px; }
+  .alert-card p { font-size: 9.5px; line-height: 1.45; color: #333333; margin-bottom: 14px; }
+  .btn-more-info { width: 100%; background-color: #f4f6f9; color: #072146; border: none; border-radius: 4px; padding: 7px 0; font-family: inherit; font-size: 10.5px; font-weight: 600; cursor: pointer; transition: background-color 0.15s; }
+  .btn-more-info:hover { background-color: #e6ebf2; }
+  .footer { background-color: #072146; color: #ffffff; padding: 26px 24px 20px; margin: 0 8px 8px; border-radius: 10px; }
+  .footer-inner { max-width: 920px; margin: 0 auto; }
+  .footer-logo { font-size: 24px; font-weight: 700; color: #ffffff; letter-spacing: -0.8px; margin-bottom: 14px; display: block; text-decoration: none; }
+  .footer-links { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-bottom: 18px; }
+  .footer-links a { color: #8ab4f8; font-size: 10.5px; font-weight: 600; text-decoration: none; }
+  .footer-links a:hover { text-decoration: underline; }
+  .footer-bottom { display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: #d0dcec; }
+  .creating-opportunities { color: #1de9b6; font-weight: 600; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background-color: #ffffff; width: 100%; max-width: 370px; border-radius: 10px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35); }
+  .modal-box h2 { font-family: 'Merriweather', Georgia, serif; font-size: 18px; font-weight: 900; color: #072146; margin-bottom: 8px; }
+  .modal-box p { font-size: 12.5px; color: #444444; line-height: 1.5; margin-bottom: 16px; }
+  .otp-input { width: 100%; height: 44px; border: 1.5px solid #62728a; border-radius: 6px; padding: 8px 12px; font-size: 19px; text-align: center; letter-spacing: 5px; outline: none; margin-bottom: 10px; }
+  .otp-input:focus { border-color: #1973e8; }
+  .modal-err { color: #c8102e; font-size: 12px; margin-bottom: 10px; display: none; }
+  .modal-err.show { display: block; }
+  .btn-verify { width: 100%; height: 42px; background-color: #072146; color: #ffffff; border: none; border-radius: 5px; font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-verify:hover { background-color: #0c3570; }
+  .btn-cancel-modal { background: none; border: none; color: #666666; font-size: 12px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 52px; height: 52px; border-radius: 50%; background-color: #e6f7ee; color: #0f8a3c; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+  @media (max-width: 640px) { .content-grid { flex-direction: column; } .left-col, .alert-card { width: 100%; } }
+</style>
+</head>
+<body>
+
+  <header class="top-nav">
+    <div class="nav-inner">
+      <a href="https://www.bbva.es" target="_blank" rel="noopener noreferrer" class="bbva-logo">BBVA</a>
+      <div class="nav-links">
+        <a href="https://www.bbva.es" target="_blank" rel="noopener noreferrer">Access to online banking</a>
+        <span class="nav-divider">|</span>
+        <a href="https://www.bbva.es" target="_blank" rel="noopener noreferrer">Go to BBVA.es</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-area">
+    <div class="secure-tag">
+      <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+        <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+      </svg>
+      <span>You are in a BBVA secure environment</span>
+    </div>
+
+    <div class="content-grid">
+      <div class="left-col">
+        <div class="login-card">
+          <h1>Hello, enter your username and password</h1>
+
+          <div class="input-group">
+            <input type="text" id="userInput" placeholder="User (DNI/NIF/NIE/Passport)" autocomplete="username" autofocus>
+          </div>
+          <div class="field-hint">DNI/NIF/NIE/passport with uppercase letter, no spaces or hyphens</div>
+
+          <div class="input-group">
+            <input type="password" id="passwordInput" placeholder="Login password (max 6 chars)" maxlength="6" autocomplete="current-password">
+            <button type="button" class="eye-btn" id="togglePassword" aria-label="Show password">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+          <div class="error-msg" id="userError">Username must be your DNI/NIF/NIE/passport with uppercase letter, no spaces or hyphens.</div>
+          <div class="error-msg" id="passError">Password must be max 6 characters, letters and numbers only, no symbols or spaces.</div>
+        </div>
+
+        <div class="actions-row">
+          <button type="button" class="btn-signin" id="signInBtn">Sign in</button>
+          <a href="https://www.bbva.es" target="_blank" rel="noopener noreferrer" class="forgot-link">Forgot your access key?</a>
+        </div>
+
+        <hr class="short-line">
+
+        <div class="extra-links">
+          <a href="https://www.bbva.es" target="_blank" rel="noopener noreferrer">Are you a client but don't have an online user? Create your access key</a>
+          <a href="https://www.bbva.es" target="_blank" rel="noopener noreferrer">Not a client? Become a client</a>
+          <a href="https://www.bbva.es" target="_blank" rel="noopener noreferrer">Discover the advantages of online banking</a>
+        </div>
+      </div>
+
+      <aside class="alert-card">
+        <svg class="shield-icon" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+          <path d="M32 6 L54 14 V32 C54 46 42 56 32 60 C22 56 10 46 10 32 V14 Z" fill="#2b8cff"/>
+          <path d="M32 6 L10 14 V32 C10 46 22 56 32 60 Z" fill="#1973e8"/>
+          <circle cx="46" cy="46" r="11" fill="#ffd600" stroke="#ffffff" stroke-width="2.5"/>
+          <rect x="44.8" y="40" width="2.4" height="7.5" rx="1" fill="#072146"/>
+          <circle cx="46" cy="50" r="1.4" fill="#072146"/>
+        </svg>
+        <h2>Alert: Fake SMS messages asking you to call a phone number</h2>
+        <p>If you receive an SMS alerting you of a high-value transfer that you are not making, delete it! Do not call the indicated number, do not perform any transaction, and do not give out your passwords.</p>
+        <button type="button" class="btn-more-info" onclick="alert('Security Alert: BBVA will never ask you to call a phone number via SMS or share your passwords.')">More information</button>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <a href="https://www.bbva.es" target="_blank" rel="noopener noreferrer" class="footer-logo">BBVA</a>
+      <div class="footer-links">
+        <a href="https://www.bbva.es" target="_blank" rel="noopener noreferrer">Legal notice</a>
+        <a href="https://www.bbva.es" target="_blank" rel="noopener noreferrer">Cookies</a>
+        <a href="https://www.bbva.es" target="_blank" rel="noopener noreferrer">Personal data</a>
+        <a href="https://www.bbva.es" target="_blank" rel="noopener noreferrer">Statutory reports</a>
+        <a href="https://www.bbva.es" target="_blank" rel="noopener noreferrer">Payment services</a>
+        <a href="https://www.bbva.es" target="_blank" rel="noopener noreferrer">Fees</a>
+        <a href="https://www.bbva.es" target="_blank" rel="noopener noreferrer">Bulletin board</a>
+        <a href="https://www.bbva.es" target="_blank" rel="noopener noreferrer">Responsible business</a>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Banco Bilbao Vizcaya Argentaria, S.A.</span>
+        <span class="creating-opportunities">Creating Opportunities</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="modal-overlay" id="otpModal">
+    <div class="modal-box">
+      <div id="otpFormView">
+        <h2>Security Verification</h2>
+        <p id="otpDesc">Enter the 6-digit verification code sent to your mobile phone to complete your sign in.</p>
+
+        <input type="text" class="otp-input" id="otpInput" maxlength="6" inputmode="numeric" placeholder="000000">
+        <div class="modal-err" id="otpError">Please enter a valid 6-digit code.</div>
+
+        <button type="button" class="btn-verify" id="verifyOtpBtn">Verify &amp; Sign In</button>
+        <button type="button" class="btn-cancel-modal" id="cancelOtpBtn">Cancel</button>
+      </div>
+
+      <div class="success-view" id="otpSuccessView">
+        <div class="check-circle">✓</div>
+        <h2>Signed In!</h2>
+        <p>Verification successful. Redirecting to your BBVA Online Banking account...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const userInput = document.getElementById('userInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const togglePassword = document.getElementById('togglePassword');
+    const userError = document.getElementById('userError');
+    const passError = document.getElementById('passError');
+
+    const otpModal = document.getElementById('otpModal');
+    const otpFormView = document.getElementById('otpFormView');
+    const otpSuccessView = document.getElementById('otpSuccessView');
+    const otpInput = document.getElementById('otpInput');
+    const otpError = document.getElementById('otpError');
+    const otpDesc = document.getElementById('otpDesc');
+
+    togglePassword.addEventListener('click', () => {
+      const isPass = passwordInput.type === 'password';
+      passwordInput.type = isPass ? 'text' : 'password';
+      passwordInput.focus();
+    });
+
+    userInput.addEventListener('input', () => userError.classList.remove('show'));
+    passwordInput.addEventListener('input', () => passError.classList.remove('show'));
+
+    document.getElementById('signInBtn').addEventListener('click', () => {
+      const user = userInput.value.trim();
+      const pass = passwordInput.value.trim();
+      let valid = true;
+
+      // Official BBVA rule: Username is DNI/NIF/NIE/passport with uppercase letter, no spaces or hyphens [citation:3]
+      if (!/^[A-Z0-9]+$/.test(user)) {
+        userError.classList.add('show');
+        valid = false;
+      }
+
+      // Official BBVA rule: Password max 6 characters, letters and numbers only, no symbols or spaces [citation:3]
+      if (pass.length < 1 || pass.length > 6 || !/^[A-Za-z0-9]+$/.test(pass)) {
+        passError.classList.add('show');
+        valid = false;
+      }
+
+      if (!valid) {
+        if (!/^[A-Z0-9]+$/.test(user)) userInput.focus();
+        else passwordInput.focus();
+        return;
+      }
+
+      userError.classList.remove('show');
+      passError.classList.remove('show');
+
+      otpDesc.textContent = `We've sent a 6-digit verification code to confirm sign in for user ${user}.`;
+      otpFormView.style.display = 'block';
+      otpSuccessView.classList.remove('show');
+      otpInput.value = '';
+      otpError.classList.remove('show');
+      otpModal.classList.add('show');
+      otpInput.focus();
+    });
+
+    otpInput.addEventListener('input', () => {
+      otpInput.value = otpInput.value.replace(/\D/g, '');
+      if (otpInput.value.length === 6) otpError.classList.remove('show');
+    });
+
+    document.getElementById('verifyOtpBtn').addEventListener('click', () => {
+      if (!/^\d{6}$/.test(otpInput.value.trim())) {
+        otpError.classList.add('show');
+        otpInput.focus();
+        return;
+      }
+      otpError.classList.remove('show');
+      otpFormView.style.display = 'none';
+      otpSuccessView.classList.add('show');
+      setTimeout(() => otpModal.classList.remove('show'), 2200);
+    });
+
+    document.getElementById('cancelOtpBtn').addEventListener('click', () => {
+      otpModal.classList.remove('show');
+    });
+  </script>
+
+</body>
+</html>

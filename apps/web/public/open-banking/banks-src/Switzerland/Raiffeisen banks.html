@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Raiffeisen – E-Banking Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #ffffff; color: #111111; min-height: 100vh; display: flex; flex-direction: column; }
+  .top-red-line { height: 3px; background-color: #c8102e; width: 100%; }
+  .page-container { flex: 1; width: 100%; max-width: 1080px; margin: 0 auto; padding: 20px 24px 24px; display: flex; flex-direction: column; justify-content: space-between; }
+  .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 36px; }
+  .raiffeisen-logo { font-size: 26px; font-weight: 800; color: #d6001c; letter-spacing: 0.4px; text-decoration: none; }
+  .lang-switch { display: flex; gap: 6px; }
+  .lang-btn { background: none; border: 1px solid #d6001c; color: #d6001c; font-family: inherit; font-size: 11.5px; font-weight: 700; padding: 3px 8px; border-radius: 3px; cursor: pointer; }
+  .lang-btn.active { background-color: #d6001c; color: #ffffff; }
+  .login-section { width: 100%; max-width: 480px; margin: 0 auto 80px; }
+  .login-section h1 { font-size: 26px; font-weight: 700; color: #111111; margin-bottom: 32px; letter-spacing: -0.3px; }
+  .form-group { margin-bottom: 26px; }
+  .form-group label { display: block; font-size: 12.5px; font-weight: 400; color: #444444; margin-bottom: 8px; }
+  .underline-input { width: 100%; height: 38px; border: none; border-bottom: 1.5px solid #111111; padding: 4px 0; font-family: inherit; font-size: 16px; color: #111111; outline: none; background-color: transparent; transition: border-color 0.2s; }
+  .underline-input:focus { border-bottom: 2px solid #d6001c; }
+  .password-wrap { border-bottom: 1px solid #e0e0e0; padding-bottom: 4px; }
+  .password-wrap .underline-input { border-bottom: none; padding-bottom: 0; }
+  .password-wrap:focus-within { border-bottom: 2px solid #d6001c; }
+  .error-msg { color: #c8102e; font-size: 12px; margin-top: 5px; display: none; }
+  .error-msg.show { display: block; }
+  .btn-next { background-color: #1a1a1a; color: #ffffff; border: none; border-radius: 2px; padding: 11px 32px; font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; margin-bottom: 20px; transition: background-color 0.2s; }
+  .btn-next:hover { background-color: #333333; }
+  .forgot-link { display: inline-block; color: #555555; font-size: 13px; text-decoration: underline; }
+  .forgot-link:hover { color: #d6001c; }
+  .bottom-links { display: flex; justify-content: space-between; align-items: center; padding-top: 20px; font-size: 13px; }
+  .bottom-links a { color: #555555; text-decoration: underline; }
+  .bottom-links a:hover { color: #d6001c; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background-color: #ffffff; width: 100%; max-width: 400px; border-radius: 4px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35); }
+  .modal-box h2 { font-size: 18px; font-weight: 700; color: #111111; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444444; line-height: 1.5; margin-bottom: 16px; }
+  .phototan-matrix { width: 170px; height: 170px; margin: 0 auto 16px; border: 1px solid #dcdcdc; padding: 10px; background-color: #ffffff; position: relative; }
+  .phototan-matrix svg { width: 100%; height: 100%; display: block; }
+  .phototan-matrix.scanning::after { content: ''; position: absolute; left: 8px; right: 8px; height: 3px; background: linear-gradient(90deg, transparent, #d6001c, #ff4d4d, #d6001c, transparent); animation: scanLaser 1.2s ease-in-out infinite; }
+  @keyframes scanLaser { 0% { top: 10px; } 50% { top: 160px; } 100% { top: 10px; } }
+  .tan-input { width: 100%; height: 44px; border: 1.5px solid #888888; border-radius: 2px; padding: 8px 12px; font-size: 19px; text-align: center; letter-spacing: 5px; outline: none; margin-bottom: 10px; }
+  .tan-input:focus { border-color: #111111; }
+  .modal-err { color: #c8102e; font-size: 12px; margin-bottom: 10px; display: none; }
+  .modal-err.show { display: block; }
+  .btn-verify { width: 100%; height: 42px; background-color: #1a1a1a; color: #ffffff; border: none; border-radius: 2px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-verify:hover { background-color: #333333; }
+  .btn-cancel-modal { background: none; border: none; color: #666666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 52px; height: 52px; border-radius: 50%; background-color: #fce6e8; color: #d6001c; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+  @media (max-width: 560px) { .page-container { padding: 16px; } .bottom-links { flex-direction: column; gap: 12px; align-items: flex-start; } }
+</style>
+</head>
+<body>
+
+  <div class="top-red-line"></div>
+
+  <div class="page-container">
+    <header class="top-header">
+      <a href="https://www.raiffeisen.ch" target="_blank" rel="noopener noreferrer" class="raiffeisen-logo">RAIFFEISEN</a>
+      <div class="lang-switch">
+        <button type="button" class="lang-btn active" data-lang="de">DE</button>
+        <button type="button" class="lang-btn" data-lang="fr">FR</button>
+        <button type="button" class="lang-btn" data-lang="it">IT</button>
+      </div>
+    </header>
+
+    <main class="login-section">
+      <h1 id="loginHeading">Login für E-Banking</h1>
+
+      <form action="#" method="post">
+        <div class="form-group">
+          <label for="contractInput" id="labelContract">Vertragsnummer</label>
+          <input type="text" id="contractInput" class="underline-input" placeholder="z.B. 24933-1033" autocomplete="username" autofocus>
+          <div class="error-msg" id="contractError">Bitte geben Sie Ihre Vertragsnummer ein (Format: 12345-6789).</div>
+        </div>
+
+        <div class="form-group">
+          <label for="passwordInput" id="labelPassword">Persönliches Passwort</label>
+          <div class="password-wrap">
+            <input type="password" id="passwordInput" class="underline-input" autocomplete="current-password">
+          </div>
+          <div class="error-msg" id="passwordError">Bitte geben Sie Ihr persönliches Passwort ein.</div>
+        </div>
+
+        <button type="button" class="btn-next" id="nextBtn">Weiter</button>
+      </form>
+
+      <a href="https://www.raiffeisen.ch" target="_blank" rel="noopener noreferrer" class="forgot-link" id="forgotLink">Passwort vergessen?</a>
+    </main>
+
+    <footer class="bottom-links">
+      <a href="https://www.raiffeisen.ch" target="_blank" rel="noopener noreferrer" id="activateDeviceLink">Neues Gerät für PhotoTAN aktivieren</a>
+      <a href="https://www.raiffeisen.ch" target="_blank" rel="noopener noreferrer" id="helpContactLink">Hilfe und Kontakt</a>
+    </footer>
+  </div>
+
+  <div class="modal-overlay" id="tanModal">
+    <div class="modal-box">
+      <div id="tanFormView">
+        <h2 id="tanHeading">PhotoTAN-Bestätigung</h2>
+        <p id="tanDesc">Scannen Sie die Grafik mit Ihrer PhotoTAN-App oder Ihrem PhotoTAN-Lesegerät und geben Sie den 8-stelligen TAN-Code ein.</p>
+
+        <div class="phototan-matrix" id="tanMatrix" title="Click to simulate scanning with PhotoTAN app">
+          <svg viewBox="0 0 24 24" shape-rendering="crispEdges">
+            <rect x="0" y="0" width="24" height="24" fill="#ffffff"/>
+            <path fill="#111111" d="M2,2 h4 v2 h-4 z M8,2 h2 v4 h-2 z M12,2 h4 v2 h-4 z M18,2 h4 v2 h-4 z M2,6 h2 v4 h-2 z M6,7 h4 v2 h-4 z M12,6 h2 v4 h-2 z M16,7 h3 v3 h-3 z M21,6 h1 v5 h-1 z M2,12 h5 v2 h-5 z M9,11 h3 v3 h-3 z M14,12 h4 v2 h-4 z M19,12 h3 v3 h-3 z M2,16 h3 v3 h-3 z M7,15 h2 v5 h-2 z M11,16 h4 v2 h-4 z M17,16 h2 v4 h-2 z M21,17 h1 v4 h-1 z M2,21 h6 v1 h-6 z M10,20 h3 v2 h-3 z M15,19 h3 v3 h-3 z M20,21 h2 v1 h-2 z"/>
+          </svg>
+        </div>
+
+        <input type="text" class="tan-input" id="tanInput" maxlength="8" inputmode="numeric" placeholder="00000000">
+        <div class="modal-err" id="tanError">Bitte geben Sie einen gültigen TAN-Code ein.</div>
+
+        <button type="button" class="btn-verify" id="verifyTanBtn">TAN Bestätigen</button>
+        <button type="button" class="btn-cancel-modal" id="cancelTanBtn">Abbrechen</button>
+      </div>
+
+      <div class="success-view" id="tanSuccessView">
+        <div class="check-circle">✓</div>
+        <h2 id="successHeading">Angemeldet!</h2>
+        <p id="successDesc">PhotoTAN erfolgreich bestätigt. Weiterleitung zum E-Banking...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const i18n = {
+      de: {
+        heading: 'Login für E-Banking', labelContract: 'Vertragsnummer', labelPassword: 'Persönliches Passwort',
+        nextBtn: 'Weiter', forgot: 'Passwort vergessen?',
+        activateDevice: 'Neues Gerät für PhotoTAN aktivieren', helpContact: 'Hilfe und Kontakt',
+        contractErr: 'Bitte geben Sie Ihre Vertragsnummer ein (Format: 12345-6789).',
+        passwordErr: 'Bitte geben Sie Ihr persönliches Passwort ein.',
+        tanHeading: 'PhotoTAN-Bestätigung',
+        tanDesc: 'Scannen Sie die Grafik mit Ihrer PhotoTAN-App oder Ihrem PhotoTAN-Lesegerät und geben Sie den 8-stelligen TAN-Code ein.',
+        tanErr: 'Bitte geben Sie einen gültigen TAN-Code ein.',
+        verifyBtn: 'TAN Bestätigen', cancelBtn: 'Abbrechen',
+        successHeading: 'Angemeldet!', successDesc: 'PhotoTAN erfolgreich bestätigt. Weiterleitung zum E-Banking...'
+      },
+      fr: {
+        heading: 'Login pour e-banking', labelContract: 'Numéro de contrat', labelPassword: 'Mot de passe personnel',
+        nextBtn: 'Suivant', forgot: 'Mot de passe oublié?',
+        activateDevice: 'Activer un nouvel appareil pour PhotoTAN', helpContact: 'Aide et contact',
+        contractErr: 'Veuillez saisir votre numéro de contrat (format: 12345-6789).',
+        passwordErr: 'Veuillez saisir votre mot de passe personnel.',
+        tanHeading: 'Confirmation PhotoTAN',
+        tanDesc: 'Scannez le graphique avec votre application PhotoTAN et saisissez le code TAN à 8 chiffres.',
+        tanErr: 'Veuillez saisir un code TAN valide.',
+        verifyBtn: 'Confirmer TAN', cancelBtn: 'Annuler',
+        successHeading: 'Connecté!', successDesc: 'PhotoTAN confirmé. Redirection vers l\'e-banking...'
+      },
+      it: {
+        heading: 'Login per e-banking', labelContract: 'Numero di contratto', labelPassword: 'Parola chiave personale',
+        nextBtn: 'Avanti', forgot: 'Password dimenticata?',
+        activateDevice: 'Attivare nuovo dispositivo per PhotoTAN', helpContact: 'Aiuto e contatto',
+        contractErr: 'Inserisci il tuo numero di contratto (formato: 12345-6789).',
+        passwordErr: 'Inserisci la tua parola chiave personale.',
+        tanHeading: 'Conferma PhotoTAN',
+        tanDesc: 'Scansiona la grafica con la tua app PhotoTAN e inserisci il codice TAN di 8 cifre.',
+        tanErr: 'Inserisci un codice TAN valido.',
+        verifyBtn: 'Conferma TAN', cancelBtn: 'Annulla',
+        successHeading: 'Accesso eseguito!', successDesc: 'PhotoTAN confermato. Reindirizzamento all\'e-banking...'
+      }
+    };
+
+    let currentLang = 'de';
+
+    function setLang(lang) {
+      currentLang = lang;
+      const t = i18n[lang];
+      document.getElementById('loginHeading').textContent = t.heading;
+      document.getElementById('labelContract').textContent = t.labelContract;
+      document.getElementById('labelPassword').textContent = t.labelPassword;
+      document.getElementById('nextBtn').textContent = t.nextBtn;
+      document.getElementById('forgotLink').textContent = t.forgot;
+      document.getElementById('activateDeviceLink').textContent = t.activateDevice;
+      document.getElementById('helpContactLink').textContent = t.helpContact;
+      document.getElementById('contractError').textContent = t.contractErr;
+      document.getElementById('passwordError').textContent = t.passwordErr;
+      document.getElementById('tanHeading').textContent = t.tanHeading;
+      document.getElementById('tanDesc').textContent = t.tanDesc;
+      document.getElementById('tanError').textContent = t.tanErr;
+      document.getElementById('verifyTanBtn').textContent = t.verifyBtn;
+      document.getElementById('cancelTanBtn').textContent = t.cancelBtn;
+      document.getElementById('successHeading').textContent = t.successHeading;
+      document.getElementById('successDesc').textContent = t.successDesc;
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-lang') === lang));
+    }
+
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => setLang(btn.getAttribute('data-lang')));
+    });
+
+    setLang('de');
+
+    const contractInput = document.getElementById('contractInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const contractError = document.getElementById('contractError');
+    const passwordError = document.getElementById('passwordError');
+
+    const tanModal = document.getElementById('tanModal');
+    const tanFormView = document.getElementById('tanFormView');
+    const tanSuccessView = document.getElementById('tanSuccessView');
+    const tanMatrix = document.getElementById('tanMatrix');
+    const tanInput = document.getElementById('tanInput');
+    const tanError = document.getElementById('tanError');
+
+    contractInput.addEventListener('input', () => contractError.classList.remove('show'));
+    passwordInput.addEventListener('input', () => passwordError.classList.remove('show'));
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      const contract = contractInput.value.trim();
+      const pass = passwordInput.value.trim();
+      let valid = true;
+
+      // Official Raiffeisen contract number format: 5 digits - 4 digits (e.g. 24933-1033) 
+      if (!/^\d{5}-\d{4}$/.test(contract)) {
+        contractError.classList.add('show');
+        valid = false;
+      }
+      if (pass === '') {
+        passwordError.classList.add('show');
+        valid = false;
+      }
+      if (!valid) {
+        if (!/^\d{5}-\d{4}$/.test(contract)) contractInput.focus();
+        else passwordInput.focus();
+        return;
+      }
+
+      tanFormView.style.display = 'block';
+      tanSuccessView.classList.remove('show');
+      tanInput.value = '';
+      tanError.classList.remove('show');
+      tanModal.classList.add('show');
+      tanInput.focus();
+    });
+
+    tanMatrix.addEventListener('click', () => {
+      tanMatrix.classList.add('scanning');
+      setTimeout(() => { tanMatrix.classList.remove('scanning'); tanInput.focus(); }, 1200);
+    });
+
+    tanInput.addEventListener('input', () => {
+      tanInput.value = tanInput.value.replace(/\D/g, '');
+      if (tanInput.value.length >= 6) tanError.classList.remove('show');
+    });
+
+    document.getElementById('verifyTanBtn').addEventListener('click', () => {
+      if (!/^\d{6,8}$/.test(tanInput.value.trim())) {
+        tanError.classList.add('show');
+        tanInput.focus();
+        return;
+      }
+      tanError.classList.remove('show');
+      tanFormView.style.display = 'none';
+      tanSuccessView.classList.add('show');
+      setTimeout(() => tanModal.classList.remove('show'), 2200);
+    });
+
+    document.getElementById('cancelTanBtn').addEventListener('click', () => tanModal.classList.remove('show'));
+  </script>
+
+</body>
+</html>

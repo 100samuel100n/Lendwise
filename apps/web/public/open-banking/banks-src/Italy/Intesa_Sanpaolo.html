@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Intesa Sanpaolo – Access Your Online Bank</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #333333; color: #ffffff; min-height: 100vh; display: flex; flex-direction: column; }
+  .main-container { flex: 1; max-width: 1140px; width: 100%; margin: 0 auto; padding: 28px 32px 40px; display: flex; justify-content: space-between; align-items: flex-start; }
+  .login-section { width: 72%; max-width: 760px; }
+  .access-badge { display: inline-flex; align-items: center; gap: 10px; border: 1px solid #aaaaaa; border-bottom: 4px solid #43b02a; border-radius: 4px; padding: 12px 16px; margin-bottom: 34px; font-size: 15.5px; font-weight: 400; letter-spacing: 0.4px; color: #ffffff; text-transform: uppercase; }
+  .access-badge svg { width: 20px; height: 20px; stroke: #ffffff; stroke-width: 1.8; fill: none; }
+  .form-row { display: flex; align-items: center; gap: 18px; margin-bottom: 14px; flex-wrap: wrap; }
+  .input-field { width: 256px; height: 46px; background-color: #ffffff; border: none; border-radius: 2px; padding: 8px 14px; font-family: inherit; font-size: 14.5px; font-style: italic; color: #222222; outline: none; }
+  .input-field::placeholder { color: #666666; font-style: italic; }
+  .input-field:focus { box-shadow: 0 0 0 2px #43b02a; }
+  .btn-enter { width: 145px; height: 46px; background-color: #3c6e24; color: #cccccc; border: none; border-radius: 2px; font-family: inherit; font-size: 14px; font-weight: 600; letter-spacing: 0.5px; cursor: pointer; }
+  .btn-enter.enabled { background-color: #43b02a; color: #ffffff; }
+  .help-links-row { display: flex; justify-content: flex-end; gap: 28px; padding-right: 172px; flex-wrap: wrap; }
+  .help-links-row a { color: #ffffff; font-size: 13px; font-weight: 600; text-decoration: underline; }
+  .security-sidebar { width: 26%; max-width: 260px; border-left: 1px solid #777777; padding-left: 40px; padding-top: 14px; }
+  .security-header { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 400; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 18px; }
+  .security-header svg { width: 22px; height: 22px; stroke: #cccccc; stroke-width: 1.6; fill: none; }
+  .security-sidebar p { font-size: 13.5px; line-height: 1.45; color: #f0f0f0; margin-bottom: 12px; }
+  .security-sidebar a { color: #ffffff; font-size: 13.5px; font-weight: 600; text-decoration: underline; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background-color: #ffffff; color: #222222; width: 100%; max-width: 380px; border-radius: 8px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45); }
+  .modal-box h2 { font-size: 18px; font-weight: 700; color: #2f5b1e; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444444; line-height: 1.5; margin-bottom: 16px; }
+  .otp-input { width: 100%; height: 44px; border: 1.5px solid #888888; border-radius: 4px; padding: 8px 12px; font-size: 19px; text-align: center; letter-spacing: 5px; outline: none; margin-bottom: 10px; }
+  .modal-err { color: #c8102e; font-size: 12px; margin-bottom: 10px; display: none; }
+  .modal-err.show { display: block; }
+  .btn-verify { width: 100%; height: 42px; background-color: #43b02a; color: #ffffff; border: none; border-radius: 4px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-cancel-modal { background: none; border: none; color: #666666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 52px; height: 52px; border-radius: 50%; background-color: #e6f7ee; color: #2f7a1e; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+  .bottom-strip { height: 6px; background: linear-gradient(90deg, #43b02a 0%, #43b02a 35%, #222222 35%, #222222 100%); }
+  @media (max-width: 860px) { .main-container { flex-direction: column; gap: 36px; } .login-section, .security-sidebar { width: 100%; max-width: 100%; } .security-sidebar { border-left: none; border-top: 1px solid #777777; padding-left: 0; padding-top: 24px; } .help-links-row { justify-content: flex-start; padding-right: 0; } }
+</style>
+</head>
+<body>
+  <main class="main-container">
+    <section class="login-section">
+      <div class="access-badge">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+        <span>ACCESS YOUR ONLINE BANK</span>
+      </div>
+      <form action="#" method="post" novalidate>
+        <div class="form-row">
+          <input type="text" class="input-field" id="titularInput" placeholder="Codice Titolare" autocomplete="username">
+          <input type="password" class="input-field" id="pinInput" maxlength="5" inputmode="numeric" placeholder="PIN (5 cifre)" autocomplete="current-password">
+          <button type="button" class="btn-enter" id="enterBtn">ENTRA</button>
+        </div>
+        <div class="error-msg" id="formError" style="color:#ffb3c1; font-size:12px; margin-bottom:10px; display:none;">Inserisci Codice Titolare e PIN (5 cifre).</div>
+        <div class="help-links-row">
+          <a href="https://www.intesasanpaolo.com/" target="_blank" rel="noopener noreferrer">Hai dimenticato il PIN?</a>
+          <a href="https://www.intesasanpaolo.com/" target="_blank" rel="noopener noreferrer">Hai dimenticato il Codice Titolare?</a>
+          <a href="https://www.intesasanpaolo.com/" target="_blank" rel="noopener noreferrer">Primo accesso?</a>
+        </div>
+      </form>
+    </section>
+    <aside class="security-sidebar">
+      <div class="security-header">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+        <span>SAFETY</span>
+      </div>
+      <p>Help us increase your security: find out how to protect yourself from online scams.</p>
+      <a href="https://www.intesasanpaolo.com/" target="_blank" rel="noopener noreferrer">Find out how to do it</a>
+    </aside>
+  </main>
+  <div class="bottom-strip"></div>
+
+  <div class="modal-overlay" id="otpModal">
+    <div class="modal-box">
+      <div id="otpFormView">
+        <h2>Security Verification</h2>
+        <p>Enter the 6-digit O-Key code generated by your Intesa Sanpaolo Mobile App or received via SMS.</p>
+        <input type="text" class="otp-input" id="otpInput" maxlength="6" inputmode="numeric" placeholder="000000">
+        <div class="modal-err" id="otpError">Please enter a valid 6-digit O-Key code.</div>
+        <button type="button" class="btn-verify" id="verifyOtpBtn">Confirm &amp; Enter</button>
+        <button type="button" class="btn-cancel-modal" id="cancelOtpBtn">Cancel</button>
+      </div>
+      <div class="success-view" id="otpSuccessView">
+        <div class="check-circle">✓</div>
+        <h2>Access Granted</h2>
+        <p>Authentication successful. Redirecting to your Intesa Sanpaolo Online Banking...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const titularInput = document.getElementById('titularInput');
+    const pinInput = document.getElementById('pinInput');
+    const enterBtn = document.getElementById('enterBtn');
+    const formError = document.getElementById('formError');
+    const otpModal = document.getElementById('otpModal');
+    const otpFormView = document.getElementById('otpFormView');
+    const otpSuccessView = document.getElementById('otpSuccessView');
+    const otpInput = document.getElementById('otpInput');
+    const otpError = document.getElementById('otpError');
+
+    function checkButtonState() {
+      const ready = titularInput.value.trim() !== '' && pinInput.value.length === 5;
+      enterBtn.classList.toggle('enabled', ready);
+      formError.style.display = 'none';
+    }
+    titularInput.addEventListener('input', checkButtonState);
+    pinInput.addEventListener('input', () => { pinInput.value = pinInput.value.replace(/\D/g, '').slice(0, 5); checkButtonState(); });
+
+    enterBtn.addEventListener('click', () => {
+      const code = titularInput.value.trim();
+      const pin = pinInput.value.trim();
+      if (code === '' || pin.length !== 5) {
+        formError.style.display = 'block';
+        if (code === '') titularInput.focus(); else pinInput.focus();
+        return;
+      }
+      formError.style.display = 'none';
+      otpFormView.style.display = 'block';
+      otpSuccessView.classList.remove('show');
+      otpInput.value = '';
+      otpError.classList.remove('show');
+      otpModal.classList.add('show');
+      otpInput.focus();
+    });
+
+    otpInput.addEventListener('input', () => { otpInput.value = otpInput.value.replace(/\D/g, '').slice(0, 6); if (otpInput.value.length === 6) otpError.classList.remove('show'); });
+
+    document.getElementById('verifyOtpBtn').addEventListener('click', () => {
+      if (!/^\d{6}$/.test(otpInput.value.trim())) { otpError.classList.add('show'); otpInput.focus(); return; }
+      otpError.classList.remove('show');
+      otpFormView.style.display = 'none';
+      otpSuccessView.classList.add('show');
+      setTimeout(() => otpModal.classList.remove('show'), 2200);
+    });
+
+    document.getElementById('cancelOtpBtn').addEventListener('click', () => otpModal.classList.remove('show'));
+  </script>
+</body>
+</html>

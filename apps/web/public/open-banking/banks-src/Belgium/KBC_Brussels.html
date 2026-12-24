@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KBC Brussels – Online Banking Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #fff; color: #1a1a1a; min-height: 100vh; position: relative; overflow-x: hidden; }
+  .top-strip { height: 3px; background: #c8105e; width: 100%; position: relative; z-index: 10; }
+  .kbc-corner-logo { position: fixed; top: 16px; left: 18px; z-index: 20; display: flex; flex-direction: column; align-items: center; color: #fff; text-decoration: none; text-shadow: 0 1px 3px rgba(0,0,0,0.45); line-height: 1; }
+  .kbc-corner-logo .kbc-mark { font-size: 15px; font-weight: 800; }
+  .kbc-corner-logo .brussels { font-size: 9px; font-weight: 600; margin-top: 1px; }
+  .inside-nav { position: fixed; top: 14px; right: 28px; z-index: 20; display: none; align-items: center; gap: 24px; font-size: 13px; font-weight: 600; color: #1a1a1a; }
+  .inside-nav.show { display: flex; }
+  .nav-item { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: #1a1a1a; }
+  .nav-item:hover { color: #0073c6; }
+  .landing-screen { min-height: calc(100vh - 3px); background-image: linear-gradient(rgba(210,225,240,0.35), rgba(210,225,240,0.25)), url('https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=1600&q=80'); background-size: cover; background-position: center; display: flex; flex-direction: column; align-items: center; padding: 54px 20px 30px; }
+  .landing-screen.hidden { display: none; }
+  .landing-title { font-size: 31px; font-weight: 700; color: #003a70; text-align: center; margin-bottom: 10px; }
+  .landing-subtitle { font-size: 18px; color: #444; margin-bottom: 34px; }
+  .app-cards-row { display: flex; gap: 24px; margin-bottom: 28px; }
+  .app-tile { width: 190px; height: 196px; background: #fff; border-radius: 6px; border: 1px solid transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 18px 14px; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+  .app-tile.active { border: 1.5px dotted #0073c6; }
+  .app-tile svg { width: 66px; height: 66px; stroke: #009fe3; stroke-width: 3; fill: none; margin-bottom: 14px; }
+  .app-tile span { font-size: 15.5px; font-weight: 600; color: #0073c6; text-align: center; line-height: 1.3; }
+  .landing-help-box { background: rgba(245,246,248,0.92); padding: 46px 56px; text-align: center; font-size: 18px; color: #222; line-height: 1.5; max-width: 520px; }
+  .landing-help-box a { color: #0073c6; text-decoration: underline; }
+  .language-screen { display: none; min-height: calc(100vh - 3px); background-image: linear-gradient(rgba(255,255,255,0.12), rgba(255,255,255,0.12)), url('https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1600&q=80'); background-size: cover; background-position: center; justify-content: center; align-items: center; padding: 40px 20px; }
+  .language-screen.active { display: flex; }
+  .language-grid { display: grid; grid-template-columns: repeat(2, 250px); gap: 26px; }
+  .lang-card { background: #fff; height: 128px; border-radius: 6px; display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer; box-shadow: 0 6px 24px rgba(0,0,0,0.12); border: 2px solid transparent; }
+  .lang-card.active { border-color: #0073c6; }
+  .lang-card h3 { font-size: 17px; font-weight: 600; color: #003a70; margin-bottom: 5px; }
+  .lang-card p { font-size: 12px; color: #333; }
+  .inside-screen { display: none; min-height: calc(100vh - 3px); grid-template-columns: 34% 66%; }
+  .inside-screen.active { display: grid; }
+  .left-photo-pane { background-image: url('https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=900&q=80'); background-size: cover; background-position: center; }
+  .right-content-pane { background: #fff; padding: 110px 70px 50px 54px; display: flex; flex-direction: column; }
+  .step-header { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
+  .back-arrow-btn { background: none; border: none; cursor: pointer; color: #009fe3; font-size: 24px; padding: 4px; }
+  .step-header h1 { font-size: 30px; font-weight: 700; color: #003a70; }
+  .hc-desc { font-size: 14.5px; color: #333; line-height: 1.55; margin-bottom: 22px; max-width: 540px; }
+  .hc-toggle-row { display: flex; align-items: center; gap: 18px; padding-bottom: 26px; border-bottom: 1px solid #e2e8f0; margin-bottom: 28px; }
+  .switch { position: relative; display: inline-block; width: 46px; height: 24px; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; cursor: pointer; inset: 0; background: #eef2f6; border-radius: 24px; border: 1px solid #cfd8e3; transition: 0.2s; }
+  .slider::before { content: ''; position: absolute; width: 20px; height: 20px; left: 2px; top: 1px; background: #fff; border: 1.5px solid #9fb3c8; border-radius: 50%; transition: 0.2s; }
+  .switch input:checked + .slider { background: #0073c6; border-color: #0073c6; }
+  .switch input:checked + .slider::before { transform: translateX(21px); border-color: #fff; }
+  .hc-toggle-label { font-size: 14.5px; font-weight: 700; color: #003a70; }
+  .cookies-text { font-size: 14.5px; color: #333; line-height: 1.55; margin-bottom: 34px; max-width: 520px; }
+  .cookies-text a { color: #0073c6; text-decoration: underline; }
+  .btn-row-right { display: flex; justify-content: flex-end; max-width: 520px; }
+  .btn-primary-pill { background: #009fe3; color: #fff; border: none; border-radius: 24px; padding: 11px 34px; font-family: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; }
+  .device-options { display: flex; flex-direction: column; gap: 18px; max-width: 590px; margin-bottom: 36px; }
+  .device-card { background: #fff; border: 1px solid #eef1f5; border-radius: 10px; padding: 18px 24px; display: flex; align-items: center; gap: 20px; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
+  .device-card span { font-size: 15px; color: #1a1a1a; font-weight: 500; }
+  .helper-links { display: flex; flex-direction: column; gap: 14px; }
+  .helper-links a { color: #0073c6; font-size: 13px; text-decoration: underline; width: fit-content; }
+  .auth-tabs { display: inline-flex; border: 1px solid #cfd8e3; border-radius: 6px; overflow: hidden; margin-bottom: 32px; width: fit-content; }
+  .auth-tab { background: #fff; border: none; border-right: 1px solid #cfd8e3; padding: 10px 26px; font-family: inherit; font-size: 14px; font-weight: 600; color: #1a1a1a; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+  .auth-tab.active { background: #e6f4fc; color: #003a70; }
+  .auth-panel { display: none; max-width: 590px; }
+  .auth-panel.active { display: block; }
+  .itsme-steps { display: flex; flex-direction: column; gap: 16px; margin-bottom: 28px; }
+  .itsme-step { display: flex; align-items: baseline; gap: 18px; font-size: 14.5px; color: #1a1a1a; }
+  .step-num { font-size: 16px; font-weight: 700; color: #003a70; padding-right: 16px; border-right: 1px solid #cfd8e3; min-width: 48px; }
+  .save-choice-row { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; }
+  .save-choice-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: #0073c6; cursor: pointer; }
+  .save-choice-row label { font-size: 13.5px; color: #333; cursor: pointer; }
+  .itsme-action-row { display: flex; justify-content: flex-end; margin-bottom: 22px; }
+  .itsme-footer-link { color: #0073c6; font-size: 13px; text-decoration: underline; }
+  .manual-step { display: flex; gap: 22px; margin-bottom: 24px; }
+  .manual-step-num { font-size: 16px; font-weight: 700; color: #003a70; padding-right: 16px; border-right: 1px solid #cfd8e3; min-width: 48px; height: fit-content; }
+  .manual-step-body { flex: 1; font-size: 13.5px; color: #1a1a1a; }
+  .manual-step-body .step-title { font-size: 14.5px; font-weight: 600; color: #003a70; margin-bottom: 10px; }
+  .card-number-input { width: 200px; height: 38px; border: 1px solid #009fe3; border-radius: 5px; padding: 6px 10px; font-size: 14px; outline: none; margin-bottom: 10px; display: block; }
+  .manual-save-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; margin-bottom: 14px; }
+  .manual-instruction-rows { display: grid; grid-template-columns: 1fr auto; row-gap: 14px; column-gap: 20px; align-items: center; font-size: 13px; max-width: 440px; }
+  .badge-blue { background: #009fe3; color: #fff; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 4px; }
+  .badge-green { background: #7ed321; color: #fff; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 4px; }
+  .manual-bottom-row { display: flex; align-items: center; gap: 36px; margin-top: 12px; }
+  .login-code-input { width: 180px; height: 38px; border: 1px solid #009fe3; border-radius: 5px; padding: 6px 10px; font-size: 14px; outline: none; }
+  .btn-login-disabled { background: #f0f6fc; color: #8aa4be; border: none; border-radius: 20px; padding: 10px 28px; font-family: inherit; font-size: 13.5px; font-weight: 600; cursor: not-allowed; }
+  .btn-login-disabled.enabled { background: #009fe3; color: #fff; cursor: pointer; }
+  body.high-contrast { background: #000; }
+  body.high-contrast .right-content-pane { background: #000; color: #ffff00; }
+  body.high-contrast .step-header h1, body.high-contrast .step-title, body.high-contrast .step-num, body.high-contrast .manual-step-num, body.high-contrast .manual-step-body, body.high-contrast .itsme-step, body.high-contrast .hc-desc, body.high-contrast .cookies-text { color: #ffff00; }
+  body.high-contrast .auth-tab { background: #111; color: #ffff00; border-color: #ffff00; }
+  body.high-contrast .auth-tab.active { background: #ffff00; color: #000; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background: #fff; width: 100%; max-width: 370px; border-radius: 12px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0,0,0,0.35); }
+  .modal-box h2 { font-size: 18px; font-weight: 700; color: #003a70; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444; line-height: 1.5; margin-bottom: 16px; }
+  .modal-input { width: 100%; height: 42px; border: 1px solid #888; border-radius: 6px; padding: 8px 12px; font-size: 15px; margin-bottom: 10px; outline: none; }
+  .modal-err { color: #c8102e; font-size: 12px; margin-bottom: 10px; display: none; }
+  .modal-err.show { display: block; }
+  .btn-modal { width: 100%; height: 42px; background: #009fe3; color: #fff; border: none; border-radius: 21px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-cancel { background: none; border: none; color: #666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; }
+  .success-view.show { display: block; }
+  .check-circle { width: 50px; height: 50px; border-radius: 50%; background: #e6f7ee; color: #0f8a3c; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+</style>
+</head>
+<body>
+  <div class="top-strip"></div>
+  <a href="https://www.kbcbrussels.be/" target="_blank" rel="noopener noreferrer" class="kbc-corner-logo" style="text-decoration:none;">
+    <span class="kbc-mark">KBC</span><span class="brussels">Brussels</span>
+  </a>
+
+  <nav class="inside-nav" id="insideNav">
+    <a href="https://www.kbcbrussels.be/en/apps.html" target="_blank" rel="noopener noreferrer" class="nav-item">Apps</a>
+    <a href="https://www.kbcbrussels.be/en/" target="_blank" rel="noopener noreferrer" class="nav-item">Menu</a>
+    <a href="https://www.kbcbrussels.be/en/help.html" target="_blank" rel="noopener noreferrer" class="nav-item">Help</a>
+  </nav>
+
+  <section class="landing-screen" id="landingScreen">
+    <h1 class="landing-title">Bank and insure with us on your computer</h1>
+    <p class="landing-subtitle">Choose the app you want to log in on</p>
+    <div class="app-cards-row">
+      <div class="app-tile active" id="tileTouch"><svg viewBox="0 0 64 64"><path d="M26 34 V14 a4 4 0 0 1 8 0 v14"/><path d="M34 26 a4 4 0 0 1 8 0 v10"/><path d="M42 30 a4 4 0 0 1 8 0 v14 c0 10-6 16-16 16 H26 c-6 0-10-4-12-10 l-4-10 a3.5 3.5 0 0 1 6-3 l4 5"/></svg><span>KBC Brussels Touch</span></div>
+      <div class="app-tile" id="tileBusiness"><svg viewBox="0 0 64 64"><rect x="8" y="12" width="48" height="34" rx="4"/><circle cx="36" cy="29" r="9"/><line x1="28" y1="29" x2="44" y2="29"/><line x1="44" y1="37" x2="52" y2="45"/></svg><span>KBC Brussels<br>Business Dashboard</span></div>
+    </div>
+    <div class="landing-help-box">If you're having problems with one of our online banking services, <a href="https://www.kbcbrussels.be/en/help.html" target="_blank" rel="noopener noreferrer">we're here to help</a></div>
+  </section>
+
+  <section class="language-screen" id="languageScreen">
+    <div class="language-grid">
+      <div class="lang-card" data-lang="nl"><h3>Nederlands</h3><p>Kies uw taal</p></div>
+      <div class="lang-card" data-lang="fr"><h3>Français</h3><p>Choisissez votre langue</p></div>
+      <div class="lang-card" data-lang="en"><h3>English</h3><p>Choose your language</p></div>
+      <div class="lang-card" data-lang="de"><h3>Deutsch</h3><p>Wählen Sie Ihre Sprache</p></div>
+    </div>
+  </section>
+
+  <section class="inside-screen" id="insideScreen">
+    <div class="left-photo-pane"></div>
+    <div class="right-content-pane">
+      <div class="sub-step" id="stepHighContrast">
+        <div class="step-header"><button type="button" class="back-arrow-btn" onclick="showStep('stepDevices')">←</button><h1>High contrast</h1></div>
+        <p class="hc-desc">Do you want KBC Brussels Touch in high contrast so you can easier read the screens? Activate it here. You can modify this later in "more information" or your settings.</p>
+        <div class="hc-toggle-row"><label class="switch"><input type="checkbox" id="hcToggle"><span class="slider"></span></label><span class="hc-toggle-label">High contrast</span></div>
+        <p class="cookies-text">By continuing, you agree to the use of cookies. More information? Or prefer not to accept cookies? <a href="https://www.kbcbrussels.be/en/cookie-policy.html" target="_blank" rel="noopener noreferrer">Click here</a></p>
+        <div class="btn-row-right"><button type="button" class="btn-primary-pill" onclick="showStep('stepDevices')">Next</button></div>
+      </div>
+
+      <div class="sub-step" id="stepDevices" style="display:none;">
+        <div class="step-header"><button type="button" class="back-arrow-btn" onclick="showStep('stepHighContrast')">←</button><h1>Choose how you want to log in</h1></div>
+        <div class="device-options">
+          <div class="device-card" id="deviceItsme"><svg width="44" height="44" viewBox="0 0 100 100"><path d="M50 4 C72 4, 92 14, 94 34 C96 54, 86 78, 66 90 C46 102, 18 96, 10 76 C2 56, 8 24, 26 12 C34 6, 42 4, 50 4 Z" fill="#ff4b00"/><text x="50" y="45" text-anchor="middle" fill="#fff" font-weight="800" font-size="24">its</text><text x="50" y="70" text-anchor="middle" fill="#fff" font-weight="800" font-size="24">me</text></svg><span>itsme app</span></div>
+          <div class="device-card" id="deviceCardReader"><svg width="44" height="44" viewBox="0 0 64 64" fill="none" stroke="#009fe3" stroke-width="2.5"><rect x="14" y="6" width="36" height="52" rx="5"/><rect x="20" y="12" width="24" height="10" fill="#e6f4fc"/></svg><span>KBC Brussels Card reader + KBC Brussels card</span></div>
+        </div>
+        <div class="helper-links">
+          <a href="https://www.kbcbrussels.be/en/card-reader.html" target="_blank" rel="noopener noreferrer">I don't have a card reader</a>
+          <a href="https://www.kbcbrussels.be/en/debit-card.html" target="_blank" rel="noopener noreferrer">I don't have a KBC Brussels debit card</a>
+        </div>
+      </div>
+
+      <div class="sub-step" id="stepAuth" style="display:none;">
+        <div class="step-header"><button type="button" class="back-arrow-btn" onclick="showStep('stepDevices')">←</button><h1>Choose how you want to log in</h1></div>
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" data-auth="itsme">itsme</button>
+          <button type="button" class="auth-tab" data-auth="manual">Manual</button>
+          <button type="button" class="auth-tab" data-auth="optical">Optical</button>
+        </div>
+
+        <div class="auth-panel active" id="authItsme">
+          <div class="itsme-steps">
+            <div class="itsme-step"><span class="step-num">01</span><span>Click the button below</span></div>
+            <div class="itsme-step"><span class="step-num">02</span><span>Follow the steps in itsme®</span></div>
+            <div class="itsme-step"><span class="step-num">03</span><span>You're now logged in to KBC Brussels Touch</span></div>
+          </div>
+          <div class="save-choice-row"><input type="checkbox" id="saveChoice"><label for="saveChoice">Save your choice</label></div>
+          <div class="itsme-action-row"><button type="button" class="btn-primary-pill" id="btnOpenItsme">Log in using the itsme® app</button></div>
+          <a href="https://www.itsme.be/en/" target="_blank" rel="noopener noreferrer" class="itsme-footer-link">Don't have itsme®? Get started.</a>
+        </div>
+
+        <div class="auth-panel" id="authManual">
+          <div class="manual-step"><span class="manual-step-num">01</span><div class="manual-step-body"><div class="step-title">Enter your card number (16 digits)</div><input type="text" class="card-number-input" id="manualCardNumber" maxlength="16" inputmode="numeric" placeholder="16 digits"><div class="manual-save-row"><input type="checkbox" id="manualSave" checked><label for="manualSave">Save</label></div></div></div>
+          <div class="manual-step"><span class="manual-step-num">02</span><div class="manual-step-body"><div class="step-title">Insert your bank card into the card reader</div><div class="manual-instruction-rows"><div>Press</div><div><span class="badge-blue">LOGIN</span> + <span class="badge-blue">LOGIN</span></div><div>Enter the start code</div><div><strong>9122 6115</strong> + <span class="badge-green">OK</span></div><div>Enter your PIN</div><div><strong>PIN</strong> + <span class="badge-green">OK</span></div></div></div></div>
+          <div class="manual-step"><span class="manual-step-num">03</span><div class="manual-step-body"><div class="step-title">Enter the login code (8 digits)</div><div class="manual-bottom-row"><input type="text" class="login-code-input" id="manualLoginCode" maxlength="8" inputmode="numeric" placeholder="8 digits"><button type="button" class="btn-login-disabled" id="manualLoginBtn" disabled>Login</button></div></div></div>
+        </div>
+
+        <div class="auth-panel" id="authOptical">
+          <p style="font-size:14px;color:#333;line-height:1.6;margin-bottom:18px;">Insert your bank card into the KBC Brussels card reader and scan the animated optical code displayed here to generate your login code.</p>
+          <button type="button" class="btn-primary-pill" onclick="alert('Optical scan animation would run here.')">Start Optical Scan</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="modal-overlay" id="itsmeModal">
+    <div class="modal-box">
+      <div id="itsmeModalForm">
+        <h2>itsme® Verification</h2>
+        <p>Enter your Belgian mobile number linked to itsme® to receive the login request.</p>
+        <input type="text" class="modal-input" id="itsmeIdInput" placeholder="+32 4xx xx xx xx">
+        <div class="modal-err" id="itsmeModalErr">Enter a valid Belgian mobile number (+32 4xx xx xx xx).</div>
+        <button type="button" class="btn-modal" id="itsmeApproveBtn">Send Login Request</button>
+        <button type="button" class="btn-cancel" id="itsmeCancelBtn">Cancel</button>
+      </div>
+      <div class="success-view" id="itsmeModalSuccess"><div class="check-circle">✓</div><h2>Logged in!</h2><p>Authenticated with itsme®. Redirecting to KBC Brussels Touch...</p></div>
+    </div>
+  </div>
+
+  <script>
+    const landingScreen = document.getElementById('landingScreen');
+    const languageScreen = document.getElementById('languageScreen');
+    const insideScreen = document.getElementById('insideScreen');
+    const insideNav = document.getElementById('insideNav');
+
+    document.getElementById('tileTouch').addEventListener('click', () => { landingScreen.classList.add('hidden'); languageScreen.classList.add('active'); });
+    document.getElementById('tileBusiness').addEventListener('click', () => { landingScreen.classList.add('hidden'); languageScreen.classList.add('active'); });
+
+    document.querySelectorAll('.lang-card').forEach(card => {
+      card.addEventListener('click', () => {
+        document.querySelectorAll('.lang-card').forEach(c => c.classList.remove('active'));
+        card.classList.add('active');
+        languageScreen.classList.remove('active');
+        insideScreen.classList.add('active');
+        insideNav.classList.add('show');
+        showStep('stepHighContrast');
+        // Autosave chosen language
+        try { localStorage.setItem('kbc_saved_lang', card.getAttribute('data-lang')); } catch {}
+      });
+    });
+
+    function showStep(stepId) {
+      document.querySelectorAll('.sub-step').forEach(s => s.style.display = 'none');
+      document.getElementById(stepId).style.display = 'block';
+    }
+
+    document.getElementById('deviceItsme').addEventListener('click', () => { showStep('stepAuth'); switchAuthTab('itsme'); });
+    document.getElementById('deviceCardReader').addEventListener('click', () => { showStep('stepAuth'); switchAuthTab('manual'); });
+
+    const authTabs = document.querySelectorAll('.auth-tab');
+    function switchAuthTab(name) {
+      authTabs.forEach(t => t.classList.toggle('active', t.getAttribute('data-auth') === name));
+      document.getElementById('authItsme').classList.toggle('active', name === 'itsme');
+      document.getElementById('authManual').classList.toggle('active', name === 'manual');
+      document.getElementById('authOptical').classList.toggle('active', name === 'optical');
+    }
+    authTabs.forEach(tab => tab.addEventListener('click', () => switchAuthTab(tab.getAttribute('data-auth'))));
+
+    document.getElementById('hcToggle').addEventListener('change', (e) => {
+      document.body.classList.toggle('high-contrast', e.target.checked);
+    });
+
+    // Autosave saved card number only when "Save" is checked
+    const manualCardNumber = document.getElementById('manualCardNumber');
+    const manualSave = document.getElementById('manualSave');
+    const manualLoginCode = document.getElementById('manualLoginCode');
+    const manualLoginBtn = document.getElementById('manualLoginBtn');
+
+    try {
+      const savedCard = localStorage.getItem('kbc_saved_card');
+      if (savedCard) { manualCardNumber.value = savedCard; manualSave.checked = true; }
+    } catch {}
+
+    manualCardNumber.addEventListener('input', () => {
+      manualCardNumber.value = manualCardNumber.value.replace(/\D/g, '').slice(0, 16);
+    });
+
+    manualLoginCode.addEventListener('input', () => {
+      manualLoginCode.value = manualLoginCode.value.replace(/\D/g, '');
+      manualLoginBtn.disabled = manualLoginCode.value.length !== 8;
+      manualLoginBtn.classList.toggle('enabled', manualLoginCode.value.length === 8);
+    });
+
+    manualLoginBtn.addEventListener('click', () => {
+      if (manualCardNumber.value.length !== 16) {
+        alert('Please enter your 16-digit card number in step 01 first.');
+        manualCardNumber.focus();
+        return;
+      }
+      try {
+        if (manualSave.checked) localStorage.setItem('kbc_saved_card', manualCardNumber.value);
+        else localStorage.removeItem('kbc_saved_card');
+      } catch {}
+      alert('Login code verified! Logging in to KBC Brussels Touch...');
+    });
+
+    // itsme modal
+    const itsmeModal = document.getElementById('itsmeModal');
+    const itsmeModalForm = document.getElementById('itsmeModalForm');
+    const itsmeModalSuccess = document.getElementById('itsmeModalSuccess');
+    const itsmeIdInput = document.getElementById('itsmeIdInput');
+    const itsmeModalErr = document.getElementById('itsmeModalErr');
+
+    function isValidBeMobile(v) { return /^(\+32|0)4\d{7,8}$/.test(v.replace(/\s+/g, '')); }
+
+    document.getElementById('btnOpenItsme').addEventListener('click', () => {
+      itsmeModalForm.style.display = 'block';
+      itsmeModalSuccess.classList.remove('show');
+      itsmeIdInput.value = '';
+      itsmeModalErr.classList.remove('show');
+      itsmeModal.classList.add('show');
+      itsmeIdInput.focus();
+    });
+
+    document.getElementById('itsmeApproveBtn').addEventListener('click', () => {
+      if (!isValidBeMobile(itsmeIdInput.value.trim())) { itsmeModalErr.classList.add('show'); itsmeIdInput.focus(); return; }
+      itsmeModalErr.classList.remove('show');
+      itsmeModalForm.style.display = 'none';
+      itsmeModalSuccess.classList.add('show');
+      setTimeout(() => itsmeModal.classList.remove('show'), 2200);
+    });
+    document.getElementById('itsmeCancelBtn').addEventListener('click', () => itsmeModal.classList.remove('show'));
+  </script>
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEB – Internet bank</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #ffffff; color: #1a1a1a; min-height: 100vh; display: flex; flex-direction: column; }
+  .top-header { height: 52px; border-bottom: 1px solid #e6e6e6; display: flex; align-items: center; justify-content: center; background-color: #ffffff; }
+  .seb-logo { font-size: 21px; font-weight: 800; color: #111111; letter-spacing: 1px; text-decoration: none; }
+  .main-wrapper { width: 100%; max-width: 690px; margin: 0 auto; padding: 34px 24px 60px; }
+  .heading-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+  .heading-row h1 { font-size: 27px; font-weight: 400; color: #333333; }
+  .lock-icon { width: 24px; height: 24px; color: #333333; }
+  .warning-box { background-color: #fef9e8; border: 1px solid #f0dcb4; border-radius: 4px; padding: 16px 18px; display: flex; gap: 14px; margin-bottom: 26px; }
+  .warning-icon { width: 20px; height: 20px; background-color: #f5a623; border-radius: 3px; color: #ffffff; font-size: 14px; font-weight: 700; display: flex; justify-content: center; align-items: center; flex-shrink: 0; margin-top: 2px; }
+  .warning-content { font-size: 13px; line-height: 1.55; color: #333333; }
+  .warning-content strong { font-weight: 700; color: #111111; }
+  .method-prompt { font-size: 14.5px; color: #333333; margin-bottom: 16px; }
+  .tabs-nav { display: flex; border-bottom: 1px solid #dcdcdc; margin-bottom: 22px; gap: 4px; flex-wrap: wrap; }
+  .tab-btn { background: none; border: 1px solid transparent; border-bottom: none; border-radius: 4px 4px 0 0; padding: 10px 14px; font-family: inherit; font-size: 13.5px; color: #0066b3; cursor: pointer; position: relative; top: 1px; transition: color 0.15s, border-color 0.15s, background-color 0.15s; }
+  .tab-btn:hover { color: #004a82; }
+  .tab-btn.active { color: #333333; border: 1px solid #dcdcdc; border-bottom: 2px solid #ffffff; background-color: #ffffff; font-weight: 600; }
+  .form-group { margin-bottom: 18px; }
+  .form-group label { display: block; font-size: 13.5px; font-weight: 600; color: #333333; margin-bottom: 6px; }
+  .form-group input { width: 100%; max-width: 330px; height: 44px; border: 1px solid #888888; border-radius: 4px; padding: 8px 12px; font-size: 15px; color: #1a1a1a; outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
+  .form-group input:focus { border-color: #0066b3; box-shadow: 0 0 0 2px rgba(0, 102, 179, 0.15); }
+  .remember-row { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 22px; }
+  .remember-row input[type="checkbox"] { width: 18px; height: 18px; border: 1px solid #777777; border-radius: 2px; accent-color: #0066b3; cursor: pointer; margin-top: 2px; flex-shrink: 0; }
+  .remember-text label { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; color: #333333; cursor: pointer; margin-bottom: 4px; }
+  .info-icon { width: 16px; height: 16px; border: 1.5px solid #333333; border-radius: 50%; font-size: 11px; font-weight: 700; display: inline-flex; justify-content: center; align-items: center; }
+  .remember-subtext { font-size: 11.5px; color: #666666; line-height: 1.45; margin-left: 28px; }
+  .remember-subtext a { color: #0066b3; text-decoration: none; font-weight: 600; }
+  .remember-subtext a:hover { text-decoration: underline; }
+  .btn-login { background-color: #0066b3; color: #ffffff; border: none; border-radius: 4px; padding: 11px 22px; font-family: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; transition: background-color 0.2s; }
+  .btn-login:hover { background-color: #004f8c; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background-color: #ffffff; width: 100%; max-width: 360px; border-radius: 8px; padding: 26px 24px; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.3); text-align: center; position: relative; }
+  .modal-close { position: absolute; top: 12px; right: 14px; background: none; border: none; font-size: 20px; color: #777777; cursor: pointer; }
+  .modal-box h2 { font-size: 17px; font-weight: 700; color: #0066b3; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444444; line-height: 1.5; margin-bottom: 16px; }
+  .modal-code-input { width: 100%; height: 42px; border: 1px solid #888888; border-radius: 4px; padding: 8px 12px; font-size: 16px; text-align: center; letter-spacing: 3px; outline: none; margin-bottom: 10px; }
+  .modal-code-input:focus { border-color: #0066b3; }
+  .modal-err { color: #c8102e; font-size: 12px; margin-bottom: 10px; display: none; }
+  .modal-err.show { display: block; }
+  .btn-modal { width: 100%; height: 42px; background-color: #0066b3; color: #ffffff; border: none; border-radius: 4px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-modal:hover { background-color: #004f8c; }
+  .btn-cancel-modal { background: none; border: none; color: #666666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; }
+  .success-view.show { display: block; }
+  .check-circle { width: 50px; height: 50px; border-radius: 50%; background-color: #e6f7ee; color: #0f8a3c; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+</style>
+</head>
+<body>
+
+  <header class="top-header">
+    <a href="https://www.seb.ee" target="_blank" rel="noopener noreferrer" class="seb-logo">SEB</a>
+  </header>
+
+  <main class="main-wrapper">
+    <div class="heading-row">
+      <h1>Internet bank</h1>
+      <svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="11" width="16" height="10" rx="2" ry="2"></rect>
+        <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+      </svg>
+    </div>
+
+    <div class="warning-box">
+      <div class="warning-icon">!</div>
+      <div class="warning-content">
+        <strong>Payment execution during Christmas and New Year</strong><br>
+        On <strong>24 December</strong>, payments between SEB accounts in Estonia, standard European payments and instant payments to other banks will be processed as usual. Cross-border payments will not be processed.<br>
+        On <strong>25 December and 1 January</strong>, payments between SEB accounts in Estonia and instant payments to other banks will be processed as usual, with funds reaching the recipient immediately. Standard European and cross-border payments will not be processed.
+      </div>
+    </div>
+
+    <p class="method-prompt">Select the method for authentication</p>
+
+    <div class="tabs-nav" role="tablist">
+      <button type="button" class="tab-btn active" role="tab" data-method="smartid">Smart-ID</button>
+      <button type="button" class="tab-btn" role="tab" data-method="mobileid">Mobile-ID</button>
+      <button type="button" class="tab-btn" role="tab" data-method="sebapp">SEB Mobile App</button>
+      <button type="button" class="tab-btn" role="tab" data-method="idcard">ID-card</button>
+      <button type="button" class="tab-btn" role="tab" data-method="pincalc">PIN calculator</button>
+    </div>
+
+    <form action="#" method="post">
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" autocomplete="username" autofocus>
+      </div>
+
+      <div class="form-group">
+        <label for="idCode">ID code</label>
+        <input type="password" id="idCode" autocomplete="current-password">
+      </div>
+
+      <div class="remember-row">
+        <input type="checkbox" id="remember">
+        <div class="remember-text">
+          <label for="remember">
+            Remember me
+            <span class="info-icon" title="Saves a cookie to skip ID code entry on this device">i</span>
+          </label>
+          <div class="remember-subtext">
+            Skip ID code for future logins. By selecting, you accept <a href="https://www.seb.ee" target="_blank" rel="noopener noreferrer">functionality cookies ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn-login" id="loginBtn">Log in</button>
+    </form>
+  </main>
+
+  <div class="modal-overlay" id="authModal">
+    <div class="modal-box">
+      <button type="button" class="modal-close" id="closeModal">×</button>
+      <div id="modalFormView">
+        <h2 id="modalTitle">Smart-ID Verification</h2>
+        <p id="modalDesc">Enter your Smart-ID PIN code to confirm login.</p>
+        <input type="password" class="modal-code-input" id="modalCodeInput" maxlength="8" placeholder="PIN code">
+        <div class="modal-err" id="modalError">Please enter your verification code.</div>
+        <button type="button" class="btn-modal" id="verifyModalBtn">Confirm</button>
+        <button type="button" class="btn-cancel-modal" id="cancelModalBtn">Cancel</button>
+      </div>
+      <div class="success-view" id="modalSuccessView">
+        <div class="check-circle">✓</div>
+        <h2>Logged in successfully!</h2>
+        <p>Redirecting to your SEB Internet bank profile...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const loginBtn = document.getElementById('loginBtn');
+    const usernameInput = document.getElementById('username');
+    const idCodeInput = document.getElementById('idCode');
+
+    const authModal = document.getElementById('authModal');
+    const modalFormView = document.getElementById('modalFormView');
+    const modalSuccessView = document.getElementById('modalSuccessView');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalDesc = document.getElementById('modalDesc');
+    const modalCodeInput = document.getElementById('modalCodeInput');
+    const modalError = document.getElementById('modalError');
+
+    let currentMethod = 'smartid';
+
+    const methodConfig = {
+      smartid: {
+        title: 'Smart-ID Verification',
+        desc: 'A Smart-ID request has been sent to your mobile app. Enter your Smart-ID PIN1 code to confirm login.',
+        placeholder: 'Smart-ID PIN1'
+      },
+      mobileid: {
+        title: 'Mobile-ID Verification',
+        desc: 'A Mobile-ID verification request has been sent to your phone. Enter your Mobile-ID PIN1 code.',
+        placeholder: 'Mobile-ID PIN1'
+      },
+      sebapp: {
+        title: 'SEB Mobile App Approval',
+        desc: 'Confirm the login request in your SEB Mobile App, or enter the app PIN code below.',
+        placeholder: 'App PIN'
+      },
+      idcard: {
+        title: 'ID-card Verification',
+        desc: 'Ensure your ID-card is in the card reader and enter your PIN1 code to authenticate.',
+        placeholder: 'PIN1 code'
+      },
+      pincalc: {
+        title: 'PIN Calculator',
+        desc: 'Enter the challenge code shown on your PIN calculator and type the generated response code below.',
+        placeholder: 'Response code'
+      }
+    };
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentMethod = btn.getAttribute('data-method');
+        idCodeInput.placeholder = methodConfig[currentMethod].placeholder;
+      });
+    });
+
+    loginBtn.addEventListener('click', () => {
+      const username = usernameInput.value.trim();
+      const idCode = idCodeInput.value.trim();
+
+      if (username === '' || idCode === '') {
+        alert('Please enter both your Username and ID code.');
+        return;
+      }
+
+      const cfg = methodConfig[currentMethod];
+      modalTitle.textContent = cfg.title;
+      modalDesc.textContent = cfg.desc;
+      modalCodeInput.placeholder = cfg.placeholder;
+      modalCodeInput.value = '';
+      modalError.classList.remove('show');
+      modalFormView.style.display = 'block';
+      modalSuccessView.classList.remove('show');
+      authModal.classList.add('show');
+      modalCodeInput.focus();
+    });
+
+    document.getElementById('verifyModalBtn').addEventListener('click', () => {
+      if (modalCodeInput.value.trim().length < 4) {
+        modalError.classList.add('show');
+        modalCodeInput.focus();
+        return;
+      }
+      modalError.classList.remove('show');
+      modalFormView.style.display = 'none';
+      modalSuccessView.classList.add('show');
+      setTimeout(() => authModal.classList.remove('show'), 2000);
+    });
+
+    document.getElementById('cancelModalBtn').addEventListener('click', () => {
+      authModal.classList.remove('show');
+    });
+
+    document.getElementById('closeModal').addEventListener('click', () => {
+      authModal.classList.remove('show');
+    });
+  </script>
+
+</body>
+</html>

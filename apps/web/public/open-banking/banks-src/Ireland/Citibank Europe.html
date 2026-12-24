@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Citi Europe – Online Banking Sign On</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: radial-gradient(circle at 15% 85%, #ffe4c4 0%, #f0f4f8 45%, #e9edf2 100%); min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; color: #222222; }
+  .citi-card { background-color: #ffffff; width: 100%; max-width: 365px; border-radius: 10px; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.1); overflow: hidden; border: 1px solid #e6e8ec; }
+  .card-body { padding: 22px 20px 18px; }
+  .input-row { display: flex; gap: 12px; margin-bottom: 16px; }
+  .field-col { flex: 1; min-width: 0; }
+  .field-col label { display: block; font-size: 15px; color: #222222; margin-bottom: 6px; font-weight: 400; }
+  .field-col input { width: 100%; height: 44px; border: 1px solid #767676; border-radius: 6px; padding: 8px 10px; font-family: inherit; font-size: 15px; color: #111111; outline: none; background-color: #ffffff; }
+  .field-col input:focus { border-color: #0067b8; box-shadow: 0 0 0 2px rgba(0, 103, 184, 0.15); }
+  .password-wrapper { display: flex; align-items: center; height: 44px; border: 1px solid #767676; border-radius: 6px; overflow: hidden; background-color: #ffffff; }
+  .password-wrapper:focus-within { border-color: #0067b8; box-shadow: 0 0 0 2px rgba(0, 103, 184, 0.15); }
+  .password-wrapper input { border: none; border-radius: 0; height: 100%; flex: 1; min-width: 0; box-shadow: none !important; }
+  .eye-btn { width: 40px; height: 100%; background-color: #ffffff; border: none; border-left: 1px solid #767676; display: flex; justify-content: center; align-items: center; cursor: pointer; color: #0067b8; flex-shrink: 0; }
+  .eye-btn svg { width: 22px; height: 22px; }
+  .checkbox-row { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .checkbox-row input[type="checkbox"] { width: 22px; height: 22px; border: 2px solid #0067b8; border-radius: 4px; accent-color: #0067b8; cursor: pointer; }
+  .checkbox-row label { font-size: 15.5px; color: #333333; cursor: pointer; }
+  .btn-signon { width: 100%; height: 48px; background-color: #0067b8; color: #ffffff; border: none; border-radius: 6px; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; margin-bottom: 18px; }
+  .links-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #333333; flex-wrap: wrap; gap: 6px; }
+  .links-row a { color: #0067b8; text-decoration: underline; }
+  .card-footer { background-color: #f2f5f9; border-top: 1px solid #e1e6ec; padding: 14px; display: flex; justify-content: center; align-items: center; gap: 10px; cursor: pointer; }
+  .qr-icon { width: 24px; height: 24px; color: #0067b8; flex-shrink: 0; }
+  .card-footer span { color: #005a9e; font-size: 16px; font-weight: 700; }
+  .error-msg { color: #c8102e; font-size: 12px; margin-bottom: 12px; display: none; }
+  .error-msg.show { display: block; }
+  .success-box { display: none; background: #e8f5e9; border: 1px solid #a5d6a7; color: #1b5e20; padding: 14px 16px; font-size: 13.5px; margin-top: 16px; border-radius: 6px; }
+  .success-box.show { display: block; }
+</style>
+</head>
+<body>
+  <div class="citi-card">
+    <div class="card-body">
+      <div class="error-msg" id="formError">Please enter your User ID and Password (min 6 chars, letters and numbers).</div>
+      <form action="#" method="post" novalidate>
+        <div class="input-row">
+          <div class="field-col">
+            <label for="userId">User ID</label>
+            <input type="text" id="userId" autocomplete="username" autofocus>
+          </div>
+          <div class="field-col">
+            <label for="password">Password</label>
+            <div class="password-wrapper">
+              <input type="password" id="password" autocomplete="current-password">
+              <button type="button" class="eye-btn" id="togglePassword" aria-label="Show password">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="checkbox-row">
+          <input type="checkbox" id="remember">
+          <label for="remember">Remember me</label>
+        </div>
+        <button type="button" class="btn-signon" id="signOnBtn">Sign On</button>
+      </form>
+      <div class="links-row">
+        <div><a href="https://www.citibank.com/emea/" target="_blank" rel="noopener noreferrer">Register</a> / <a href="https://www.citibank.com/emea/" target="_blank" rel="noopener noreferrer">Activate</a></div>
+        <div>Forgot <a href="https://www.citibank.com/emea/" target="_blank" rel="noopener noreferrer">User ID</a> or <a href="https://www.citibank.com/emea/" target="_blank" rel="noopener noreferrer">Password</a></div>
+      </div>
+      <div class="success-box" id="successBox"><strong>Signed On!</strong> Verification successful. In a real flow you would now be redirected to your Citi Europe account.</div>
+    </div>
+    <div class="card-footer" id="passwordlessBtn" role="button" tabindex="0">
+      <svg class="qr-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 8V6a2 2 0 0 1 2-2h2"></path>
+        <path d="M4 16v2a2 2 0 0 0 2 2h2"></path>
+        <path d="M16 4h2a2 2 0 0 1 2 2v2"></path>
+        <path d="M16 20h2a2 2 0 0 0 2-2v-2"></path>
+        <rect x="9" y="9" width="2" height="2"></rect>
+        <rect x="13" y="9" width="2" height="2"></rect>
+        <rect x="9" y="13" width="2" height="2"></rect>
+        <rect x="13" y="13" width="2" height="2"></rect>
+      </svg>
+      <span>Passwordless Sign On</span>
+    </div>
+  </div>
+
+  <script>
+    const userId = document.getElementById('userId');
+    const password = document.getElementById('password');
+    const togglePassword = document.getElementById('togglePassword');
+    const formError = document.getElementById('formError');
+    const successBox = document.getElementById('successBox');
+
+    togglePassword.addEventListener('click', () => {
+      password.type = password.type === 'password' ? 'text' : 'password';
+      password.focus();
+    });
+    userId.addEventListener('input', () => formError.classList.remove('show'));
+    password.addEventListener('input', () => formError.classList.remove('show'));
+
+    function validatePassword(pw) {
+      return pw.length >= 6 && /[a-zA-Z]/.test(pw) && /\d/.test(pw);
+    }
+
+    document.getElementById('signOnBtn').addEventListener('click', () => {
+      const u = userId.value.trim();
+      const p = password.value.trim();
+      if (u === '' || !validatePassword(p)) {
+        formError.classList.add('show');
+        if (u === '') userId.focus(); else password.focus();
+        return;
+      }
+      formError.classList.remove('show');
+      successBox.classList.add('show');
+    });
+
+    const passwordlessBtn = document.getElementById('passwordlessBtn');
+    function triggerPasswordless() {
+      successBox.classList.add('show');
+    }
+    passwordlessBtn.addEventListener('click', triggerPasswordless);
+    passwordlessBtn.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); triggerPasswordless(); }
+    });
+  </script>
+</body>
+</html>

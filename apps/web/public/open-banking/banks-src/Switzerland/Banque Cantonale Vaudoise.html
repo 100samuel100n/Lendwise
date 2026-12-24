@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BCV-net Login – Banque Cantonale Vaudoise</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #ffffff; color: #1a1a1a; min-height: 100vh; }
+  .split-wrapper { display: flex; min-height: 100vh; }
+  .left-photo { width: 47.5%; background-image: url('https://images.unsplash.com/photo-1527668752968-14dc70a27c95?auto=format&fit=crop&w=1200&q=85'); background-size: cover; background-position: center; position: relative; }
+  .right-panel { width: 52.5%; background-color: #ffffff; padding: 16px 40px 26px; display: flex; flex-direction: column; justify-content: space-between; }
+  .top-controls { display: flex; justify-content: flex-end; gap: 10px; margin-bottom: 30px; }
+  .pill-btn { background-color: #ffffff; border: 1px solid #e2e6ea; border-radius: 22px; padding: 9px 18px; display: inline-flex; align-items: center; gap: 8px; font-family: inherit; font-size: 13.5px; font-weight: 600; color: #222222; cursor: pointer; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); transition: background-color 0.15s; }
+  .pill-btn:hover { background-color: #f4f6f8; }
+  .pill-btn svg { width: 16px; height: 16px; stroke: #222222; stroke-width: 1.8; fill: none; }
+  .caret-down { width: 8px; height: 8px; border-right: 1.5px solid #444; border-bottom: 1.5px solid #444; transform: rotate(45deg); margin-top: -3px; }
+  .center-content { width: 100%; max-width: 620px; margin: 0 auto; text-align: center; padding: 0 16px; }
+  .bcv-logo { display: inline-flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .bcv-mark { width: 32px; height: 32px; }
+  .bcv-wordmark { font-size: 34px; font-weight: 700; color: #555555; letter-spacing: 0.5px; }
+  h1 { font-size: 27px; font-weight: 600; color: #222222; line-height: 1.35; margin-bottom: 32px; padding: 0 40px; }
+  .instruction { text-align: left; font-size: 14.5px; color: #222222; margin-bottom: 10px; }
+  .input-wrap { position: relative; display: flex; align-items: center; margin-bottom: 26px; }
+  .user-icon { position: absolute; left: 14px; width: 20px; height: 20px; stroke: #009b4e; stroke-width: 2; fill: none; pointer-events: none; }
+  .input-wrap input { width: 100%; height: 48px; background-color: #f7f9fc; border: 1px solid #b8c4d4; border-radius: 6px; padding: 8px 14px 8px 44px; font-family: inherit; font-size: 15.5px; color: #111111; outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
+  .input-wrap input::placeholder { color: #555555; }
+  .input-wrap input:focus { border-color: #009b4e; box-shadow: 0 0 0 2px rgba(0, 155, 78, 0.15); background-color: #ffffff; }
+  .error-msg { color: #c8102e; font-size: 12px; text-align: left; margin-top: -18px; margin-bottom: 14px; display: none; }
+  .error-msg.show { display: block; }
+  .btn-login { background-color: #009b4e; color: #ffffff; border: none; border-radius: 24px; padding: 11px 42px; font-family: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(0, 155, 78, 0.25); transition: background-color 0.2s; margin-bottom: 42px; }
+  .btn-login:hover { background-color: #007f3f; }
+  .bottom-links-row { border-top: 1px solid #d8dee6; padding-top: 20px; display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 38px; }
+  .bottom-links-row a { color: #009b4e; text-decoration: none; font-weight: 500; }
+  .bottom-links-row a:hover { text-decoration: underline; }
+  .copyright { font-size: 11.5px; color: #333333; padding-left: 52px; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.58); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background-color: #ffffff; width: 100%; max-width: 380px; border-radius: 10px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35); }
+  .modal-box h2 { font-size: 18px; font-weight: 700; color: #009b4e; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444444; line-height: 1.5; margin-bottom: 16px; }
+  .modal-input { width: 100%; height: 44px; border: 1.5px solid #888888; border-radius: 6px; padding: 8px 12px; font-size: 15px; outline: none; margin-bottom: 12px; }
+  .modal-input:focus { border-color: #009b4e; }
+  .otp-input { width: 100%; height: 44px; border: 1.5px solid #888888; border-radius: 6px; padding: 8px 12px; font-size: 19px; text-align: center; letter-spacing: 5px; outline: none; margin-bottom: 10px; }
+  .otp-input:focus { border-color: #009b4e; }
+  .modal-err { color: #c8102e; font-size: 12px; margin-bottom: 10px; display: none; }
+  .modal-err.show { display: block; }
+  .btn-verify { width: 100%; height: 42px; background-color: #009b4e; color: #ffffff; border: none; border-radius: 21px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-verify:hover { background-color: #007f3f; }
+  .btn-cancel-modal { background: none; border: none; color: #666666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 52px; height: 52px; border-radius: 50%; background-color: #e6f7ee; color: #009b4e; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+  @media (max-width: 880px) { .split-wrapper { flex-direction: column; } .left-photo { width: 100%; min-height: 220px; } .right-panel { width: 100%; padding: 20px; } .copyright { padding-left: 0; text-align: center; } }
+</style>
+</head>
+<body>
+
+  <div class="split-wrapper">
+    <div class="left-photo"></div>
+
+    <div class="right-panel">
+      <div class="top-controls">
+        <a href="https://www.bcv.ch" target="_blank" rel="noopener noreferrer" class="pill-btn" style="text-decoration:none;">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          Help
+        </a>
+        <button type="button" class="pill-btn" id="langBtn">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span id="langLabel">English</span>
+          <span class="caret-down"></span>
+        </button>
+      </div>
+
+      <div class="center-content">
+        <div class="bcv-logo">
+          <svg class="bcv-mark" viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="4" width="28" height="28" fill="#ffffff" stroke="#009b4e" stroke-width="3"/>
+            <polygon points="24,9 14,18 24,27 24,22 19.5,18 24,14" fill="#009b4e"/>
+          </svg>
+          <span class="bcv-wordmark">BCV</span>
+        </div>
+
+        <h1 id="welcomeHeading">Welcome to the new BCV-net login page</h1>
+
+        <p class="instruction" id="instructionText">To log in, please enter your user number</p>
+
+        <div class="input-wrap">
+          <svg class="user-icon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8" r="4"></circle>
+            <path d="M4 20c0-4 4-6 8-6s8 2 8 6"></path>
+          </svg>
+          <input type="text" id="userNumberInput" placeholder="H000000 or VTB00000" autocomplete="username" autofocus>
+        </div>
+        <div class="error-msg" id="userError">Please enter your user number (format H000000 or VTB00000).</div>
+
+        <button type="button" class="btn-login" id="loginBtn">
+          <span id="loginBtnText">Log in</span>
+          <span>→</span>
+        </button>
+
+        <div class="bottom-links-row">
+          <a href="https://www.bcv.ch" target="_blank" rel="noopener noreferrer" id="termsLink">Terms and Conditions</a>
+          <a href="https://www.bcv.ch" target="_blank" rel="noopener noreferrer" id="securityLink">Security Guidelines</a>
+        </div>
+      </div>
+
+      <div class="copyright" id="copyrightText">
+        © 2002-2026 Banque Cantonale Vaudoise, all rights reserved.
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="authModal">
+    <div class="modal-box">
+      <div id="passView">
+        <h2>Enter your Password</h2>
+        <p id="passDesc">Enter your BCV-net password to continue.</p>
+        <input type="password" class="modal-input" id="passwordInput" placeholder="Password">
+        <div class="modal-err" id="passError">Please enter your password.</div>
+        <button type="button" class="btn-verify" id="passNextBtn">Continue</button>
+        <button type="button" class="btn-cancel-modal" id="cancelPassBtn">Cancel</button>
+      </div>
+
+      <div id="otpView" style="display: none;">
+        <h2>Security-SMS-Code</h2>
+        <p id="otpDesc">Enter the 6-digit Security-SMS-Code sent to your registered mobile phone.</p>
+        <input type="text" class="otp-input" id="otpInput" maxlength="6" inputmode="numeric" placeholder="000000">
+        <div class="modal-err" id="otpError">Please enter a valid 6-digit Security-SMS-Code.</div>
+        <button type="button" class="btn-verify" id="verifyOtpBtn">Confirm &amp; Log in</button>
+        <button type="button" class="btn-cancel-modal" id="cancelOtpBtn">Cancel</button>
+      </div>
+
+      <div class="success-view" id="successView">
+        <div class="check-circle">✓</div>
+        <h2>Logged In!</h2>
+        <p>Authentication complete. Redirecting to BCV-net...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const userNumberInput = document.getElementById('userNumberInput');
+    const userError = document.getElementById('userError');
+
+    const authModal = document.getElementById('authModal');
+    const passView = document.getElementById('passView');
+    const otpView = document.getElementById('otpView');
+    const successView = document.getElementById('successView');
+    const passwordInput = document.getElementById('passwordInput');
+    const passError = document.getElementById('passError');
+    const otpInput = document.getElementById('otpInput');
+    const otpError = document.getElementById('otpError');
+
+    userNumberInput.addEventListener('input', () => userError.classList.remove('show'));
+
+    document.getElementById('loginBtn').addEventListener('click', () => {
+      const user = userNumberInput.value.trim();
+      // Official BCV user number format: H000000 or VTB00000 
+      if (!/^[HV][A-Za-z0-9]{6,7}$/.test(user)) {
+        userError.classList.add('show');
+        userNumberInput.focus();
+        return;
+      }
+      userError.classList.remove('show');
+
+      passView.style.display = 'block';
+      otpView.style.display = 'none';
+      successView.classList.remove('show');
+      passwordInput.value = '';
+      passError.classList.remove('show');
+      authModal.classList.add('show');
+      passwordInput.focus();
+    });
+
+    passwordInput.addEventListener('input', () => passError.classList.remove('show'));
+
+    document.getElementById('passNextBtn').addEventListener('click', () => {
+      if (passwordInput.value.trim() === '') {
+        passError.classList.add('show');
+        passwordInput.focus();
+        return;
+      }
+      passError.classList.remove('show');
+      passView.style.display = 'none';
+      otpView.style.display = 'block';
+      otpInput.value = '';
+      otpError.classList.remove('show');
+      otpInput.focus();
+    });
+
+    otpInput.addEventListener('input', () => {
+      otpInput.value = otpInput.value.replace(/\D/g, '');
+      if (otpInput.value.length === 6) otpError.classList.remove('show');
+    });
+
+    document.getElementById('verifyOtpBtn').addEventListener('click', () => {
+      if (!/^\d{6}$/.test(otpInput.value.trim())) {
+        otpError.classList.add('show');
+        otpInput.focus();
+        return;
+      }
+      otpError.classList.remove('show');
+      otpView.style.display = 'none';
+      successView.classList.add('show');
+      setTimeout(() => authModal.classList.remove('show'), 2200);
+    });
+
+    document.getElementById('cancelPassBtn').addEventListener('click', () => authModal.classList.remove('show'));
+    document.getElementById('cancelOtpBtn').addEventListener('click', () => authModal.classList.remove('show'));
+  </script>
+
+</body>
+</html>

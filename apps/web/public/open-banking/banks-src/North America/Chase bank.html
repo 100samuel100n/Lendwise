@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chase – Sign In</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif; }
+  body { background-color: #e8eef5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+  .login-card { background: #ffffff; width: 360px; padding: 28px 24px; border-radius: 8px; border-top: 4px solid #0078d4; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15); }
+  .input-group { position: relative; margin-bottom: 24px; }
+  .input-group label { display: block; color: #444; font-size: 15px; margin-bottom: 6px; }
+  .input-group input { width: 100%; border: none; border-bottom: 1.5px solid #777; padding: 6px 0; font-size: 16px; outline: none; transition: border-color 0.2s; }
+  .input-group input:focus { border-bottom: 2px solid #0067b8; }
+  .error-msg { color: #c8102e; font-size: 11.5px; margin-top: 4px; display: none; }
+  .error-msg.show { display: block; }
+  .password-group { margin-bottom: 18px; }
+  .password-group label { margin-bottom: 18px; }
+  .password-underline { border-bottom: 1.5px solid #777; padding-bottom: 6px; display: flex; justify-content: flex-end; }
+  .password-group input { border-bottom: none; padding: 0; }
+  .show-btn { color: #0067b8; font-weight: 600; font-size: 15px; cursor: pointer; user-select: none; }
+  .options-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; font-size: 14px; color: #333; }
+  .checkbox-label { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+  .checkbox-label input[type="checkbox"] { width: 18px; height: 18px; accent-color: #0067b8; cursor: pointer; }
+  .btn-primary { width: 100%; background-color: #0067b8; color: #ffffff; border: none; border-radius: 4px; padding: 11px; font-size: 16px; font-weight: 600; cursor: pointer; transition: background-color 0.2s; }
+  .btn-primary:hover { background-color: #005a9e; }
+  .divider { display: flex; align-items: center; text-align: center; margin: 16px 0; color: #0067b8; font-size: 14px; }
+  .divider::before, .divider::after { content: ''; flex: 1; border-bottom: 1px solid #0067b8; }
+  .divider span { padding: 0 14px; }
+  .btn-secondary { width: 100%; background-color: #edf4fa; color: #005a9e; border: none; border-radius: 4px; padding: 11px; font-size: 16px; font-weight: 600; cursor: pointer; margin-bottom: 22px; transition: background-color 0.2s; }
+  .btn-secondary:hover { background-color: #dceaf7; }
+  .links { display: flex; flex-direction: column; gap: 14px; padding-left: 8px; }
+  .link-item { color: #0067b8; text-decoration: none; font-size: 15px; display: inline-flex; align-items: center; width: fit-content; }
+  .link-item:hover { text-decoration: underline; }
+  .link-item::after { content: ''; display: inline-block; width: 7px; height: 7px; border-top: 2px solid #0067b8; border-right: 2px solid #0067b8; transform: rotate(45deg); margin-left: 10px; margin-top: 1px; }
+</style>
+</head>
+<body>
+
+  <div class="login-card">
+    <div class="input-group">
+      <label for="username">Username</label>
+      <input type="text" id="username" autocomplete="username" autofocus>
+      <div class="error-msg" id="usernameError">Please enter your Username.</div>
+    </div>
+
+    <div class="input-group password-group">
+      <label for="password">Password</label>
+      <div class="password-underline">
+        <input type="password" id="password" autocomplete="current-password">
+        <span class="show-btn" id="showPassword">Show</span>
+      </div>
+      <div class="error-msg" id="passwordError">Please enter your Password.</div>
+    </div>
+
+    <div class="options-row">
+      <label class="checkbox-label">
+        <input type="checkbox" id="rememberUsername">
+        Remember username
+      </label>
+      <label class="checkbox-label">
+        <input type="checkbox" id="useToken">
+        Use token
+      </label>
+    </div>
+
+    <button type="button" class="btn-primary" id="signinBtn">Sign in</button>
+
+    <div class="divider">
+      <span>Or</span>
+    </div>
+
+    <button type="button" class="btn-secondary" id="passwordlessBtn">Passwordless sign in</button>
+
+    <div class="links">
+      <a href="https://www.chase.com/digital/online-banking/forgot-password" target="_blank" rel="noopener noreferrer" class="link-item">Forgot username/password?</a>
+      <a href="https://www.chase.com/digital/online-banking/enroll" target="_blank" rel="noopener noreferrer" class="link-item">Not enrolled? Sign up now.</a>
+    </div>
+  </div>
+
+  <script>
+    const showBtn = document.getElementById('showPassword');
+    const passwordInput = document.getElementById('password');
+    const usernameInput = document.getElementById('username');
+    const usernameError = document.getElementById('usernameError');
+    const passwordError = document.getElementById('passwordError');
+
+    showBtn.addEventListener('click', () => {
+      const isPass = passwordInput.type === 'password';
+      passwordInput.type = isPass ? 'text' : 'password';
+      showBtn.textContent = isPass ? 'Hide' : 'Show';
+    });
+
+    usernameInput.addEventListener('input', () => usernameError.classList.remove('show'));
+    passwordInput.addEventListener('input', () => passwordError.classList.remove('show'));
+
+    document.getElementById('signinBtn').addEventListener('click', () => {
+      let valid = true;
+      if (usernameInput.value.trim() === '') { usernameError.classList.add('show'); valid = false; }
+      if (passwordInput.value.trim() === '') { passwordError.classList.add('show'); valid = false; }
+      if (!valid) return;
+
+      alert('Sign in submitted. On a new device, Chase will send a temporary identification code by phone, email or text.');
+    });
+
+    document.getElementById('passwordlessBtn').addEventListener('click', () => {
+      alert('Passwordless sign in: Use your Chase Mobile app or a passkey to authenticate.');
+    });
+  </script>
+
+</body>
+</html>

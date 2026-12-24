@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UniCredit – Banca via Internet</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #f2f2f2; color: #1a1a1a; min-height: 100vh; display: flex; flex-direction: column; }
+  .top-strip { height: 4px; background-color: #e60000; width: 100%; }
+  .top-header { background-color: #ffffff; height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 32px; border-bottom: 1px solid #e0e0e0; }
+  .unicredit-logo { display: flex; align-items: center; gap: 6px; text-decoration: none; }
+  .uc-mark { width: 30px; height: 30px; background-color: #e60000; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #ffffff; font-weight: 800; font-size: 16px; }
+  .uc-text { font-size: 18px; font-weight: 700; color: #1a1a1a; letter-spacing: -0.3px; }
+  .uc-text span { color: #e60000; }
+  .header-right { display: flex; align-items: center; gap: 20px; font-size: 13px; font-weight: 600; color: #333333; }
+  .header-right a { color: #333333; text-decoration: none; }
+  .access-btn-header { background-color: #e60000; color: #ffffff; border: none; border-radius: 4px; padding: 8px 16px; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+  .main-area { flex: 1; display: flex; justify-content: center; align-items: flex-start; padding: 42px 20px 60px; }
+  .login-card { background-color: #ffffff; width: 100%; max-width: 460px; border-radius: 8px; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08); padding: 32px 36px 36px; }
+  .login-card h1 { font-size: 24px; font-weight: 700; color: #1a1a1a; margin-bottom: 8px; }
+  .subtitle { font-size: 13.5px; color: #555555; margin-bottom: 26px; line-height: 1.45; }
+  .form-group { margin-bottom: 20px; }
+  .form-group label { display: block; font-size: 13.5px; font-weight: 600; color: #222222; margin-bottom: 6px; }
+  .form-group input { width: 100%; height: 46px; border: 1px solid #888888; border-radius: 4px; padding: 8px 12px; font-family: inherit; font-size: 16px; color: #1a1a1a; outline: none; letter-spacing: 1px; }
+  .form-group input:focus { border-color: #e60000; box-shadow: 0 0 0 2px rgba(230, 0, 0, 0.15); }
+  .error-msg { color: #c8102e; font-size: 12px; margin-top: 5px; display: none; }
+  .error-msg.show { display: block; }
+  .links-row { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 26px; }
+  .links-row a { color: #0055a5; font-size: 12.5px; font-weight: 600; text-decoration: underline; }
+  .btn-accedi { width: 100%; height: 46px; background-color: #e60000; color: #ffffff; border: none; border-radius: 4px; font-family: inherit; font-size: 15px; font-weight: 700; letter-spacing: 0.5px; cursor: pointer; margin-bottom: 22px; }
+  .first-access-note { text-align: center; font-size: 12.5px; color: #555555; border-top: 1px solid #e6e6e6; padding-top: 18px; }
+  .first-access-note a { color: #e60000; font-weight: 700; text-decoration: none; }
+  .security-footer { margin-top: 26px; background-color: #f7f9fc; border-left: 3px solid #e60000; padding: 12px 14px; font-size: 11.5px; line-height: 1.5; color: #444444; border-radius: 0 4px 4px 0; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background-color: #ffffff; width: 100%; max-width: 400px; border-radius: 10px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35); }
+  .modal-box h2 { font-size: 18px; font-weight: 700; color: #e60000; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444444; line-height: 1.5; margin-bottom: 18px; }
+  .sca-methods { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+  .sca-method-btn { background-color: #f4f6f9; border: 1px solid #d0d7e2; border-radius: 6px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; font-family: inherit; font-size: 13.5px; font-weight: 600; color: #1a1a1a; cursor: pointer; text-align: left; }
+  .sca-method-btn.selected { border-color: #e60000; background-color: #fff0f0; }
+  .otp-input { width: 100%; height: 46px; border: 1.5px solid #888888; border-radius: 6px; padding: 8px 12px; font-size: 20px; text-align: center; letter-spacing: 6px; outline: none; margin-bottom: 10px; }
+  .modal-err { color: #c8102e; font-size: 12px; margin-bottom: 10px; display: none; }
+  .modal-err.show { display: block; }
+  .btn-verify { width: 100%; height: 44px; background-color: #e60000; color: #ffffff; border: none; border-radius: 4px; font-family: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; margin-bottom: 10px; }
+  .btn-cancel-modal { background: none; border: none; color: #666666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 54px; height: 54px; border-radius: 50%; background-color: #e6f7ee; color: #0f8a3c; font-size: 28px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+  @media (max-width: 520px) { .top-header { padding: 0 16px; } .login-card { padding: 24px 20px 28px; } }
+</style>
+</head>
+<body>
+  <div class="top-strip"></div>
+  <header class="top-header">
+    <a href="https://www.unicredit.it/" class="unicredit-logo" target="_blank" rel="noopener noreferrer">
+      <div class="uc-mark">U</div>
+      <span class="uc-text">Uni<span>Credit</span></span>
+    </a>
+    <div class="header-right">
+      <a href="https://www.unicredit.it/" target="_blank" rel="noopener noreferrer">Sicurezza</a>
+      <a href="https://www.unicredit.it/" target="_blank" rel="noopener noreferrer">Contatti</a>
+      <button type="button" class="access-btn-header">Accesso Area Clienti</button>
+    </div>
+  </header>
+
+  <main class="main-area">
+    <div class="login-card">
+      <h1>Banca via Internet</h1>
+      <p class="subtitle">Inserisci il tuo Codice di Adesione (8 cifre) e il PIN di Banca Multicanale (8 cifre) per accedere.</p>
+      <form action="#" method="post" novalidate>
+        <div class="form-group">
+          <label for="codiceAdesione">Codice di Adesione (8 cifre)</label>
+          <input type="text" id="codiceAdesione" maxlength="8" inputmode="numeric" placeholder="00000000" autocomplete="username" autofocus>
+          <div class="error-msg" id="codeError">Inserisci un Codice di Adesione valido di 8 cifre.</div>
+        </div>
+        <div class="form-group">
+          <label for="pin">PIN di Banca Multicanale (8 cifre)</label>
+          <input type="password" id="pin" maxlength="8" inputmode="numeric" placeholder="••••••••" autocomplete="current-password">
+          <div class="error-msg" id="pinError">Inserisci un PIN valido di 8 cifre.</div>
+        </div>
+        <div class="links-row">
+          <a href="https://www.unicredit.it/" target="_blank" rel="noopener noreferrer">Recupera Codice Adesione</a>
+          <a href="https://www.unicredit.it/" target="_blank" rel="noopener noreferrer">Richiedi PIN</a>
+          <a href="https://www.unicredit.it/" target="_blank" rel="noopener noreferrer">Riattiva il Servizio</a>
+        </div>
+        <button type="button" class="btn-accedi" id="accediBtn">ACCEDI</button>
+      </form>
+      <div class="first-access-note">Primo accesso? <a href="https://www.unicredit.it/" target="_blank" rel="noopener noreferrer">Modifica il PIN provvisorio</a></div>
+      <div class="security-footer"><strong>Sicurezza PSD2:</strong> Dopo aver inserito Codice di Adesione e PIN, autorizza l'accesso con Notifica Push, Mobile Token (password usa e getta di 8 cifre) o UniCredit Pass.</div>
+    </div>
+  </main>
+
+  <div class="modal-overlay" id="scaModal">
+    <div class="modal-box">
+      <div id="scaFormView">
+        <h2>Autorizza l'accesso</h2>
+        <p>Scegli il tuo dispositivo di sicurezza per generare la password usa e getta.</p>
+        <div class="sca-methods" id="scaMethods">
+          <button type="button" class="sca-method-btn selected" data-method="push">📱 Notifica Push (App UniCredit)</button>
+          <button type="button" class="sca-method-btn" data-method="mobiletoken">🔐 Mobile Token (Password usa e getta 8 cifre)</button>
+          <button type="button" class="sca-method-btn" data-method="pass">🔑 UniCredit Pass (Dispositivo fisico)</button>
+        </div>
+        <div id="otpSection" style="display: none;">
+          <input type="text" class="otp-input" id="otpInput" maxlength="8" inputmode="numeric" placeholder="00000000">
+          <div class="modal-err" id="otpError">Inserisci la password usa e getta di 8 cifre.</div>
+        </div>
+        <div id="pushSection" style="display: none; margin-bottom: 16px;">
+          <p style="font-size: 13px; color: #333; background: #f4f6f9; padding: 12px; border-radius: 6px;">Apri l'App UniCredit sul tuo smartphone e conferma la notifica Push per autorizzare l'accesso.</p>
+        </div>
+        <button type="button" class="btn-verify" id="verifyBtn">Conferma Accesso</button>
+        <button type="button" class="btn-cancel-modal" id="cancelModalBtn">Annulla</button>
+      </div>
+      <div class="success-view" id="scaSuccessView">
+        <div class="check-circle">✓</div>
+        <h2>Accesso Autorizzato</h2>
+        <p>Autenticazione completata. Reindirizzamento alla tua Banca via Internet...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const codiceInput = document.getElementById('codiceAdesione');
+    const pinInput = document.getElementById('pin');
+    const codeError = document.getElementById('codeError');
+    const pinError = document.getElementById('pinError');
+    const accediBtn = document.getElementById('accediBtn');
+    const scaModal = document.getElementById('scaModal');
+    const scaFormView = document.getElementById('scaFormView');
+    const scaSuccessView = document.getElementById('scaSuccessView');
+    const otpSection = document.getElementById('otpSection');
+    const pushSection = document.getElementById('pushSection');
+    const otpInput = document.getElementById('otpInput');
+    const otpError = document.getElementById('otpError');
+    let selectedMethod = 'push';
+
+    codiceInput.addEventListener('input', () => { codiceInput.value = codiceInput.value.replace(/\D/g, '').slice(0, 8); if (codiceInput.value.length === 8) codeError.classList.remove('show'); });
+    pinInput.addEventListener('input', () => { pinInput.value = pinInput.value.replace(/\D/g, '').slice(0, 8); if (pinInput.value.length === 8) pinError.classList.remove('show'); });
+
+    accediBtn.addEventListener('click', () => {
+      const code = codiceInput.value.trim();
+      const pin = pinInput.value.trim();
+      let valid = true;
+      if (code.length !== 8) { codeError.classList.add('show'); valid = false; }
+      if (pin.length !== 8) { pinError.classList.add('show'); valid = false; }
+      if (!valid) return;
+      scaFormView.style.display = 'block';
+      scaSuccessView.classList.remove('show');
+      otpInput.value = '';
+      otpError.classList.remove('show');
+      scaModal.classList.add('show');
+      updateScaMethodUI();
+    });
+
+    document.querySelectorAll('.sca-method-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.sca-method-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedMethod = btn.getAttribute('data-method');
+        updateScaMethodUI();
+      });
+    });
+
+    function updateScaMethodUI() {
+      otpSection.style.display = (selectedMethod === 'push') ? 'none' : 'block';
+      pushSection.style.display = (selectedMethod === 'push') ? 'block' : 'none';
+      if (selectedMethod !== 'push') otpInput.focus();
+    }
+
+    otpInput.addEventListener('input', () => { otpInput.value = otpInput.value.replace(/\D/g, '').slice(0, 8); if (otpInput.value.length === 8) otpError.classList.remove('show'); });
+
+    document.getElementById('verifyBtn').addEventListener('click', () => {
+      if (selectedMethod !== 'push') {
+        if (!/^\d{8}$/.test(otpInput.value.trim())) { otpError.classList.add('show'); otpInput.focus(); return; }
+        otpError.classList.remove('show');
+      }
+      scaFormView.style.display = 'none';
+      scaSuccessView.classList.add('show');
+      setTimeout(() => scaModal.classList.remove('show'), 2200);
+    });
+
+    document.getElementById('cancelModalBtn').addEventListener('click', () => scaModal.classList.remove('show'));
+  </script>
+</body>
+</html>

@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ABN AMRO – Log in</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #007a70; color: #1a1a1a; min-height: 100vh; }
+  .top-header { background-color: #ffffff; height: 46px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; border-bottom: 1px solid #e0e0e0; }
+  .header-left { display: flex; align-items: center; gap: 32px; }
+  .abn-logo { display: flex; align-items: center; gap: 8px; text-decoration: none; }
+  .shield-mini { width: 22px; height: 24px; }
+  .abn-logo-text { font-size: 13px; font-weight: 700; color: #005a52; letter-spacing: 0.4px; }
+  .back-portal { font-size: 12px; font-weight: 600; color: #1a1a1a; text-decoration: none; }
+  .back-portal:hover { color: #007a70; }
+  .lang-switcher { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; }
+  .lang-btn { background: none; border: 1px solid transparent; font-family: inherit; font-size: 12px; font-weight: 700; color: #333333; cursor: pointer; padding: 3px 6px; border-radius: 2px; }
+  .lang-btn:hover { color: #007a70; }
+  .lang-btn.active { color: #007a70; border: 1px solid #007a70; background-color: #f0faf8; }
+  .main-area { display: flex; justify-content: center; padding: 38px 16px 60px; }
+  .login-card { background-color: #ffffff; width: 100%; max-width: 270px; border-radius: 4px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.25); overflow: hidden; }
+  .tabs-nav { display: flex; border-bottom: 1px solid #dcdcdc; }
+  .tab-btn { flex: 1; background: none; border: none; border-bottom: 2px solid transparent; padding: 12px 4px; font-family: inherit; font-size: 11.5px; font-weight: 600; color: #333333; cursor: pointer; text-align: center; }
+  .tab-btn:hover { color: #007a70; }
+  .tab-btn.active { color: #007a70; border-bottom: 2px solid #007a70; }
+  .card-content { padding: 18px 20px 22px; }
+  h1 { font-size: 16.5px; font-weight: 600; color: #1a1a1a; margin-bottom: 16px; }
+  .qr-wrapper { width: 154px; height: 154px; margin: 0 auto 16px; position: relative; cursor: pointer; padding: 4px; background: #ffffff; transition: transform 0.15s; }
+  .qr-wrapper:hover { transform: scale(1.02); }
+  .qr-wrapper svg { width: 100%; height: 100%; display: block; }
+  .qr-wrapper.scanning::after { content: ''; position: absolute; left: 4px; right: 4px; height: 3px; background: linear-gradient(90deg, transparent, #00d2c2, #007a70, #00d2c2, transparent); box-shadow: 0 0 10px #00d2c2; animation: scanLaser 1.1s ease-in-out infinite; }
+  @keyframes scanLaser { 0% { top: 4px; } 50% { top: 150px; } 100% { top: 4px; } }
+  .instructions { font-size: 10.5px; line-height: 1.5; color: #222222; margin-bottom: 14px; padding-left: 6px; }
+  .divider { border: none; border-top: 1px solid #dcdcdc; margin-bottom: 14px; }
+  .alt-buttons { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+  .btn-alt { width: 100%; background-color: #eef2f3; color: #1a1a1a; border: none; border-radius: 3px; padding: 9px 12px; font-family: inherit; font-size: 10.5px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 10px; text-align: left; transition: background-color 0.15s; }
+  .btn-alt:hover { background-color: #dfe7e9; }
+  .btn-alt-icon { width: 20px; height: 20px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .help-toggle { width: 100%; background: none; border: none; display: flex; justify-content: space-between; align-items: center; font-family: inherit; font-size: 11.5px; font-weight: 700; color: #005a52; cursor: pointer; padding: 4px 0; }
+  .help-toggle:hover { text-decoration: underline; }
+  .help-chevron { width: 14px; height: 14px; stroke: #005a52; stroke-width: 2.2; fill: none; transition: transform 0.2s; }
+  .help-toggle.open .help-chevron { transform: rotate(180deg); }
+  .help-content { display: none; font-size: 10.5px; line-height: 1.5; color: #444444; margin-top: 8px; padding-top: 8px; border-top: 1px solid #eeeeee; }
+  .help-content.show { display: block; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.68); z-index: 100; display: none; justify-content: center; align-items: center; padding: 20px; }
+  .modal-overlay.show { display: flex; }
+  .app-modal { background-color: #ffffff; color: #1a1a1a; width: 100%; max-width: 320px; border-radius: 16px; padding: 24px 22px; text-align: center; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4); animation: popIn 0.2s ease-out; }
+  @keyframes popIn { from { transform: scale(0.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal-logo { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: #007a70; margin-bottom: 12px; }
+  .app-modal h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+  .app-modal p { font-size: 12px; color: #555555; line-height: 1.45; margin-bottom: 16px; }
+  .code-input { width: 100%; height: 42px; border: 1.5px solid #888888; border-radius: 6px; text-align: center; font-size: 18px; letter-spacing: 5px; outline: none; margin-bottom: 10px; }
+  .code-input:focus { border-color: #007a70; }
+  .modal-error { color: #c8102e; font-size: 11.5px; margin-bottom: 10px; display: none; }
+  .modal-error.show { display: block; }
+  .btn-approve { width: 100%; height: 40px; background-color: #007a70; color: #ffffff; border: none; border-radius: 6px; font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; margin-bottom: 10px; }
+  .btn-approve:hover { background-color: #005f57; }
+  .btn-cancel { background: none; border: none; color: #666666; font-family: inherit; font-size: 12px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 50px; height: 50px; border-radius: 50%; background-color: #e6f7f4; color: #007a70; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+  .alt-panel { display: none; }
+  .alt-panel.active { display: block; }
+  .qr-panel.hidden { display: none; }
+  .back-btn { background: none; border: none; color: #007a70; font-family: inherit; font-size: 11.5px; font-weight: 700; text-decoration: underline; cursor: pointer; margin-bottom: 12px; display: inline-block; }
+  .alt-form-group { margin-bottom: 12px; }
+  .alt-form-group label { display: block; font-size: 11.5px; font-weight: 600; margin-bottom: 4px; }
+  .alt-form-group input { width: 100%; height: 38px; border: 1px solid #888888; border-radius: 4px; padding: 6px 10px; font-size: 13px; outline: none; }
+  .alt-form-group input:focus { border-color: #007a70; }
+  .success-inline { display: none; background-color: #e8f5e9; border: 1px solid #a5d6a7; color: #1b5e20; padding: 10px; font-size: 11.5px; margin-top: 12px; border-radius: 4px; }
+  .success-inline.show { display: block; }
+</style>
+</head>
+<body>
+
+  <header class="top-header">
+    <div class="header-left">
+      <a href="https://www.abnamro.nl" target="_blank" rel="noopener noreferrer" class="abn-logo">
+        <svg class="shield-mini" viewBox="0 0 24 26" xmlns="http://www.w3.org/2000/svg">
+          <path d="M2 2 H22 V15 C22 21 12 25 12 25 C12 25 2 21 2 15 Z" fill="#007a70"/>
+          <path d="M12 6 L19 16 H12 Z" fill="#f9c700"/>
+        </svg>
+        <span class="abn-logo-text">ABN-AMRO</span>
+      </a>
+      <a href="https://www.abnamro.nl" target="_blank" rel="noopener noreferrer" class="back-portal">‹ abnamro.nl</a>
+    </div>
+    <div class="lang-switcher">
+      <button type="button" class="lang-btn" id="langNL">NL</button>
+      <button type="button" class="lang-btn active" id="langEN">EN</button>
+    </div>
+  </header>
+
+  <main class="main-area">
+    <div class="login-card">
+      <div class="tabs-nav" role="tablist">
+        <button type="button" class="tab-btn active" role="tab" id="tabPersonal">Personal</button>
+        <button type="button" class="tab-btn" role="tab" id="tabCommercial">Commercial</button>
+      </div>
+
+      <div class="card-content">
+
+        <div class="qr-panel" id="qrPanel">
+          <h1 id="titleText">Log in with a QR code</h1>
+
+          <div class="qr-wrapper" id="qrWrapper" title="Click to simulate scanning with ABN AMRO app">
+            <svg viewBox="0 0 29 29" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+              <rect x="0" y="0" width="7" height="7" fill="#007a70"/>
+              <rect x="1" y="1" width="5" height="5" fill="#ffffff"/>
+              <rect x="2" y="2" width="3" height="3" fill="#007a70"/>
+              <rect x="22" y="0" width="7" height="7" fill="#007a70"/>
+              <rect x="23" y="1" width="5" height="5" fill="#ffffff"/>
+              <rect x="24" y="2" width="3" height="3" fill="#007a70"/>
+              <rect x="0" y="22" width="7" height="7" fill="#007a70"/>
+              <rect x="1" y="23" width="5" height="5" fill="#ffffff"/>
+              <rect x="2" y="24" width="3" height="3" fill="#007a70"/>
+              <path fill="#007a70" d="M8,0 h2 v2 h-2 z M11,0 h3 v2 h-3 z M15,0 h2 v4 h-2 z M18,1 h2 v2 h-2 z M8,3 h3 v2 h-3 z M12,3 h2 v3 h-2 z M17,4 h3 v2 h-3 z M0,8 h2 v2 h-2 z M3,8 h3 v2 h-3 z M7,8 h2 v3 h-2 z M10,8 h3 v2 h-3 z M14,9 h2 v2 h-2 z M18,8 h3 v2 h-3 z M23,8 h4 v2 h-4 z M28,8 h1 v4 h-1 z M1,11 h2 v3 h-2 z M4,11 h3 v2 h-3 z M9,11 h2 v2 h-2 z M19,11 h2 v3 h-2 z M22,11 h3 v2 h-3 z M26,12 h2 v3 h-2 z M0,15 h2 v3 h-2 z M3,15 h2 v2 h-2 z M6,16 h2 v2 h-2 z M20,15 h3 v2 h-3 z M24,15 h2 v3 h-2 z M27,16 h2 v2 h-2 z M8,18 h3 v2 h-3 z M18,18 h3 v2 h-3 z M22,19 h3 v2 h-3 z M26,19 h2 v2 h-2 z M8,21 h2 v3 h-2 z M11,22 h3 v2 h-3 z M15,21 h2 v3 h-2 z M19,22 h3 v2 h-3 z M23,22 h3 v2 h-3 z M27,22 h2 v2 h-2 z M9,25 h2 v3 h-2 z M12,25 h2 v2 h-2 z M15,25 h3 v2 h-3 z M19,26 h3 v2 h-3 z M23,25 h2 v4 h-2 z M26,26 h3 v3 h-3 z"/>
+              <rect x="11" y="11" width="7" height="7" fill="#ffffff"/>
+              <path d="M12 12 H17 V15.5 C17 17.2 14.5 18.2 14.5 18.2 C14.5 18.2 12 17.2 12 15.5 Z" fill="#007a70"/>
+              <polygon points="14.5,13 16.5,15.8 14.5,15.8" fill="#f9c700"/>
+            </svg>
+          </div>
+
+          <ol class="instructions" id="instructionsList">
+            <li>Open the ABN AMRO app.</li>
+            <li>Tap the scanner in the top left of the app.</li>
+          </ol>
+
+          <hr class="divider">
+
+          <div class="alt-buttons">
+            <button type="button" class="btn-alt" id="btnSecurityKey">
+              <span class="btn-alt-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="#007a70">
+                  <path d="M12 2L4 7v6c0 5.5 8 9 8 9s8-3.5 8-9V7l-8-5zm0 11a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/>
+                </svg>
+              </span>
+              <span id="labelKey">Log in with security key</span>
+            </button>
+
+            <button type="button" class="btn-alt" id="btnEDentifier">
+              <span class="btn-alt-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="#007a70">
+                  <rect x="5" y="3" width="14" height="18" rx="2"/>
+                  <rect x="8" y="6" width="8" height="4" fill="#eef2f3"/>
+                  <circle cx="12" cy="15" r="2" fill="#eef2f3"/>
+                </svg>
+              </span>
+              <span id="labelEDentifier">Log in with e.dentifier</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="alt-panel" id="panelKey">
+          <button type="button" class="back-btn" id="backFromKey">‹ Back to QR code</button>
+          <h1 id="keyTitle">Log in with security key</h1>
+
+          <div class="alt-form-group">
+            <label id="keyEmailLabel">Email address</label>
+            <input type="email" id="keyEmailInput" autocomplete="email">
+          </div>
+          <div class="alt-form-group">
+            <label id="keyPinLabel">Security key PIN</label>
+            <input type="password" id="keyPinInput" maxlength="6" inputmode="numeric">
+          </div>
+
+          <button type="button" class="btn-approve" id="keySubmitBtn" style="width:100%;">Continue</button>
+          <div class="success-inline" id="keySuccess">Insert your security key into the computer and tap the back of the key to confirm.</div>
+        </div>
+
+        <div class="alt-panel" id="panelEDentifier">
+          <button type="button" class="back-btn" id="backFromED">‹ Back to QR code</button>
+          <h1 id="edTitle">Log in with e.dentifier</h1>
+
+          <div class="alt-form-group">
+            <label id="edCardLabel">Card number</label>
+            <input type="text" id="edCardInput" maxlength="16" inputmode="numeric">
+          </div>
+          <div class="alt-form-group">
+            <label id="edPinLabel">e.dentifier response code</label>
+            <input type="password" id="edPinInput" maxlength="8" inputmode="numeric">
+          </div>
+
+          <div class="success-inline" id="edHint" style="display:block; background-color:#f2f8f6; border-color:#007a70; color:#333; margin-bottom:12px;">
+            Insert your ABN AMRO bank card into the e.dentifier, enter your card PIN, then enter the response code shown on the e.dentifier.
+          </div>
+
+          <button type="button" class="btn-approve" id="edSubmitBtn" style="width:100%;">Log in</button>
+          <div class="success-inline" id="edSuccess">e.dentifier verified. Redirecting...</div>
+        </div>
+
+        <button type="button" class="help-toggle" id="helpToggle">
+          <span id="helpLabel">Need help logging in?</span>
+          <svg class="help-chevron" viewBox="0 0 24 24">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+        <div class="help-content" id="helpContent">
+          Make sure you have the latest version of the ABN AMRO app installed. If your QR code expires, refresh the page to generate a new one.
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="app-modal">
+      <div id="scanView">
+        <div class="modal-logo">
+          <svg width="20" height="22" viewBox="0 0 24 26">
+            <path d="M2 2 H22 V15 C22 21 12 25 12 25 C12 25 2 21 2 15 Z" fill="#007a70"/>
+            <path d="M12 6 L19 16 H12 Z" fill="#f9c700"/>
+          </svg>
+          ABN AMRO App
+        </div>
+        <h3 id="modalTitle">Confirm Login</h3>
+        <p id="modalDesc">QR code scanned! Enter your 5-digit identification code to approve this login.</p>
+
+        <input type="password" class="code-input" id="appCodeInput" maxlength="5" inputmode="numeric" placeholder="•••••">
+        <div class="modal-error" id="modalError">Please enter a valid 5-digit identification code.</div>
+
+        <button type="button" class="btn-approve" id="approveBtn">Approve</button>
+        <button type="button" class="btn-cancel" id="cancelModalBtn">Cancel</button>
+      </div>
+
+      <div class="success-view" id="successView">
+        <div class="check-circle">✓</div>
+        <h3 id="successTitle">Login Approved!</h3>
+        <p id="successDesc">You are now logged in. Redirecting to your dashboard...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const langEN = document.getElementById('langEN');
+    const langNL = document.getElementById('langNL');
+
+    const i18n = {
+      en: {
+        tabPersonal: 'Personal', tabCommercial: 'Commercial',
+        titleText: 'Log in with a QR code',
+        instructions: '<li>Open the ABN AMRO app.</li><li>Tap the scanner in the top left of the app.</li>',
+        labelKey: 'Log in with security key', labelEDentifier: 'Log in with e.dentifier',
+        helpLabel: 'Need help logging in?',
+        helpContent: 'Make sure you have the latest version of the ABN AMRO app installed. If your QR code expires, refresh the page to generate a new one.',
+        keyTitle: 'Log in with security key', keyEmailLabel: 'Email address', keyPinLabel: 'Security key PIN',
+        edTitle: 'Log in with e.dentifier', edCardLabel: 'Card number', edPinLabel: 'e.dentifier response code',
+        modalTitle: 'Confirm Login',
+        modalDesc: 'QR code scanned! Enter your 5-digit identification code to approve this login.',
+        approveBtn: 'Approve', successTitle: 'Login Approved!',
+        successDesc: 'You are now logged in. Redirecting to your dashboard...'
+      },
+      nl: {
+        tabPersonal: 'Particulier', tabCommercial: 'Zakelijk',
+        titleText: 'Inloggen met een QR-code',
+        instructions: '<li>Open de ABN AMRO app.</li><li>Tik linksboven in de app op de scanner.</li>',
+        labelKey: 'Inloggen met beveiligingssleutel', labelEDentifier: 'Inloggen met e.dentifier',
+        helpLabel: 'Hulp nodig bij inloggen?',
+        helpContent: 'Zorg dat je de nieuwste versie van de ABN AMRO app hebt. Ververs de pagina als de QR-code is verlopen.',
+        keyTitle: 'Inloggen met beveiligingssleutel', keyEmailLabel: 'E-mailadres', keyPinLabel: 'Pincode beveiligingssleutel',
+        edTitle: 'Inloggen met e.dentifier', edCardLabel: 'Kaartnummer', edPinLabel: 'e.dentifier responsecode',
+        modalTitle: 'Bevestig inloggen',
+        modalDesc: 'QR-code gescand! Voer je 5-cijferige identificatiecode in om in te loggen.',
+        approveBtn: 'Goedkeuren', successTitle: 'Inloggen goedgekeurd!',
+        successDesc: 'Je bent ingelogd. Je wordt doorgestuurd naar je overzicht...'
+      }
+    };
+
+    function setLang(lang) {
+      const t = i18n[lang];
+      document.getElementById('tabPersonal').textContent = t.tabPersonal;
+      document.getElementById('tabCommercial').textContent = t.tabCommercial;
+      document.getElementById('titleText').textContent = t.titleText;
+      document.getElementById('instructionsList').innerHTML = t.instructions;
+      document.getElementById('labelKey').textContent = t.labelKey;
+      document.getElementById('labelEDentifier').textContent = t.labelEDentifier;
+      document.getElementById('helpLabel').textContent = t.helpLabel;
+      document.getElementById('helpContent').textContent = t.helpContent;
+      document.getElementById('keyTitle').textContent = t.keyTitle;
+      document.getElementById('keyEmailLabel').textContent = t.keyEmailLabel;
+      document.getElementById('keyPinLabel').textContent = t.keyPinLabel;
+      document.getElementById('edTitle').textContent = t.edTitle;
+      document.getElementById('edCardLabel').textContent = t.edCardLabel;
+      document.getElementById('edPinLabel').textContent = t.edPinLabel;
+      document.getElementById('modalTitle').textContent = t.modalTitle;
+      document.getElementById('modalDesc').textContent = t.modalDesc;
+      document.getElementById('approveBtn').textContent = t.approveBtn;
+      document.getElementById('successTitle').textContent = t.successTitle;
+      document.getElementById('successDesc').textContent = t.successDesc;
+      langEN.classList.toggle('active', lang === 'en');
+      langNL.classList.toggle('active', lang === 'nl');
+    }
+
+    langEN.addEventListener('click', () => setLang('en'));
+    langNL.addEventListener('click', () => setLang('nl'));
+
+    const qrWrapper = document.getElementById('qrWrapper');
+    const modalOverlay = document.getElementById('modalOverlay');
+    const scanView = document.getElementById('scanView');
+    const successView = document.getElementById('successView');
+    const appCodeInput = document.getElementById('appCodeInput');
+    const modalError = document.getElementById('modalError');
+
+    qrWrapper.addEventListener('click', () => {
+      qrWrapper.classList.add('scanning');
+      setTimeout(() => {
+        qrWrapper.classList.remove('scanning');
+        scanView.style.display = 'block';
+        successView.classList.remove('show');
+        appCodeInput.value = '';
+        modalError.classList.remove('show');
+        modalOverlay.classList.add('show');
+        appCodeInput.focus();
+      }, 1100);
+    });
+
+    appCodeInput.addEventListener('input', () => {
+      appCodeInput.value = appCodeInput.value.replace(/\D/g, '');
+      if (appCodeInput.value.length === 5) modalError.classList.remove('show');
+    });
+
+    document.getElementById('approveBtn').addEventListener('click', () => {
+      if (!/^\d{5}$/.test(appCodeInput.value.trim())) {
+        modalError.classList.add('show');
+        return;
+      }
+      scanView.style.display = 'none';
+      successView.classList.add('show');
+      setTimeout(() => modalOverlay.classList.remove('show'), 2000);
+    });
+
+    document.getElementById('cancelModalBtn').addEventListener('click', () => {
+      modalOverlay.classList.remove('show');
+    });
+
+    const qrPanel = document.getElementById('qrPanel');
+    const panelKey = document.getElementById('panelKey');
+    const panelED = document.getElementById('panelEDentifier');
+
+    document.getElementById('btnSecurityKey').addEventListener('click', () => {
+      qrPanel.classList.add('hidden');
+      panelKey.classList.add('active');
+    });
+    document.getElementById('backFromKey').addEventListener('click', () => {
+      panelKey.classList.remove('active');
+      qrPanel.classList.remove('hidden');
+    });
+    document.getElementById('btnEDentifier').addEventListener('click', () => {
+      qrPanel.classList.add('hidden');
+      panelED.classList.add('active');
+    });
+    document.getElementById('backFromED').addEventListener('click', () => {
+      panelED.classList.remove('active');
+      qrPanel.classList.remove('hidden');
+    });
+
+    document.getElementById('keySubmitBtn').addEventListener('click', () => {
+      const email = document.getElementById('keyEmailInput').value.trim();
+      const pin = document.getElementById('keyPinInput').value.trim();
+      if (email && pin) {
+        document.getElementById('keySuccess').classList.add('show');
+      }
+    });
+
+    document.getElementById('edSubmitBtn').addEventListener('click', () => {
+      if (document.getElementById('edCardInput').value.trim() !== '' && document.getElementById('edPinInput').value.trim() !== '') {
+        document.getElementById('edSuccess').classList.add('show');
+      }
+    });
+
+    const helpToggle = document.getElementById('helpToggle');
+    helpToggle.addEventListener('click', () => {
+      helpToggle.classList.toggle('open');
+      document.getElementById('helpContent').classList.toggle('show');
+    });
+  </script>
+
+</body>
+</html>

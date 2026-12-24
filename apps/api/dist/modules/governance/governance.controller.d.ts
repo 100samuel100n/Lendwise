@@ -1,0 +1,226 @@
+import { PrismaService } from '../../infrastructure/database/prisma.service';
+import { AuditService } from '../audit/audit.service';
+import type { AuthContext, RequestMeta } from '../../common/types';
+/** Operational-governance registers: vendors / third-party risk, regulatory change, business-continuity tests, delegation of authority, system settings, FX rates. */
+export declare class GovernanceController {
+    private readonly prisma;
+    private readonly audit;
+    constructor(prisma: PrismaService, audit: AuditService);
+    vendors(): import(".prisma/client").Prisma.PrismaPromise<{
+        status: string;
+        name: string;
+        id: string;
+        createdAt: Date;
+        countries: string[];
+        nextReviewDue: Date | null;
+        ownerId: string | null;
+        service: string;
+        riskTier: number;
+        dataAccess: string[];
+        contractRef: string | null;
+        contractExpiry: Date | null;
+        dpaSigned: boolean;
+        certifications: string[];
+        lastDueDiligenceAt: Date | null;
+    }[]>;
+    addVendor(b: any, a: AuthContext, m: RequestMeta): Promise<{
+        status: string;
+        name: string;
+        id: string;
+        createdAt: Date;
+        countries: string[];
+        nextReviewDue: Date | null;
+        ownerId: string | null;
+        service: string;
+        riskTier: number;
+        dataAccess: string[];
+        contractRef: string | null;
+        contractExpiry: Date | null;
+        dpaSigned: boolean;
+        certifications: string[];
+        lastDueDiligenceAt: Date | null;
+    }>;
+    updVendor(id: string, b: any): import(".prisma/client").Prisma.Prisma__VendorClient<{
+        status: string;
+        name: string;
+        id: string;
+        createdAt: Date;
+        countries: string[];
+        nextReviewDue: Date | null;
+        ownerId: string | null;
+        service: string;
+        riskTier: number;
+        dataAccess: string[];
+        contractRef: string | null;
+        contractExpiry: Date | null;
+        dpaSigned: boolean;
+        certifications: string[];
+        lastDueDiligenceAt: Date | null;
+    }, never, import("@prisma/client/runtime/library").DefaultArgs>;
+    due(): import(".prisma/client").Prisma.PrismaPromise<{
+        status: string;
+        name: string;
+        id: string;
+        createdAt: Date;
+        countries: string[];
+        nextReviewDue: Date | null;
+        ownerId: string | null;
+        service: string;
+        riskTier: number;
+        dataAccess: string[];
+        contractRef: string | null;
+        contractExpiry: Date | null;
+        dpaSigned: boolean;
+        certifications: string[];
+        lastDueDiligenceAt: Date | null;
+    }[]>;
+    changes(): import(".prisma/client").Prisma.PrismaPromise<{
+        status: string;
+        id: string;
+        createdAt: Date;
+        country: string;
+        updatedAt: Date;
+        outcome: string | null;
+        createdBy: string;
+        title: string;
+        dueDate: Date | null;
+        source: string | null;
+        categories: string[];
+        summary: string;
+        ownerId: string | null;
+        linkedProfileIds: string[];
+    }[]>;
+    addChange(b: any, a: AuthContext): import(".prisma/client").Prisma.Prisma__RegulatoryChangeClient<{
+        status: string;
+        id: string;
+        createdAt: Date;
+        country: string;
+        updatedAt: Date;
+        outcome: string | null;
+        createdBy: string;
+        title: string;
+        dueDate: Date | null;
+        source: string | null;
+        categories: string[];
+        summary: string;
+        ownerId: string | null;
+        linkedProfileIds: string[];
+    }, never, import("@prisma/client/runtime/library").DefaultArgs>;
+    updChange(id: string, b: any): import(".prisma/client").Prisma.Prisma__RegulatoryChangeClient<{
+        status: string;
+        id: string;
+        createdAt: Date;
+        country: string;
+        updatedAt: Date;
+        outcome: string | null;
+        createdBy: string;
+        title: string;
+        dueDate: Date | null;
+        source: string | null;
+        categories: string[];
+        summary: string;
+        ownerId: string | null;
+        linkedProfileIds: string[];
+    }, never, import("@prisma/client/runtime/library").DefaultArgs>;
+    tests(): import(".prisma/client").Prisma.PrismaPromise<{
+        id: string;
+        createdAt: Date;
+        outcome: string;
+        kind: string;
+        findings: string | null;
+        ownerId: string | null;
+        scenario: string;
+        runAt: Date;
+        rtoTargetMin: number | null;
+        rtoActualMin: number | null;
+        rpoTargetMin: number | null;
+        rpoActualMin: number | null;
+    }[]>;
+    addTest(b: any, a: AuthContext): import(".prisma/client").Prisma.Prisma__ContinuityTestClient<{
+        id: string;
+        createdAt: Date;
+        outcome: string;
+        kind: string;
+        findings: string | null;
+        ownerId: string | null;
+        scenario: string;
+        runAt: Date;
+        rtoTargetMin: number | null;
+        rtoActualMin: number | null;
+        rpoTargetMin: number | null;
+        rpoActualMin: number | null;
+    }, never, import("@prisma/client/runtime/library").DefaultArgs>;
+    rules(): Promise<{
+        maxAmountMinor: number;
+        id: string;
+        active: boolean;
+        role: string;
+        createdAt: Date;
+        country: string | null;
+        approvedBy: string | null;
+        currency: string;
+        productCategory: string | null;
+        policyRef: string | null;
+    }[]>;
+    addRule(b: {
+        role: string;
+        productCategory?: string;
+        country?: string;
+        currency: string;
+        maxAmountMinor: number;
+        policyRef: string;
+    }, a: AuthContext, m: RequestMeta): Promise<{
+        maxAmountMinor: number;
+        id: string;
+        active: boolean;
+        role: string;
+        createdAt: Date;
+        country: string | null;
+        approvedBy: string | null;
+        currency: string;
+        productCategory: string | null;
+        policyRef: string | null;
+    }>;
+    delRule(id: string): import(".prisma/client").Prisma.Prisma__DelegationRuleClient<{
+        id: string;
+        active: boolean;
+        role: string;
+        createdAt: Date;
+        country: string | null;
+        approvedBy: string | null;
+        currency: string;
+        productCategory: string | null;
+        maxAmountMinor: bigint;
+        policyRef: string | null;
+    }, never, import("@prisma/client/runtime/library").DefaultArgs>;
+    settings(): import(".prisma/client").Prisma.PrismaPromise<{
+        value: import("@prisma/client/runtime/library").JsonValue;
+        key: string;
+        updatedAt: Date;
+        version: number;
+        updatedBy: string | null;
+    }[]>;
+    setSetting(key: string, b: {
+        value: any;
+    }, a: AuthContext, m: RequestMeta): Promise<{
+        value: import("@prisma/client/runtime/library").JsonValue;
+        key: string;
+        updatedAt: Date;
+        version: number;
+        updatedBy: string | null;
+    }>;
+    fx(b: {
+        base: string;
+        quote: string;
+        rate: number;
+        asOf: string;
+        source: string;
+    }): import(".prisma/client").Prisma.Prisma__ExchangeRateClient<{
+        id: string;
+        source: string;
+        quote: string;
+        asOf: Date;
+        base: string;
+        rate: import("@prisma/client/runtime/library").Decimal;
+    }, never, import("@prisma/client/runtime/library").DefaultArgs>;
+}

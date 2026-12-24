@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seven Bank – Direct Banking Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #ffffff; color: #222222; min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; padding: 10px 12px 30px; }
+  .login-card { width: 100%; max-width: 360px; background-color: #ffffff; border: 1px solid #dcdcdc; border-radius: 10px; padding: 18px 18px 20px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04); }
+  .account-box { border: 1px solid #cfd4da; border-radius: 8px; padding: 12px 12px 10px; margin-bottom: 18px; }
+  .shopkeeper-row { display: flex; gap: 12px; }
+  .field-col { flex: 1; }
+  .field-col.shopkeeper-col { width: 118px; flex-shrink: 0; }
+  .label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .label-row label { font-size: 13.5px; font-weight: 700; color: #222222; }
+  .help-circle { width: 18px; height: 18px; border-radius: 50%; background-color: #888888; color: #ffffff; border: none; font-family: inherit; font-size: 12px; font-weight: 700; display: inline-flex; justify-content: center; align-items: center; cursor: pointer; flex-shrink: 0; }
+  .pink-input { width: 100%; height: 38px; background-color: #fbe5e5; border: 1px solid #e8c6c6; border-radius: 3px; padding: 6px 8px; font-family: inherit; font-size: 12.5px; color: #222222; outline: none; }
+  .pink-input:focus { border-color: #e60012; box-shadow: 0 0 0 2px rgba(230, 0, 18, 0.14); }
+  .or-divider { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 12px 0; color: #e60012; font-size: 11.5px; font-weight: 700; }
+  .or-line { flex: 1; height: 1px; background-color: #dcdcdc; }
+  .contract-label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .contract-label-row label { font-size: 13.5px; font-weight: 700; color: #222222; }
+  .password-section { margin-bottom: 12px; }
+  .password-label-row { display: flex; justify-content: flex-end; align-items: center; margin-bottom: 6px; position: relative; }
+  .password-label-row label { position: absolute; left: 0; font-size: 13.5px; font-weight: 700; color: #222222; }
+  .password-input-row { display: flex; align-items: center; gap: 8px; }
+  .password-input-row .pink-input { flex: 1; height: 40px; }
+  .vkb-btn { width: 38px; height: 36px; background-color: #f2f2f2; border: 1px solid #dcdcdc; border-radius: 3px; display: flex; justify-content: center; align-items: center; cursor: pointer; color: #555555; flex-shrink: 0; }
+  .show-pass-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .show-pass-row input[type="checkbox"] { width: 15px; height: 15px; accent-color: #e60012; cursor: pointer; }
+  .show-pass-row label { font-size: 12px; color: #222222; cursor: pointer; }
+  .error-msg { color: #c8102e; font-size: 11.5px; margin-bottom: 10px; display: none; }
+  .error-msg.show { display: block; }
+  .btn-login { width: 100%; height: 44px; background-color: #e60012; color: #ffffff; border: none; border-radius: 3px; font-family: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; display: flex; justify-content: center; align-items: center; position: relative; }
+  .btn-arrow { position: absolute; right: 16px; font-size: 20px; font-weight: 700; line-height: 1; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.56); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background-color: #ffffff; width: 100%; max-width: 360px; border-radius: 6px; padding: 22px 20px; text-align: center; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35); }
+  .modal-box h2 { font-size: 17px; font-weight: 700; color: #e60012; margin-bottom: 8px; }
+  .modal-box p { font-size: 12.5px; color: #444444; line-height: 1.45; margin-bottom: 14px; }
+  .vk-display { width: 100%; height: 40px; border: 1.5px solid #e60012; border-radius: 4px; margin-bottom: 10px; font-size: 18px; letter-spacing: 4px; display: flex; justify-content: center; align-items: center; background-color: #fff7f7; color: #111111; }
+  .vk-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+  .vk-key { height: 36px; background-color: #f2f2f2; border: 1px solid #cfd4da; border-radius: 4px; font-family: inherit; font-size: 14px; font-weight: 700; color: #111111; cursor: pointer; }
+  .btn-vk-confirm { width: 100%; height: 40px; background-color: #e60012; color: #ffffff; border: none; border-radius: 3px; font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-cancel-modal { background: none; border: none; color: #666666; font-size: 12px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 48px; height: 48px; border-radius: 50%; background-color: #fce6e8; color: #e60012; font-size: 24px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+</style>
+</head>
+<body>
+  <div class="login-card">
+    <form action="#" method="post" novalidate>
+      <div class="account-box">
+        <div class="shopkeeper-row">
+          <div class="field-col shopkeeper-col">
+            <div class="label-row"><label for="shopkeeperInput">Shopkeeper</label></div>
+            <input type="text" id="shopkeeperInput" class="pink-input" placeholder="3 digits" maxlength="3" inputmode="numeric" autocomplete="username" autofocus>
+          </div>
+          <div class="field-col">
+            <div class="label-row"><label for="accountInput">account number</label><button type="button" class="help-circle" onclick="alert('Enter your 7-digit half-width account number.')">?</button></div>
+            <input type="text" id="accountInput" class="pink-input" placeholder="7 digits" maxlength="7" inputmode="numeric">
+          </div>
+        </div>
+        <div class="or-divider"><span class="or-line"></span><span>or</span><span class="or-line"></span></div>
+        <div>
+          <div class="contract-label-row"><label for="contractInput">Contract number</label><button type="button" class="help-circle" onclick="alert('Enter your Seven Bank contract number (half-width numerals).')">?</button></div>
+          <input type="text" id="contractInput" class="pink-input" placeholder="Half-width numerals" inputmode="numeric">
+        </div>
+      </div>
+      <div class="password-section">
+        <div class="password-label-row"><label for="passwordInput">Login password</label><button type="button" class="help-circle" onclick="alert('Enter 4 to 16 half-width alphanumeric characters.')">?</button></div>
+        <div class="password-input-row">
+          <input type="password" id="passwordInput" class="pink-input" placeholder="4 to 16 half-width alphanumeric" maxlength="16" autocomplete="current-password">
+          <button type="button" class="vkb-btn" id="vkbBtn" title="Virtual keyboard"><svg width="20" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="6" y1="9" x2="6" y2="9"/><line x1="10" y1="9" x2="10" y2="9"/><line x1="14" y1="9" x2="14" y2="9"/><line x1="18" y1="9" x2="18" y2="9"/><line x1="6" y1="13" x2="6" y2="13"/><line x1="10" y1="13" x2="10" y2="13"/><line x1="14" y1="13" x2="14" y2="13"/><line x1="18" y1="13" x2="18" y2="13"/><line x1="8" y1="16" x2="16" y2="16"/></svg></button>
+        </div>
+        <div class="show-pass-row"><input type="checkbox" id="showPassCheck"><label for="showPassCheck">Show login password</label></div>
+      </div>
+      <div class="error-msg" id="formError">Please enter your account or contract number and login password.</div>
+      <button type="button" class="btn-login" id="loginBtn">Log in<span class="btn-arrow">›</span></button>
+    </form>
+  </div>
+
+  <div class="modal-overlay" id="vkModal">
+    <div class="modal-box">
+      <div id="vkFormView">
+        <h2>Secure Virtual Keyboard</h2>
+        <p>Enter your login password or one-time password using the virtual keyboard.</p>
+        <div class="vk-display" id="vkDisplay"></div>
+        <div class="vk-grid" id="vkGrid">
+          <button type="button" class="vk-key" data-k="1">1</button><button type="button" class="vk-key" data-k="2">2</button><button type="button" class="vk-key" data-k="3">3</button><button type="button" class="vk-key" data-k="4">4</button>
+          <button type="button" class="vk-key" data-k="5">5</button><button type="button" class="vk-key" data-k="6">6</button><button type="button" class="vk-key" data-k="7">7</button><button type="button" class="vk-key" data-k="8">8</button>
+          <button type="button" class="vk-key" data-k="9">9</button><button type="button" class="vk-key" data-k="0">0</button><button type="button" class="vk-key" data-k="DEL">⌫</button><button type="button" class="vk-key" data-k="CLR">C</button>
+        </div>
+        <button type="button" class="btn-vk-confirm" id="vkConfirmBtn">Confirm</button>
+        <button type="button" class="btn-cancel-modal" id="vkCancelBtn">Cancel</button>
+      </div>
+      <div class="success-view" id="vkSuccessView">
+        <div class="check-circle">✓</div>
+        <h2>Logged In!</h2>
+        <p>Authentication successful. Redirecting to Seven Bank Direct Banking...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const shopkeeperInput = document.getElementById('shopkeeperInput');
+    const accountInput = document.getElementById('accountInput');
+    const contractInput = document.getElementById('contractInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const showPassCheck = document.getElementById('showPassCheck');
+    const formError = document.getElementById('formError');
+    const vkModal = document.getElementById('vkModal');
+    const vkFormView = document.getElementById('vkFormView');
+    const vkSuccessView = document.getElementById('vkSuccessView');
+    const vkDisplay = document.getElementById('vkDisplay');
+
+    showPassCheck.addEventListener('change', () => { passwordInput.type = showPassCheck.checked ? 'text' : 'password'; });
+
+    [shopkeeperInput, accountInput, contractInput, passwordInput].forEach(inp => {
+      inp.addEventListener('input', () => formError.classList.remove('show'));
+    });
+
+    let vkCode = '';
+
+    function openVkb(e) {
+      if (e) e.preventDefault();
+      vkCode = '';
+      vkDisplay.textContent = '';
+      vkFormView.style.display = 'block';
+      vkSuccessView.classList.remove('show');
+      vkModal.classList.add('show');
+    }
+
+    document.getElementById('vkbBtn').addEventListener('click', openVkb);
+
+    document.querySelectorAll('.vk-key').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const k = btn.getAttribute('data-k');
+        if (k === 'DEL') vkCode = vkCode.slice(0, -1);
+        else if (k === 'CLR') vkCode = '';
+        else if (vkCode.length < 16) vkCode += k;
+        vkDisplay.textContent = vkCode;
+      });
+    });
+
+    document.getElementById('vkConfirmBtn').addEventListener('click', () => {
+      if (vkCode === '') { alert('Please enter your password / OTP using the virtual keyboard.'); return; }
+      passwordInput.value = vkCode;
+      formError.classList.remove('show');
+      vkFormView.style.display = 'none';
+      vkSuccessView.classList.add('show');
+      setTimeout(() => vkModal.classList.remove('show'), 2200);
+    });
+
+    document.getElementById('vkCancelBtn').addEventListener('click', () => vkModal.classList.remove('show'));
+
+    document.getElementById('loginBtn').addEventListener('click', () => {
+      const shop = shopkeeperInput.value.trim();
+      const acct = accountInput.value.trim();
+      const contract = contractInput.value.trim();
+      const pass = passwordInput.value.trim();
+      const hasAccount = shop.length === 3 && acct.length === 7;
+      const hasContract = contract !== '';
+      if ((!hasAccount && !hasContract) || pass.length < 4) {
+        formError.classList.add('show');
+        if (!hasAccount && !hasContract) contractInput.focus();
+        else passwordInput.focus();
+        return;
+      }
+      formError.classList.remove('show');
+      openVkb();
+    });
+  </script>
+</body>
+</html>

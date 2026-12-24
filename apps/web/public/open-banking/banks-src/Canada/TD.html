@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Welcome to Online Banking</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; min-height: 100vh; display: flex; justify-content: center; align-items: center; background: #eef2f5; padding: 20px; }
+  .page-container { width: 100%; max-width: 440px; min-height: 515px; position: relative; padding: 16px 18px 28px 40px; background-image: linear-gradient(to right, rgba(248,250,252,0.85) 0%, rgba(248,250,252,0.45) 60%, rgba(230,235,240,0.2) 100%), url('https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=900&q=80'); background-size: cover; background-position: right center; border-bottom: 4px solid #0e5a3a; box-shadow: 0 4px 16px rgba(0,0,0,0.08); overflow: hidden; }
+  h1 { font-size: 24px; font-weight: 700; color: #0d5c3a; margin-bottom: 16px; white-space: nowrap; }
+  .login-card { width: 368px; background: rgba(255,255,255,0.72); backdrop-filter: blur(2px); border: 1px solid rgba(180,190,195,0.65); padding: 42px 32px 50px 36px; }
+  .input-group { position: relative; margin-bottom: 22px; }
+  .input-group input { width: 100%; height: 48px; background: #fff; border: 1px solid #8c8c8c; border-radius: 1px; padding: 8px 42px 8px 12px; font-size: 15px; color: #333; outline: none; }
+  .input-group input:focus { border-color: #0d5c3a; box-shadow: 0 0 0 1px rgba(13,92,58,0.2); }
+  .eye-icon { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: #0d7a32; cursor: pointer; display: flex; }
+  .remember-row { display: flex; align-items: center; gap: 12px; margin: 10px 0 18px 4px; }
+  .remember-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: #0d5c3a; cursor: pointer; }
+  .remember-row label { font-size: 16px; color: #4a4a4a; cursor: pointer; }
+  .btn-wrapper { display: flex; justify-content: center; margin-bottom: 26px; }
+  .btn-login { width: 224px; height: 38px; background: rgba(255,255,255,0.85); color: #a6a6a6; border: 1px solid #8c8c8c; border-radius: 1px; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .btn-login.enabled { background: #0e5a3a; color: #fff; cursor: pointer; }
+  .forgot-link { display: inline-flex; align-items: center; gap: 8px; color: #0d6e32; font-size: 16px; font-weight: 700; text-decoration: none; margin-left: -18px; }
+  .forgot-link:hover { text-decoration: underline; }
+  .chevron-right { width: 14px; height: 14px; stroke: #0d6e32; stroke-width: 2.5; fill: none; }
+  .error-msg { color: #c8102e; font-size: 12px; margin-top: -14px; margin-bottom: 14px; display: none; }
+  .error-msg.show { display: block; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background: #fff; width: 100%; max-width: 380px; border-radius: 4px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0,0,0,0.35); }
+  .modal-box h2 { font-size: 18px; font-weight: 700; color: #0e5a3a; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444; line-height: 1.5; margin-bottom: 16px; }
+  .otp-input { width: 100%; height: 44px; border: 1.5px solid #888; border-radius: 1px; padding: 8px 12px; font-size: 19px; text-align: center; letter-spacing: 5px; outline: none; margin-bottom: 10px; }
+  .btn-verify { width: 100%; height: 42px; background: #0e5a3a; color: #fff; border: none; border-radius: 1px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-cancel-modal { background: none; border: none; color: #666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 52px; height: 52px; border-radius: 50%; background: #e6f7ee; color: #0e5a3a; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+</style>
+</head>
+<body>
+  <div class="page-container">
+    <h1>Welcome to Online Banking</h1>
+    <div class="login-card">
+      <form action="#" method="post" novalidate>
+        <div class="input-group">
+          <input type="text" id="username" placeholder="User name" aria-label="User name" autocomplete="username" autofocus>
+        </div>
+        <div class="input-group">
+          <input type="password" id="password" placeholder="Password" aria-label="Password" autocomplete="current-password">
+          <span class="eye-icon" id="togglePassword" aria-label="Show password">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5C6.5 5 2.2 9.2 1 12c1.2 2.8 5.5 7 11 7s9.8-4.2 11-7c-1.2-2.8-5.5-7-11-7zm0 11.5c-2.5 0-4.5-2-4.5-4.5S9.5 7.5 12 7.5s4.5 2 4.5 4.5-2 4.5-4.5 4.5zm0-7c-1.4 0-2.5 1.1-2.5 2.5s1.1 2.5 2.5 2.5 2.5-1.1 2.5-2.5-1.1-2.5-2.5-2.5z"/></svg>
+          </span>
+        </div>
+
+        <div class="remember-row">
+          <input type="checkbox" id="remember">
+          <label for="remember">Remember me</label>
+        </div>
+
+        <div class="error-msg" id="formError">Please enter your User name and Password.</div>
+
+        <div class="btn-wrapper">
+          <button type="button" class="btn-login" id="loginBtn" disabled>Log in</button>
+        </div>
+
+        <a href="https://www.td.com/ca/en/personal-banking/help/" target="_blank" rel="noopener noreferrer" class="forgot-link">
+          Forgot user name and/or password?
+          <svg class="chevron-right" viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg>
+        </a>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="otpModal">
+    <div class="modal-box">
+      <div id="otpFormView">
+        <h2>TD Verification Code</h2>
+        <p>Enter the 6-digit verification code sent to your registered phone to complete log in.</p>
+        <input type="text" class="otp-input" id="otpInput" maxlength="6" inputmode="numeric" placeholder="000000">
+        <div class="error-msg" id="otpError">Please enter a valid 6-digit code.</div>
+        <button type="button" class="btn-verify" id="verifyBtn">Verify &amp; Log in</button>
+        <button type="button" class="btn-cancel-modal" id="cancelModalBtn">Cancel</button>
+      </div>
+      <div class="success-view" id="otpSuccessView"><div class="check-circle">✓</div><h2>Logged In!</h2><p>Verification successful. Redirecting to TD EasyWeb...</p></div>
+    </div>
+  </div>
+
+  <script>
+    const username = document.getElementById('username');
+    const password = document.getElementById('password');
+    const remember = document.getElementById('remember');
+    const togglePassword = document.getElementById('togglePassword');
+    const loginBtn = document.getElementById('loginBtn');
+    const formError = document.getElementById('formError');
+    const otpModal = document.getElementById('otpModal');
+    const otpFormView = document.getElementById('otpFormView');
+    const otpSuccessView = document.getElementById('otpSuccessView');
+    const otpInput = document.getElementById('otpInput');
+    const otpError = document.getElementById('otpError');
+
+    const SAVED_KEY = 'td_remembered_username';
+    try {
+      const saved = localStorage.getItem(SAVED_KEY);
+      if (saved) { username.value = saved; remember.checked = true; }
+    } catch {}
+
+    togglePassword.addEventListener('click', () => { password.type = password.type === 'password' ? 'text' : 'password'; password.focus(); });
+
+    function validateForm() {
+      const ready = username.value.trim() !== '' && password.value.trim() !== '';
+      loginBtn.disabled = !ready;
+      loginBtn.classList.toggle('enabled', ready);
+      formError.classList.remove('show');
+    }
+
+    username.addEventListener('input', validateForm);
+    password.addEventListener('input', validateForm);
+
+    loginBtn.addEventListener('click', () => {
+      if (loginBtn.disabled) return;
+
+      try {
+        if (remember.checked) localStorage.setItem(SAVED_KEY, username.value.trim());
+        else localStorage.removeItem(SAVED_KEY);
+      } catch {}
+
+      otpFormView.style.display = 'block';
+      otpSuccessView.classList.remove('show');
+      otpInput.value = '';
+      otpError.classList.remove('show');
+      otpModal.classList.add('show');
+      otpInput.focus();
+    });
+
+    otpInput.addEventListener('input', () => { otpInput.value = otpInput.value.replace(/\D/g, ''); if (otpInput.value.length === 6) otpError.classList.remove('show'); });
+    document.getElementById('verifyBtn').addEventListener('click', () => {
+      if (!/^\d{6}$/.test(otpInput.value.trim())) { otpError.classList.add('show'); otpInput.focus(); return; }
+      otpError.classList.remove('show');
+      otpFormView.style.display = 'none';
+      otpSuccessView.classList.add('show');
+      setTimeout(() => otpModal.classList.remove('show'), 2200);
+    });
+    document.getElementById('cancelModalBtn').addEventListener('click', () => otpModal.classList.remove('show'));
+  </script>
+</body>
+</html>

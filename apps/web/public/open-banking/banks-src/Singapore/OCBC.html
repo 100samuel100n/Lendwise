@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OCBC Singapore – Online Banking Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #f4f6f9; color: #222222; min-height: 100vh; display: flex; flex-direction: column; }
+  .top-bar { height: 4px; background-color: #d6001c; width: 100%; }
+  .top-header { background-color: #ffffff; height: 68px; display: flex; justify-content: space-between; align-items: center; padding: 0 40px; border-bottom: 1px solid #e2e6ea; }
+  .ocbc-logo { display: flex; align-items: center; gap: 8px; text-decoration: none; }
+  .ocbc-mark { width: 34px; height: 34px; background-color: #d6001c; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: #ffffff; font-weight: 800; font-size: 16px; }
+  .ocbc-text { font-size: 21px; font-weight: 800; color: #d6001c; letter-spacing: -0.3px; }
+  .header-right { display: flex; align-items: center; gap: 20px; font-size: 13px; font-weight: 600; }
+  .header-link { color: #d6001c; text-decoration: none; cursor: pointer; background: none; border: none; font-family: inherit; font-size: 13px; font-weight: 600; }
+  .header-link:hover { text-decoration: underline; }
+  .main-area { flex: 1; display: flex; justify-content: center; align-items: center; padding: 40px 20px 60px; }
+  .login-card { background-color: #ffffff; width: 100%; max-width: 420px; border-radius: 8px; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08); padding: 34px 36px 32px; }
+  .login-card h1 { font-size: 22px; font-weight: 700; color: #111111; margin-bottom: 6px; }
+  .subtitle { font-size: 13px; color: #555555; margin-bottom: 26px; line-height: 1.45; }
+  .form-group { margin-bottom: 18px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 600; color: #222222; margin-bottom: 6px; }
+  .form-group input { width: 100%; height: 44px; border: 1px solid #b8c4d0; border-radius: 4px; padding: 8px 12px; font-family: inherit; font-size: 15px; color: #111111; outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
+  .form-group input:focus { border-color: #d6001c; box-shadow: 0 0 0 2px rgba(214, 0, 28, 0.15); }
+  .error-msg { color: #c8102e; font-size: 12px; margin-top: 5px; display: none; }
+  .error-msg.show { display: block; }
+  .btn-login { width: 100%; height: 46px; background-color: #d6001c; color: #ffffff; border: none; border-radius: 4px; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 6px; margin-bottom: 18px; transition: background-color 0.2s; }
+  .btn-login:hover { background-color: #b50017; }
+  .secondary-links { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
+  .secondary-links a { color: #d6001c; font-size: 13px; font-weight: 600; text-decoration: none; }
+  .secondary-links a:hover { text-decoration: underline; }
+  .btn-singpass { width: 100%; height: 44px; background-color: #ffffff; color: #d6001c; border: 1.5px solid #d6001c; border-radius: 4px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; margin-bottom: 16px; transition: background-color 0.15s; }
+  .btn-singpass:hover { background-color: #fff2f3; }
+  .singpass-icon { width: 20px; height: 20px; }
+  .signup-prompt { text-align: center; font-size: 12.5px; color: #555555; border-top: 1px solid #e6e9ef; padding-top: 18px; }
+  .signup-prompt a { color: #d6001c; font-weight: 700; text-decoration: none; }
+  .signup-prompt a:hover { text-decoration: underline; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background-color: #ffffff; width: 100%; max-width: 390px; border-radius: 8px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35); }
+  .modal-box h2 { font-size: 18px; font-weight: 700; color: #d6001c; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444444; line-height: 1.5; margin-bottom: 16px; }
+  .otp-methods { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+  .otp-method-btn { background-color: #f4f6f9; border: 1px solid #d0d7e2; border-radius: 5px; padding: 11px 14px; display: flex; align-items: center; gap: 10px; font-family: inherit; font-size: 13px; font-weight: 600; color: #222222; cursor: pointer; text-align: left; transition: border-color 0.15s, background-color 0.15s; }
+  .otp-method-btn.selected, .otp-method-btn:hover { border-color: #d6001c; background-color: #fff5f5; }
+  .otp-input { width: 100%; height: 44px; border: 1.5px solid #888888; border-radius: 5px; padding: 8px 12px; font-size: 19px; text-align: center; letter-spacing: 5px; outline: none; margin-bottom: 10px; }
+  .otp-input:focus { border-color: #d6001c; }
+  .modal-err { color: #c8102e; font-size: 12px; margin-bottom: 10px; display: none; }
+  .modal-err.show { display: block; }
+  .btn-verify { width: 100%; height: 42px; background-color: #d6001c; color: #ffffff; border: none; border-radius: 4px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-verify:hover { background-color: #b50017; }
+  .btn-cancel-modal { background: none; border: none; color: #666666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 52px; height: 52px; border-radius: 50%; background-color: #fce6e8; color: #d6001c; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+  @media (max-width: 520px) { .top-header { padding: 0 16px; } .login-card { padding: 26px 20px; } }
+</style>
+</head>
+<body>
+
+  <div class="top-bar"></div>
+
+  <header class="top-header">
+    <a href="https://www.ocbc.com" target="_blank" rel="noopener noreferrer" class="ocbc-logo">
+      <div class="ocbc-mark">O</div>
+      <span class="ocbc-text">OCBC</span>
+    </a>
+    <div class="header-right">
+      <a href="https://www.ocbc.com/personal-banking/help-and-support" target="_blank" rel="noopener noreferrer" class="header-link">Help</a>
+      <button type="button" class="header-link" onclick="alert('Switch language: English / 中文')">English</button>
+    </div>
+  </header>
+
+  <main class="main-area">
+    <div class="login-card">
+      <h1>Online Banking</h1>
+      <p class="subtitle">Enter your Access Code and PIN to log in to OCBC Internet Banking.</p>
+
+      <form action="#" method="post">
+        <div class="form-group">
+          <label for="accessCodeInput">Access Code</label>
+          <input type="text" id="accessCodeInput" autocomplete="username" autofocus>
+          <div class="error-msg" id="codeError">Please enter your Access Code.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="pinInput">PIN (6 digits)</label>
+          <input type="password" id="pinInput" maxlength="6" inputmode="numeric" autocomplete="current-password">
+          <div class="error-msg" id="pinError">Please enter your 6-digit PIN.</div>
+        </div>
+
+        <button type="button" class="btn-login" id="loginBtn">Login</button>
+      </form>
+
+      <div class="secondary-links">
+        <a href="https://www.ocbc.com/personal-banking/digital-banking/online-banking" target="_blank" rel="noopener noreferrer">No Access Code / PIN? Click here</a>
+        <a href="https://www.ocbc.com/reset" target="_blank" rel="noopener noreferrer">Forgot Access Code or PIN?</a>
+      </div>
+
+      <button type="button" class="btn-singpass" onclick="alert('Redirecting to Singpass login...')">
+        <svg class="singpass-icon" viewBox="0 0 24 24" fill="#d6001c">
+          <circle cx="12" cy="12" r="10" fill="#d6001c"/>
+          <path d="M8 12 L11 15 L16 9" stroke="#ffffff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        </svg>
+        Login with Singpass
+      </button>
+
+      <p class="signup-prompt">
+        Don't have Online Banking? <a href="https://www.ocbc.com/getonline" target="_blank" rel="noopener noreferrer">Sign up now</a>
+      </p>
+    </div>
+  </main>
+
+  <div class="modal-overlay" id="otpModal">
+    <div class="modal-box">
+      <div id="otpFormView">
+        <h2>Two-Factor Authentication</h2>
+        <p>Authorise this login using OCBC OneToken or an SMS OTP sent to your registered mobile number.</p>
+
+        <div class="otp-methods" id="otpMethods">
+          <button type="button" class="otp-method-btn selected" data-method="onetoken">
+            📱 OCBC OneToken (Push Notification)
+          </button>
+          <button type="button" class="otp-method-btn" data-method="sms">
+            ✉️ SMS OTP to Registered Mobile
+          </button>
+        </div>
+
+        <div id="onetokenSection" style="margin-bottom: 14px;">
+          <p style="font-size: 12px; color: #333; background: #f4f6f9; padding: 10px; border-radius: 4px;">
+            With OCBC OneToken active, approve the login via the push notification sent to your OCBC Digital app. No OTP entry needed.
+          </p>
+        </div>
+
+        <div id="smsSection" style="display: none; margin-bottom: 14px;">
+          <input type="text" class="otp-input" id="smsInput" maxlength="6" inputmode="numeric" placeholder="000000">
+          <div class="modal-err" id="smsError">Please enter the 6-digit SMS OTP.</div>
+        </div>
+
+        <button type="button" class="btn-verify" id="verifyBtn">Submit &amp; Log In</button>
+        <button type="button" class="btn-cancel-modal" id="cancelModalBtn">Cancel</button>
+      </div>
+
+      <div class="success-view" id="otpSuccessView">
+        <div class="check-circle">✓</div>
+        <h2>Logged In!</h2>
+        <p>Authentication successful. Redirecting to your OCBC Internet Banking dashboard...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const accessCodeInput = document.getElementById('accessCodeInput');
+    const pinInput = document.getElementById('pinInput');
+    const codeError = document.getElementById('codeError');
+    const pinError = document.getElementById('pinError');
+
+    const otpModal = document.getElementById('otpModal');
+    const otpFormView = document.getElementById('otpFormView');
+    const otpSuccessView = document.getElementById('otpSuccessView');
+    const onetokenSection = document.getElementById('onetokenSection');
+    const smsSection = document.getElementById('smsSection');
+    const smsInput = document.getElementById('smsInput');
+    const smsError = document.getElementById('smsError');
+
+    let selectedMethod = 'onetoken';
+
+    document.querySelectorAll('.otp-method-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.otp-method-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedMethod = btn.getAttribute('data-method');
+        onetokenSection.style.display = (selectedMethod === 'onetoken') ? 'block' : 'none';
+        smsSection.style.display = (selectedMethod === 'sms') ? 'block' : 'none';
+        if (selectedMethod === 'sms') smsInput.focus();
+      });
+    });
+
+    accessCodeInput.addEventListener('input', () => codeError.classList.remove('show'));
+    pinInput.addEventListener('input', () => {
+      pinInput.value = pinInput.value.replace(/\D/g, '');
+      if (pinInput.value.length === 6) pinError.classList.remove('show');
+    });
+
+    document.getElementById('loginBtn').addEventListener('click', () => {
+      const code = accessCodeInput.value.trim();
+      const pin = pinInput.value.trim();
+      let valid = true;
+
+      if (code === '') { codeError.classList.add('show'); valid = false; }
+      if (pin.length !== 6) { pinError.classList.add('show'); valid = false; }
+
+      if (!valid) {
+        if (code === '') accessCodeInput.focus();
+        else pinInput.focus();
+        return;
+      }
+
+      otpFormView.style.display = 'block';
+      otpSuccessView.classList.remove('show');
+      smsInput.value = '';
+      smsError.classList.remove('show');
+      selectedMethod = 'onetoken';
+      document.querySelectorAll('.otp-method-btn').forEach(b => b.classList.toggle('selected', b.getAttribute('data-method') === 'onetoken'));
+      onetokenSection.style.display = 'block';
+      smsSection.style.display = 'none';
+      otpModal.classList.add('show');
+    });
+
+    smsInput.addEventListener('input', () => {
+      smsInput.value = smsInput.value.replace(/\D/g, '');
+      if (smsInput.value.length === 6) smsError.classList.remove('show');
+    });
+
+    document.getElementById('verifyBtn').addEventListener('click', () => {
+      if (selectedMethod === 'sms' && !/^\d{6}$/.test(smsInput.value.trim())) {
+        smsError.classList.add('show');
+        smsInput.focus();
+        return;
+      }
+      otpFormView.style.display = 'none';
+      otpSuccessView.classList.add('show');
+      setTimeout(() => otpModal.classList.remove('show'), 2200);
+    });
+
+    document.getElementById('cancelModalBtn').addEventListener('click', () => {
+      otpModal.classList.remove('show');
+    });
+  </script>
+
+</body>
+</html>

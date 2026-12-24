@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIB – Online Banking Log In</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #141414; color: #ffffff; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 24px 16px; }
+  .aib-card { background-color: #272727; width: 100%; max-width: 385px; border-radius: 6px; padding: 28px 28px 32px; text-align: center; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
+  .aib-logo { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 60px; height: 60px; background-color: #a6196e; border-radius: 4px; margin-bottom: 14px; text-decoration: none; }
+  .aib-logo svg { width: 26px; height: 22px; margin-bottom: 4px; }
+  .aib-logo-text { font-size: 17px; font-weight: 800; color: #ffffff; letter-spacing: 0.5px; line-height: 1; }
+  .aib-card h1 { font-size: 22px; font-weight: 700; color: #ffffff; margin-bottom: 26px; }
+  .form-inner { text-align: left; }
+  .form-group { margin-bottom: 18px; }
+  .form-group label { display: block; font-size: 12px; font-weight: 600; color: #d0d0d0; margin-bottom: 6px; }
+  .form-group input { width: 100%; height: 42px; background-color: #272727; border: 1px solid #666666; border-radius: 5px; padding: 8px 12px; font-family: inherit; font-size: 15px; color: #ffffff; outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
+  .form-group input:focus { border-color: #00a37a; box-shadow: 0 0 0 2px rgba(0, 163, 122, 0.25); }
+  .error-msg { color: #ff6b8b; font-size: 12px; margin-top: 5px; display: none; }
+  .error-msg.show { display: block; }
+  .button-row { display: flex; gap: 18px; margin-top: 26px; margin-bottom: 36px; }
+  .btn-cancel { flex: 1; height: 42px; background-color: #4b4b4b; color: #ffffff; border: none; border-radius: 5px; font-family: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+  .btn-login { flex: 1; height: 42px; background-color: #00a37a; color: #ffffff; border: none; border-radius: 5px; font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+  .trouble-link { display: inline-block; color: #c95ba5; font-size: 13px; font-weight: 700; text-decoration: underline; margin-bottom: 26px; }
+  .footer-links { display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; }
+  .footer-links a { color: #cccccc; text-decoration: underline; }
+  .footer-sep { color: #888888; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background-color: #272727; color: #ffffff; width: 100%; max-width: 370px; border-radius: 6px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55); }
+  .modal-box h2 { font-size: 18px; font-weight: 700; color: #00a37a; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #cccccc; line-height: 1.5; margin-bottom: 16px; }
+  .btn-verify { width: 100%; height: 42px; background-color: #00a37a; color: #ffffff; border: none; border-radius: 5px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-cancel-modal { background: none; border: none; color: #aaaaaa; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 52px; height: 52px; border-radius: 50%; background-color: #0e362b; color: #00d19d; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+</style>
+</head>
+<body>
+  <div class="aib-card">
+    <a href="https://aib.ie/" class="aib-logo" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 32 24" fill="none">
+        <path d="M4 10 C8 4, 16 4, 20 10 C16 16, 8 16, 4 10 Z" stroke="#ffffff" stroke-width="2.2"/>
+        <path d="M12 12 C16 6, 24 6, 28 12 C24 18, 16 18, 12 12 Z" stroke="#ffffff" stroke-width="2.2"/>
+        <circle cx="12" cy="10" r="1.5" fill="#ffffff"/>
+        <circle cx="20" cy="12" r="1.5" fill="#ffffff"/>
+      </svg>
+      <span class="aib-logo-text">AIB</span>
+    </a>
+    <h1>Log in</h1>
+    <form action="#" class="form-inner" novalidate>
+      <div class="form-group">
+        <label for="regNumberInput">Registration number* (8 digits)</label>
+        <input type="text" id="regNumberInput" maxlength="8" inputmode="numeric" autocomplete="username" autofocus>
+        <div class="error-msg" id="regError">Please enter your 8-digit Registration number.</div>
+      </div>
+      <div class="form-group">
+        <label for="pacInput">5-digit Personal Access Code (PAC)*</label>
+        <input type="password" id="pacInput" maxlength="5" inputmode="numeric" autocomplete="current-password">
+        <div class="error-msg" id="pacError">Please enter your 5-digit PAC.</div>
+      </div>
+      <div class="button-row">
+        <button type="button" class="btn-cancel" id="cancelBtn">Cancel</button>
+        <button type="button" class="btn-login" id="loginBtn">Log In</button>
+      </div>
+    </form>
+    <a href="https://aib.ie/ways-to-bank/mobile-banking/trouble-logging-in" class="trouble-link" target="_blank" rel="noopener noreferrer">Trouble logging in?</a>
+    <div class="footer-links">
+      <a href="https://aib.ie/terms-and-conditions" target="_blank" rel="noopener noreferrer">Terms</a>
+      <span class="footer-sep">|</span>
+      <a href="https://aib.ie/help" target="_blank" rel="noopener noreferrer">Help</a>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="otpModal">
+    <div class="modal-box">
+      <div id="otpFormView">
+        <h2>AIB Security Verification</h2>
+        <p>A push notification has been sent to your AIB Authenticator App. Open the app and approve the login request to continue.</p>
+        <button type="button" class="btn-verify" id="verifyBtn">I have approved in the App</button>
+        <button type="button" class="btn-cancel-modal" id="cancelModalBtn">Cancel</button>
+      </div>
+      <div class="success-view" id="otpSuccessView">
+        <div class="check-circle">✓</div>
+        <h2>Logged In!</h2>
+        <p>Verification successful. Redirecting to AIB Online Banking...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const regNumberInput = document.getElementById('regNumberInput');
+    const pacInput = document.getElementById('pacInput');
+    const regError = document.getElementById('regError');
+    const pacError = document.getElementById('pacError');
+    const otpModal = document.getElementById('otpModal');
+    const otpFormView = document.getElementById('otpFormView');
+    const otpSuccessView = document.getElementById('otpSuccessView');
+
+    regNumberInput.addEventListener('input', () => {
+      regNumberInput.value = regNumberInput.value.replace(/\D/g, '').slice(0, 8);
+      regError.classList.remove('show');
+    });
+    pacInput.addEventListener('input', () => {
+      pacInput.value = pacInput.value.replace(/\D/g, '');
+      if (pacInput.value.length === 5) pacError.classList.remove('show');
+    });
+    document.getElementById('cancelBtn').addEventListener('click', () => {
+      regNumberInput.value = ''; pacInput.value = '';
+      regError.classList.remove('show'); pacError.classList.remove('show');
+      regNumberInput.focus();
+    });
+    document.getElementById('loginBtn').addEventListener('click', () => {
+      const reg = regNumberInput.value.trim();
+      const pac = pacInput.value.trim();
+      let valid = true;
+      if (reg.length !== 8) { regError.classList.add('show'); valid = false; }
+      if (pac.length !== 5) { pacError.classList.add('show'); valid = false; }
+      if (!valid) { if (reg.length !== 8) regNumberInput.focus(); else pacInput.focus(); return; }
+      otpFormView.style.display = 'block';
+      otpSuccessView.classList.remove('show');
+      otpModal.classList.add('show');
+    });
+    document.getElementById('verifyBtn').addEventListener('click', () => {
+      otpFormView.style.display = 'none';
+      otpSuccessView.classList.add('show');
+      setTimeout(() => otpModal.classList.remove('show'), 2200);
+    });
+    document.getElementById('cancelModalBtn').addEventListener('click', () => {
+      otpModal.classList.remove('show');
+    });
+  </script>
+</body>
+</html>

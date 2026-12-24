@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crédit Agricole – Accès à mes comptes</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f4f6f8; color: #1a1a1a; min-height: 100vh; }
+  .top-header { background: #fff; height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 32px; border-bottom: 1px solid #e0e0e0; }
+  .ca-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .ca-mark { width: 36px; height: 36px; background: #006a4e; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 18px; }
+  .ca-logo-text { font-size: 18px; font-weight: 700; color: #006a4e; }
+  .header-link { color: #006a4e; font-size: 13.5px; font-weight: 600; text-decoration: none; }
+  .main-area { display: flex; justify-content: center; padding: 40px 20px 60px; }
+  .login-card { background: #fff; width: 100%; max-width: 440px; border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); padding: 32px 36px 36px; }
+  h1 { font-size: 22px; font-weight: 700; color: #006a4e; margin-bottom: 8px; }
+  .subtitle { font-size: 13.5px; color: #555; margin-bottom: 26px; line-height: 1.45; }
+  .form-group { margin-bottom: 18px; }
+  .form-group label { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 6px; }
+  .input-wrapper { position: relative; display: flex; align-items: center; }
+  .input-wrapper input { width: 100%; height: 46px; border: 1px solid #b0b0b0; border-radius: 4px; padding: 8px 40px 8px 12px; font-size: 15px; outline: none; }
+  .input-wrapper input:focus { border-color: #006a4e; box-shadow: 0 0 0 2px rgba(0,106,78,0.15); }
+  .eye-btn { position: absolute; right: 10px; background: none; border: none; cursor: pointer; color: #555; display: flex; }
+  .error-msg { color: #c8102e; font-size: 12px; margin-top: 5px; display: none; }
+  .error-msg.show { display: block; }
+  .forgot-link { display: inline-block; color: #006a4e; font-size: 13px; font-weight: 600; text-decoration: underline; margin: 4px 0 20px; }
+  .remember-row { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; }
+  .remember-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: #006a4e; cursor: pointer; }
+  .remember-row label { font-size: 13.5px; cursor: pointer; }
+  .btn-login { width: 100%; height: 46px; background: #006a4e; color: #fff; border: none; border-radius: 4px; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; margin-bottom: 20px; }
+  .security-note { background: #f0f7f4; border-left: 3px solid #006a4e; padding: 10px 12px; font-size: 12px; line-height: 1.5; color: #333; }
+  .step2-panel { display: none; }
+  .step2-panel.active { display: block; }
+  .step1-panel.hidden { display: none; }
+  .back-link { display: inline-flex; align-items: center; gap: 5px; color: #006a4e; font-size: 13px; font-weight: 600; text-decoration: underline; margin-bottom: 18px; cursor: pointer; background: none; border: none; font-family: inherit; }
+  .auth-info-box { background: #f0f7f4; border: 1px solid #cce0d8; border-radius: 4px; padding: 14px 16px; font-size: 13px; line-height: 1.5; color: #333; margin-bottom: 22px; }
+  .auth-info-box strong { color: #006a4e; }
+  .auth-input-group { margin-bottom: 20px; }
+  .auth-input-group label { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 6px; }
+  .auth-input-group input { width: 100%; height: 46px; border: 1px solid #b0b0b0; border-radius: 4px; padding: 8px 12px; font-size: 16px; letter-spacing: 2px; text-align: center; outline: none; }
+  .btn-verify { width: 100%; height: 46px; background: #006a4e; color: #fff; border: none; border-radius: 4px; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .success-box { display: none; background: #e8f5e9; border: 1px solid #a5d6a7; color: #1b5e20; padding: 14px; font-size: 13px; margin-top: 18px; border-radius: 4px; }
+  .success-box.show { display: block; }
+</style>
+</head>
+<body>
+  <header class="top-header">
+    <a href="https://www.credit-agricole.fr/" target="_blank" rel="noopener noreferrer" class="ca-logo">
+      <div class="ca-mark">CA</div>
+      <span class="ca-logo-text">Crédit Agricole</span>
+    </a>
+    <a href="https://www.credit-agricole.fr/" target="_blank" rel="noopener noreferrer" class="header-link">Mon Espace</a>
+  </header>
+
+  <main class="main-area">
+    <div class="login-card">
+      <div class="step1-panel" id="step1">
+        <h1>Accéder à mes comptes</h1>
+        <p class="subtitle">Saisissez votre identifiant à 11 chiffres et votre code personnel à 6 chiffres.</p>
+        <form action="#" method="post" novalidate>
+          <div class="form-group">
+            <label for="identifiant">Identifiant</label>
+            <div class="input-wrapper"><input type="text" id="identifiant" maxlength="11" inputmode="numeric" autocomplete="username" autofocus></div>
+            <div class="error-msg" id="identifiantError">Veuillez saisir votre identifiant à 11 chiffres.</div>
+          </div>
+          <div class="form-group">
+            <label for="codePersonnel">Code personnel</label>
+            <div class="input-wrapper">
+              <input type="password" id="codePersonnel" maxlength="6" inputmode="numeric" autocomplete="current-password">
+              <button type="button" class="eye-btn" id="togglePassword" aria-label="Afficher le code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+            <div class="error-msg" id="codeError">Veuillez saisir votre code personnel à 6 chiffres.</div>
+          </div>
+          <a href="https://www.credit-agricole.fr/particulier/assistance.html" target="_blank" rel="noopener noreferrer" class="forgot-link">Code personnel perdu ou bloqué ?</a>
+          <div class="remember-row">
+            <input type="checkbox" id="remember">
+            <label for="remember">Mémoriser mon identifiant</label>
+          </div>
+          <button type="button" class="btn-login" id="loginBtn">Se connecter</button>
+        </form>
+        <div class="security-note"><strong>Sécurité :</strong> Une authentification forte vous sera demandée tous les 90 à 180 jours via SMS ou l'application Ma Banque (SécuriPass).</div>
+      </div>
+
+      <div class="step2-panel" id="step2">
+        <button type="button" class="back-link" id="backBtn">‹ Retour à l'identification</button>
+        <h1>Authentification forte</h1>
+        <div class="auth-info-box"><strong>Vérification de sécurité :</strong> Pour renforcer la sécurité de vos comptes, veuillez saisir le code reçu par SMS ou généré par l'application Ma Banque (SécuriPass).</div>
+        <div class="auth-input-group">
+          <label for="authCode">Code d'authentification (6 chiffres)</label>
+          <input type="text" id="authCode" maxlength="6" inputmode="numeric" placeholder="000000">
+          <div class="error-msg" id="authError">Veuillez saisir un code à 6 chiffres.</div>
+        </div>
+        <button type="button" class="btn-verify" id="verifyBtn">Valider</button>
+        <div class="success-box" id="successBox"><strong>Connexion réussie.</strong> Vous seriez maintenant redirigé vers la synthèse de vos comptes.</div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const step1 = document.getElementById('step1');
+    const step2 = document.getElementById('step2');
+    const identifiantInput = document.getElementById('identifiant');
+    const codeInput = document.getElementById('codePersonnel');
+    const identifiantError = document.getElementById('identifiantError');
+    const codeError = document.getElementById('codeError');
+    const loginBtn = document.getElementById('loginBtn');
+    const backBtn = document.getElementById('backBtn');
+    const authInput = document.getElementById('authCode');
+    const authError = document.getElementById('authError');
+    const verifyBtn = document.getElementById('verifyBtn');
+    const successBox = document.getElementById('successBox');
+    const togglePassword = document.getElementById('togglePassword');
+    const remember = document.getElementById('remember');
+
+    const SAVED_KEY = 'credit_agricole_remembered_id';
+    try {
+      const saved = localStorage.getItem(SAVED_KEY);
+      if (saved) { identifiantInput.value = saved; remember.checked = true; }
+    } catch {}
+
+    togglePassword.addEventListener('click', () => {
+      codeInput.type = codeInput.type === 'password' ? 'text' : 'password';
+    });
+
+    loginBtn.addEventListener('click', () => {
+      const id = identifiantInput.value.trim();
+      const code = codeInput.value.trim();
+      let valid = true;
+      if (id.length !== 11) { identifiantError.classList.add('show'); valid = false; } else identifiantError.classList.remove('show');
+      if (code.length !== 6) { codeError.classList.add('show'); valid = false; } else codeError.classList.remove('show');
+      if (!valid) return;
+
+      try {
+        if (remember.checked) localStorage.setItem(SAVED_KEY, id);
+        else localStorage.removeItem(SAVED_KEY);
+      } catch {}
+
+      step1.classList.add('hidden');
+      step2.classList.add('active');
+      authInput.focus();
+    });
+
+    identifiantInput.addEventListener('input', () => {
+      identifiantInput.value = identifiantInput.value.replace(/\D/g, '');
+      if (identifiantInput.value.length === 11) identifiantError.classList.remove('show');
+    });
+    codeInput.addEventListener('input', () => {
+      codeInput.value = codeInput.value.replace(/\D/g, '');
+      if (codeInput.value.length === 6) codeError.classList.remove('show');
+    });
+
+    backBtn.addEventListener('click', () => {
+      step2.classList.remove('active');
+      step1.classList.remove('hidden');
+      successBox.classList.remove('show');
+      identifiantInput.focus();
+    });
+
+    verifyBtn.addEventListener('click', () => {
+      const auth = authInput.value.trim();
+      if (!/^\d{6}$/.test(auth)) { authError.classList.add('show'); authInput.focus(); return; }
+      authError.classList.remove('show');
+      successBox.classList.add('show');
+    });
+
+    authInput.addEventListener('input', () => {
+      authInput.value = authInput.value.replace(/\D/g, '');
+      if (authInput.value.length === 6) authError.classList.remove('show');
+    });
+  </script>
+</body>
+</html>

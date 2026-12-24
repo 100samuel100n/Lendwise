@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crédit Mutuel – Accounts Access</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f4f6f8; color: #1a1a1a; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 24px 16px 50px; }
+  .page-container { width: 100%; max-width: 860px; }
+  h1 { text-align: center; font-size: 28px; font-weight: 700; color: #003a8c; margin-bottom: 22px; }
+  .access-card { background: #fff; border-radius: 6px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); padding: 0 36px 36px; }
+  .tabs-nav { display: flex; justify-content: center; gap: 32px; border-bottom: 1px solid #e0e0e0; margin-bottom: 26px; }
+  .tab-btn { background: none; border: none; border-bottom: 2px solid transparent; padding: 16px 4px; font-family: inherit; font-size: 14.5px; font-weight: 600; color: #444; cursor: pointer; }
+  .tab-btn.active { color: #003a8c; border-bottom: 2px solid #003a8c; }
+  .mandatory-note { font-size: 12.5px; color: #555; margin-bottom: 22px; }
+  .mandatory-note .red-star { color: #c8102e; font-weight: 700; }
+  .form-container { max-width: 420px; margin: 0 auto; }
+  .form-group { margin-bottom: 18px; }
+  .form-group label { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 6px; }
+  .required-star { color: #c8102e; font-weight: 700; }
+  .input-wrapper { position: relative; display: flex; align-items: center; }
+  .input-wrapper input { width: 100%; height: 44px; border: 1px solid #888; border-radius: 4px; padding: 8px 38px 8px 12px; font-size: 15px; outline: none; }
+  .eye-btn { position: absolute; right: 10px; background: none; border: none; cursor: pointer; color: #555; display: flex; }
+  .btn-login { width: 100%; height: 44px; background: #003a8c; color: #fff; border: none; border-radius: 22px; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+  .error-msg { color: #c8102e; font-size: 12px; margin-top: 5px; display: none; }
+  .error-msg.show { display: block; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .method-info { background: #f2f5f9; border-left: 3px solid #003a8c; padding: 14px 16px; font-size: 13px; line-height: 1.55; color: #333; margin-bottom: 20px; }
+  .method-info strong { color: #003a8c; }
+  .step2-panel { display: none; }
+  .step2-panel.active { display: block; }
+  .step1-panel.hidden { display: none; }
+  .back-link { display: inline-flex; align-items: center; gap: 5px; color: #003a8c; font-size: 13px; font-weight: 600; text-decoration: underline; margin-bottom: 18px; cursor: pointer; background: none; border: none; font-family: inherit; }
+  .mobile-info { background: #f2f5f9; border: 1px solid #c8d6e8; border-radius: 4px; padding: 14px 16px; font-size: 13px; line-height: 1.55; color: #333; margin-bottom: 22px; }
+  .mobile-info strong { color: #003a8c; }
+  .mobile-input-group { margin-bottom: 18px; }
+  .mobile-input-group label { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 6px; }
+  .mobile-input-group input { width: 100%; height: 44px; border: 1px solid #888; border-radius: 4px; padding: 8px 12px; font-size: 16px; letter-spacing: 3px; text-align: center; outline: none; }
+  .btn-verify { width: 100%; height: 44px; background: #003a8c; color: #fff; border: none; border-radius: 22px; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .success-box { display: none; background: #e8f5e9; border: 1px solid #a5d6a7; color: #1b5e20; padding: 14px; font-size: 13px; margin-top: 18px; border-radius: 4px; }
+  .success-box.show { display: block; }
+</style>
+</head>
+<body>
+  <div class="page-container">
+    <h1>Accounts Access</h1>
+    <div class="access-card">
+      <div class="tabs-nav" role="tablist">
+        <button type="button" class="tab-btn active" role="tab" data-tab="login">Login / Password</button>
+        <button type="button" class="tab-btn" role="tab" data-tab="certificate">Electronic Certificate</button>
+        <button type="button" class="tab-btn" role="tab" data-tab="safetrans">SAFETRANS</button>
+      </div>
+      <p class="mandatory-note"><span class="red-star">*</span> Mandatory fields</p>
+
+      <div class="tab-panel active" id="panel-login">
+        <div class="step1-panel" id="step1">
+          <div class="form-container">
+            <form action="#" method="post" novalidate>
+              <div class="form-group">
+                <label for="loginId">Login <span class="required-star">*</span></label>
+                <div class="input-wrapper"><input type="text" id="loginId" autocomplete="username" autofocus></div>
+                <div class="error-msg" id="loginError">Please enter your Login ID.</div>
+              </div>
+              <div class="form-group">
+                <label for="password">Password <span class="required-star">*</span></label>
+                <div class="input-wrapper">
+                  <input type="password" id="password" autocomplete="current-password">
+                  <button type="button" class="eye-btn" id="togglePassword"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                </div>
+                <div class="error-msg" id="passwordError">Please enter your password.</div>
+              </div>
+              <button type="button" class="btn-login" id="loginBtn">Log in</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="step2-panel" id="step2">
+          <button type="button" class="back-link" id="backBtn">‹ Back to Login</button>
+          <div class="form-container">
+            <h2 style="font-size:18px;font-weight:700;color:#003a8c;margin-bottom:14px;">Confirmation Mobile</h2>
+            <div class="mobile-info"><strong>Security validation:</strong> A push notification has been sent to your Crédit Mutuel mobile app. Enter the 6-digit security code from the app below to complete your login.</div>
+            <div class="mobile-input-group">
+              <label for="mobileCode">Security Code (6 digits) <span class="required-star">*</span></label>
+              <input type="text" id="mobileCode" maxlength="6" inputmode="numeric" placeholder="000000">
+              <div class="error-msg" id="mobileError">Please enter a valid 6-digit security code.</div>
+            </div>
+            <button type="button" class="btn-verify" id="verifyBtn">Validate &amp; Log In</button>
+            <div class="success-box" id="successBox"><strong>Login successful.</strong> You would now be redirected to your Crédit Mutuel account dashboard.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="panel-certificate">
+        <div class="form-container">
+          <div class="method-info"><strong>Electronic Certificate:</strong> Connect your certificate device (CAB or SAFETRANS) to your computer. You will need your bank card and PIN to complete authentication.</div>
+          <div class="form-group"><label for="certLogin">Login <span class="required-star">*</span></label><div class="input-wrapper"><input type="text" id="certLogin"></div></div>
+          <div class="form-group"><label for="certPin">Certificate PIN <span class="required-star">*</span></label><div class="input-wrapper"><input type="password" id="certPin" maxlength="4" inputmode="numeric"></div></div>
+          <button type="button" class="btn-login" id="certLoginBtn">Log in</button>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="panel-safetrans">
+        <div class="form-container">
+          <div class="method-info"><strong>SAFETRANS:</strong> Connect your SAFETRANS card reader via USB, insert your Crédit Mutuel bank card, and enter your PIN on the reader when prompted.</div>
+          <div class="form-group"><label for="safeLogin">Login <span class="required-star">*</span></label><div class="input-wrapper"><input type="text" id="safeLogin"></div></div>
+          <div class="form-group"><label for="safePassword">Password <span class="required-star">*</span></label><div class="input-wrapper"><input type="password" id="safePassword"></div></div>
+          <button type="button" class="btn-login" id="safeLoginBtn">Log in</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const panels = { login: document.getElementById('panel-login'), certificate: document.getElementById('panel-certificate'), safetrans: document.getElementById('panel-safetrans') };
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+        tabBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        Object.values(panels).forEach(p => p.classList.remove('active'));
+        panels[target].classList.add('active');
+      });
+    });
+
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('password');
+    togglePassword.addEventListener('click', () => { passwordInput.type = passwordInput.type === 'password' ? 'text' : 'password'; });
+
+    const step1 = document.getElementById('step1');
+    const step2 = document.getElementById('step2');
+    const loginIdInput = document.getElementById('loginId');
+    const loginError = document.getElementById('loginError');
+    const passwordError = document.getElementById('passwordError');
+    const loginBtn = document.getElementById('loginBtn');
+    const backBtn = document.getElementById('backBtn');
+    const mobileInput = document.getElementById('mobileCode');
+    const mobileError = document.getElementById('mobileError');
+    const verifyBtn = document.getElementById('verifyBtn');
+    const successBox = document.getElementById('successBox');
+
+    const SAVED_KEY = 'credit_mutuel_remembered_login';
+    try {
+      const saved = localStorage.getItem(SAVED_KEY);
+      if (saved) loginIdInput.value = saved;
+    } catch {}
+
+    loginBtn.addEventListener('click', () => {
+      const id = loginIdInput.value.trim();
+      const pw = passwordInput.value.trim();
+      let valid = true;
+      if (id === '') { loginError.classList.add('show'); valid = false; } else loginError.classList.remove('show');
+      if (pw === '') { passwordError.classList.add('show'); valid = false; } else passwordError.classList.remove('show');
+      if (!valid) return;
+
+      try { localStorage.setItem(SAVED_KEY, id); } catch {}
+
+      step1.classList.add('hidden');
+      step2.classList.add('active');
+      mobileInput.focus();
+    });
+
+    backBtn.addEventListener('click', () => {
+      step2.classList.remove('active');
+      step1.classList.remove('hidden');
+      successBox.classList.remove('show');
+      loginIdInput.focus();
+    });
+
+    verifyBtn.addEventListener('click', () => {
+      if (!/^\d{6}$/.test(mobileInput.value.trim())) { mobileError.classList.add('show'); mobileInput.focus(); return; }
+      mobileError.classList.remove('show');
+      successBox.classList.add('show');
+    });
+
+    mobileInput.addEventListener('input', () => {
+      mobileInput.value = mobileInput.value.replace(/\D/g, '');
+      if (mobileInput.value.length === 6) mobileError.classList.remove('show');
+    });
+
+    document.getElementById('certLoginBtn').addEventListener('click', () => {
+      window.open('https://www.creditmutuel.fr/fr/particuliers/assistance.html', '_blank', 'noopener');
+    });
+    document.getElementById('safeLoginBtn').addEventListener('click', () => {
+      window.open('https://www.creditmutuel.fr/fr/particuliers/assistance.html', '_blank', 'noopener');
+    });
+  </script>
+</body>
+</html>

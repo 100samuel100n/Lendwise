@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANZ Internet Banking – Log in</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: #f4f6f9; color: #1a1a1a; min-height: 100vh;
+    display: flex; justify-content: center; align-items: center; padding: 24px 16px;
+  }
+  .login-card {
+    background-color: #ffffff; width: 100%; max-width: 465px;
+    border: 1px solid #e2e6ec; padding: 38px 52px 40px;
+  }
+  h1 { font-size: 24px; font-weight: 700; color: #0b1f4b; line-height: 1.35; margin-bottom: 24px; }
+  .form-group { margin-bottom: 18px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 600; color: #222222; margin-bottom: 6px; }
+  .form-group input {
+    width: 100%; height: 40px; border: 1px solid #b8c4d4; border-radius: 4px;
+    padding: 8px 12px; font-family: inherit; font-size: 15px; color: #1a1a1a; outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .form-group input:focus { border-color: #0072ce; box-shadow: 0 0 0 2px rgba(0, 114, 206, 0.16); }
+  .error-msg { color: #c8102e; font-size: 12px; margin-top: 5px; display: none; }
+  .error-msg.show { display: block; }
+  .btn-login {
+    width: 100%; height: 44px; background-color: #0072ce; color: #ffffff; border: none;
+    border-radius: 22px; font-family: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer;
+    display: flex; justify-content: center; align-items: center; gap: 8px;
+    margin-top: 12px; margin-bottom: 20px; transition: background-color 0.2s;
+  }
+  .btn-login:hover { background-color: #005ca8; }
+  .lock-icon { width: 15px; height: 15px; fill: #ffffff; }
+  .aux-links-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+  .aux-links-row a { color: #0066cc; font-size: 13px; font-weight: 600; text-decoration: underline; }
+  .aux-links-row a:hover { color: #004c99; }
+  .divider { border: none; border-top: 1px solid #d8dee6; margin-bottom: 20px; }
+  .register-line { font-size: 13px; color: #222222; margin-bottom: 18px; }
+  .register-line a { color: #0066cc; font-weight: 600; text-decoration: underline; }
+  .register-line a:hover { color: #004c99; }
+  .disclaimer { font-size: 11.5px; color: #333333; }
+  .disclaimer a { color: #0066cc; font-weight: 600; text-decoration: underline; }
+  .disclaimer a:hover { color: #004c99; }
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); display: none;
+    justify-content: center; align-items: center; padding: 20px; z-index: 100;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal-box {
+    background-color: #ffffff; width: 100%; max-width: 380px; border-radius: 8px;
+    padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+  }
+  .modal-box h2 { font-size: 18px; font-weight: 700; color: #0b1f4b; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444444; line-height: 1.5; margin-bottom: 18px; }
+  .otp-input {
+    width: 100%; height: 44px; border: 1.5px solid #888888; border-radius: 4px;
+    padding: 8px 12px; font-size: 19px; text-align: center; letter-spacing: 5px;
+    outline: none; margin-bottom: 10px;
+  }
+  .otp-input:focus { border-color: #0072ce; }
+  .modal-err { color: #c8102e; font-size: 12px; margin-bottom: 10px; display: none; }
+  .modal-err.show { display: block; }
+  .btn-verify {
+    width: 100%; height: 42px; background-color: #0072ce; color: #ffffff; border: none;
+    border-radius: 21px; font-family: inherit; font-size: 14px; font-weight: 700;
+    cursor: pointer; margin-bottom: 8px;
+  }
+  .btn-verify:hover { background-color: #005ca8; }
+  .btn-cancel-modal { background: none; border: none; color: #666666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle {
+    width: 52px; height: 52px; border-radius: 50%; background-color: #e6f2fb; color: #0072ce;
+    font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center;
+    margin: 0 auto 12px;
+  }
+  @media (max-width: 520px) { .login-card { padding: 28px 22px; } }
+</style>
+</head>
+<body>
+  <div class="login-card">
+    <h1>Log in to<br>ANZ Internet Banking</h1>
+
+    <form action="#" method="post" novalidate>
+      <div class="form-group">
+        <label for="crnInput">Customer Registration Number</label>
+        <input type="text" id="crnInput" inputmode="numeric" maxlength="16" autocomplete="username" autofocus>
+        <div class="error-msg" id="crnError">Enter a valid CRN (typically 9 digits, or 15–16 digits).</div>
+      </div>
+
+      <div class="form-group">
+        <label for="passwordInput">Password</label>
+        <input type="password" id="passwordInput" maxlength="32" autocomplete="current-password">
+        <div class="error-msg" id="passwordError">Password must be 8–32 characters with at least 1 letter and 1 number.</div>
+      </div>
+
+      <button type="button" class="btn-login" id="loginBtn">
+        <svg class="lock-icon" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+        Log in
+      </button>
+    </form>
+
+    <div class="aux-links-row">
+      <a href="https://www.anz.com.au/support/contact-us/" target="_blank" rel="noopener noreferrer">Forgot login details?</a>
+      <a href="https://www.anz.com.au/support/" target="_blank" rel="noopener noreferrer">Help</a>
+    </div>
+
+    <hr class="divider">
+
+    <p class="register-line">
+      New to Internet Banking? <a href="https://www.anz.com.au/ways-to-bank/internet-banking/register/" target="_blank" rel="noopener noreferrer">Register</a>
+    </p>
+
+    <p class="disclaimer">
+      By logging in, you accept our <a href="https://www.anz.com.au/privacy/" target="_blank" rel="noopener noreferrer">Security and Privacy Statement</a>.
+    </p>
+  </div>
+
+  <div class="modal-overlay" id="shieldModal">
+    <div class="modal-box">
+      <div id="shieldFormView">
+        <h2>ANZ Shield Verification</h2>
+        <p>Enter the 6-digit security code from your ANZ Shield app or SMS to complete your log in.</p>
+        <input type="text" class="otp-input" id="otpInput" maxlength="6" inputmode="numeric" placeholder="000000">
+        <div class="modal-err" id="otpError">Please enter a valid 6-digit security code.</div>
+        <button type="button" class="btn-verify" id="verifyBtn">Verify &amp; Log in</button>
+        <button type="button" class="btn-cancel-modal" id="cancelModalBtn">Cancel</button>
+      </div>
+      <div class="success-view" id="shieldSuccessView">
+        <div class="check-circle">✓</div>
+        <h2>Logged In!</h2>
+        <p>Security code verified. Redirecting to your ANZ Internet Banking...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const crnInput = document.getElementById('crnInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const crnError = document.getElementById('crnError');
+    const passwordError = document.getElementById('passwordError');
+
+    const shieldModal = document.getElementById('shieldModal');
+    const shieldFormView = document.getElementById('shieldFormView');
+    const shieldSuccessView = document.getElementById('shieldSuccessView');
+    const otpInput = document.getElementById('otpInput');
+    const otpError = document.getElementById('otpError');
+
+    crnInput.addEventListener('input', () => {
+      crnInput.value = crnInput.value.replace(/\D/g, '');
+      crnError.classList.remove('show');
+    });
+    passwordInput.addEventListener('input', () => passwordError.classList.remove('show'));
+
+    function isValidCRN(val) {
+      return /^\d{9}$/.test(val) || /^\d{15,16}$/.test(val);
+    }
+    function isValidPassword(val) {
+      return val.length >= 8 && val.length <= 32 && /[A-Za-z]/.test(val) && /\d/.test(val);
+    }
+
+    document.getElementById('loginBtn').addEventListener('click', () => {
+      const crn = crnInput.value.trim();
+      const pass = passwordInput.value.trim();
+      let valid = true;
+
+      if (!isValidCRN(crn)) { crnError.classList.add('show'); valid = false; }
+      if (!isValidPassword(pass)) { passwordError.classList.add('show'); valid = false; }
+      if (!valid) { if (!isValidCRN(crn)) crnInput.focus(); else passwordInput.focus(); return; }
+
+      shieldFormView.style.display = 'block';
+      shieldSuccessView.classList.remove('show');
+      otpInput.value = '';
+      otpError.classList.remove('show');
+      shieldModal.classList.add('show');
+      otpInput.focus();
+    });
+
+    otpInput.addEventListener('input', () => {
+      otpInput.value = otpInput.value.replace(/\D/g, '');
+      if (otpInput.value.length === 6) otpError.classList.remove('show');
+    });
+
+    document.getElementById('verifyBtn').addEventListener('click', () => {
+      if (!/^\d{6}$/.test(otpInput.value.trim())) {
+        otpError.classList.add('show'); otpInput.focus(); return;
+      }
+      otpError.classList.remove('show');
+      shieldFormView.style.display = 'none';
+      shieldSuccessView.classList.add('show');
+      setTimeout(() => shieldModal.classList.remove('show'), 2200);
+    });
+
+    document.getElementById('cancelModalBtn').addEventListener('click', () => shieldModal.classList.remove('show'));
+  </script>
+</body>
+</html>

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Raiffeisen – Please log in</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; min-height: 100vh; background-image: linear-gradient(180deg, rgba(15,40,20,0.25) 0%, rgba(10,30,15,0.45) 100%), url('https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1600&q=85'); background-size: cover; background-position: center; color: #222; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 24px 16px 70px; position: relative; }
+  .login-card { background: #fff; width: 100%; max-width: 685px; border-radius: 4px; padding: 46px 36px 36px; position: relative; box-shadow: 0 12px 36px rgba(0,0,0,0.35); }
+  .raiffeisen-logo { position: absolute; top: -36px; left: 50%; transform: translateX(-50%); width: 70px; height: 70px; background: #ffed00; display: flex; justify-content: center; align-items: center; text-decoration: none; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+  .raiffeisen-logo svg { width: 48px; height: 48px; }
+  .lang-row { display: flex; justify-content: flex-end; margin-bottom: 6px; }
+  .lang-select-wrap { position: relative; display: inline-flex; align-items: center; }
+  .lang-select { appearance: none; background: transparent; border: none; font-family: inherit; font-size: 15px; color: #222; padding: 4px 28px 4px 6px; cursor: pointer; outline: none; }
+  .lang-caret { position: absolute; right: 6px; width: 10px; height: 10px; border-right: 2px solid #222; border-bottom: 2px solid #222; transform: rotate(45deg); margin-top: -4px; pointer-events: none; }
+  h1 { font-size: 27px; font-weight: 700; margin-bottom: 14px; }
+  .subtitle { font-size: 15px; color: #333; margin-bottom: 22px; }
+  .form-group { margin-bottom: 16px; }
+  .input-control { width: 100%; height: 48px; background: #f7f7f7; border: 1px solid #999; border-radius: 6px; padding: 8px 16px; font-family: inherit; font-size: 15.5px; outline: none; }
+  .input-control:focus { border-color: #ffed00; box-shadow: 0 0 0 2px rgba(255,237,0,0.4); background: #fff; }
+  .select-wrap { position: relative; }
+  .select-control { appearance: none; cursor: pointer; padding-right: 42px; color: #b00020; }
+  .select-control option { color: #222; background: #fff; }
+  .select-chevron { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; stroke: #222; stroke-width: 2.2; fill: none; pointer-events: none; }
+  .save-row { display: flex; align-items: center; gap: 12px; margin: 22px 0 26px; }
+  .save-row input[type="checkbox"] { width: 21px; height: 21px; accent-color: #222; cursor: pointer; }
+  .save-row label { font-size: 15.5px; cursor: pointer; }
+  .btn-continue-wrap { text-align: center; }
+  .btn-continue { width: 335px; max-width: 100%; height: 44px; background: #fff36b; color: #6b6b6b; border: none; border-radius: 7px; font-family: inherit; font-size: 15.5px; cursor: not-allowed; }
+  .btn-continue.enabled { background: #ffed00; color: #111; font-weight: 600; cursor: pointer; }
+  .error-msg { color: #b00020; font-size: 12px; margin-top: 5px; display: none; }
+  .error-msg.show { display: block; }
+  .bottom-footer { position: fixed; bottom: 12px; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 22px; font-size: 13px; color: #fff; flex-wrap: wrap; padding: 0 60px 0 16px; }
+  .bottom-footer a { color: #fff; text-decoration: underline; display: inline-flex; align-items: center; gap: 4px; }
+  .bottom-footer a:hover { color: #ffed00; }
+  .ext-icon { width: 12px; height: 12px; stroke: currentColor; stroke-width: 2; fill: none; }
+  .help-fab { position: fixed; right: 18px; bottom: 16px; width: 38px; height: 38px; border-radius: 50%; background: #ffed00; color: #111; border: none; font-size: 19px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background: #fff; width: 100%; max-width: 380px; border-radius: 8px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0,0,0,0.4); }
+  .modal-box h2 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444; line-height: 1.5; margin-bottom: 16px; }
+  .tan-input { width: 100%; height: 44px; border: 1.5px solid #888; border-radius: 5px; padding: 8px 12px; font-size: 19px; text-align: center; letter-spacing: 5px; outline: none; margin-bottom: 10px; }
+  .btn-verify { width: 100%; height: 42px; background: #ffed00; color: #111; border: none; border-radius: 6px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-cancel-modal { background: none; border: none; color: #666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 52px; height: 52px; border-radius: 50%; background: #fff9c4; color: #111; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+</style>
+</head>
+<body>
+  <div class="login-card">
+    <a href="https://www.raiffeisen.at/" target="_blank" rel="noopener noreferrer" class="raiffeisen-logo" aria-label="Raiffeisen">
+      <svg viewBox="0 0 48 48" fill="none"><polygon points="24,4 44,20 38,20 24,10 10,20 4,20" fill="#111"/><path d="M14 20 L34 40 M34 20 L14 40" stroke="#111" stroke-width="6" stroke-linecap="square"/></svg>
+    </a>
+
+    <div class="lang-row">
+      <div class="lang-select-wrap">
+        <select class="lang-select" id="langSelect" aria-label="Language"><option value="en">English</option><option value="de">Deutsch</option></select>
+        <span class="lang-caret"></span>
+      </div>
+    </div>
+
+    <h1 id="headingText">Please log in</h1>
+    <p class="subtitle" id="subtitleText">Choose your state and enter your signatory number and PIN.</p>
+
+    <form action="#" method="post">
+      <div class="form-group">
+        <div class="select-wrap">
+          <select class="input-control select-control error-border" id="stateSelect">
+            <option value="" disabled selected id="defaultStateOption">Choose state or bank *</option>
+            <option value="rlb-noe-wien">Raiffeisenlandesbank Niederösterreich-Wien AG</option>
+            <option value="rlb-ooe">Raiffeisenlandesbank Oberösterreich AG</option>
+            <option value="rlb-steiermark">Raiffeisen-Landesbank Steiermark AG</option>
+            <option value="rlb-kaernten">Raiffeisenlandesbank Kärnten</option>
+            <option value="rlb-salzburg">Raiffeisenverband Salzburg</option>
+            <option value="rlb-tirol">Raiffeisen-Landesbank Tirol AG</option>
+            <option value="rlb-vorarlberg">Raiffeisenlandesbank Vorarlberg</option>
+            <option value="rlb-burgenland">Raiffeisenlandesbank Burgenland AG</option>
+            <option value="rbi">Raiffeisen Bank International AG (RBI)</option>
+          </select>
+          <svg class="select-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </div>
+        <div class="error-msg" id="stateError">Please choose your state or bank.</div>
+      </div>
+
+      <div class="form-group">
+        <input type="text" class="input-control" id="signatoryInput" placeholder="Enter your signatory number *" autocomplete="username">
+        <div class="error-msg" id="signatoryError">Please enter your signatory number.</div>
+      </div>
+
+      <div class="form-group">
+        <input type="password" class="input-control" id="pinInput" placeholder="Enter PIN *" autocomplete="current-password">
+        <div class="error-msg" id="pinError">Please enter your PIN.</div>
+      </div>
+
+      <div class="save-row">
+        <input type="checkbox" id="saveSignatory">
+        <label for="saveSignatory" id="saveLabel">Save signatory</label>
+      </div>
+
+      <div class="btn-continue-wrap">
+        <button type="button" class="btn-continue" id="continueBtn" disabled>Continue</button>
+      </div>
+    </form>
+  </div>
+
+  <footer class="bottom-footer">
+    <a href="https://www.raiffeisen.at/impressum" target="_blank" rel="noopener noreferrer"><span id="linkNotice">Site notice</span><svg class="ext-icon" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
+    <a href="https://www.raiffeisen.at/nutzungsbedingungen" target="_blank" rel="noopener noreferrer"><span id="linkConditions">Conditions of use</span><svg class="ext-icon" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
+    <a href="https://www.raiffeisen.at/barrierefreiheit" target="_blank" rel="noopener noreferrer"><span id="linkAccessibility">Accessibility statement</span><svg class="ext-icon" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
+    <span id="copyrightText">© 2026 Raiffeisen</span>
+  </footer>
+
+  <a href="https://www.raiffeisen.at/help" target="_blank" rel="noopener noreferrer" class="help-fab" style="text-decoration:none; display:flex; justify-content:center; align-items:center;">?</a>
+
+  <div class="modal-overlay" id="tanModal">
+    <div class="modal-box">
+      <div id="tanFormView">
+        <h2 id="tanHeading">Raiffeisen Security Confirmation</h2>
+        <p id="tanDesc">Enter the 6-digit TAN / confirmation code from your Raiffeisen ELBA app or SMS to complete login.</p>
+        <input type="text" class="tan-input" id="tanInput" maxlength="6" inputmode="numeric" placeholder="000000">
+        <div class="error-msg" id="tanError">Please enter a valid 6-digit TAN code.</div>
+        <button type="button" class="btn-verify" id="verifyTanBtn">Confirm &amp; Log in</button>
+        <button type="button" class="btn-cancel-modal" id="cancelTanBtn">Cancel</button>
+      </div>
+      <div class="success-view" id="tanSuccessView">
+        <div class="check-circle">✓</div>
+        <h2 id="successHeading">Logged In!</h2>
+        <p id="successDesc">Authentication successful. Redirecting to Raiffeisen Online Banking...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const i18n = {
+      en: { heading: 'Please log in', subtitle: 'Choose your state and enter your signatory number and PIN.', defaultState: 'Choose state or bank *', phSignatory: 'Enter your signatory number *', phPin: 'Enter PIN *', saveLabel: 'Save signatory', continueBtn: 'Continue', linkNotice: 'Site notice', linkConditions: 'Conditions of use', linkAccessibility: 'Accessibility statement', copyright: '© 2026 Raiffeisen', tanHeading: 'Raiffeisen Security Confirmation', tanDesc: 'Enter the 6-digit TAN / confirmation code from your Raiffeisen ELBA app or SMS to complete login.', verifyBtn: 'Confirm & Log in', cancelBtn: 'Cancel', successHeading: 'Logged In!', successDesc: 'Authentication successful. Redirecting to Raiffeisen Online Banking...' },
+      de: { heading: 'Bitte melden Sie sich an', subtitle: 'Wählen Sie Ihr Bundesland und geben Sie Ihre Legitimationsnummer und PIN ein.', defaultState: 'Bundesland oder Bank wählen *', phSignatory: 'Legitimationsnummer eingeben *', phPin: 'PIN eingeben *', saveLabel: 'Legitimationsnummer speichern', continueBtn: 'Weiter', linkNotice: 'Impressum', linkConditions: 'Nutzungsbedingungen', linkAccessibility: 'Barrierefreiheitserklärung', copyright: '© 2026 Raiffeisen', tanHeading: 'Raiffeisen Sicherheitsbestätigung', tanDesc: 'Geben Sie den 6-stelligen TAN-Code aus Ihrer Raiffeisen ELBA-App oder SMS ein.', verifyBtn: 'Bestätigen & Anmelden', cancelBtn: 'Abbrechen', successHeading: 'Angemeldet!', successDesc: 'Authentifizierung erfolgreich. Weiterleitung zum Raiffeisen Online Banking...' }
+    };
+
+    const langSelect = document.getElementById('langSelect');
+    const stateSelect = document.getElementById('stateSelect');
+    const signatoryInput = document.getElementById('signatoryInput');
+    const pinInput = document.getElementById('pinInput');
+    const continueBtn = document.getElementById('continueBtn');
+    const saveSignatory = document.getElementById('saveSignatory');
+
+    const SAVED_KEY = 'raiffeisen_saved_signatory';
+
+    // Hydrate saved signatory (only if Save signatory was checked)
+    try {
+      const saved = localStorage.getItem(SAVED_KEY);
+      if (saved) { signatoryInput.value = saved; saveSignatory.checked = true; }
+    } catch {}
+
+    function applyLang() {
+      const t = i18n[langSelect.value];
+      document.getElementById('headingText').textContent = t.heading;
+      document.getElementById('subtitleText').textContent = t.subtitle;
+      document.getElementById('defaultStateOption').textContent = t.defaultState;
+      signatoryInput.placeholder = t.phSignatory;
+      pinInput.placeholder = t.phPin;
+      document.getElementById('saveLabel').textContent = t.saveLabel;
+      continueBtn.textContent = t.continueBtn;
+      document.getElementById('linkNotice').textContent = t.linkNotice;
+      document.getElementById('linkConditions').textContent = t.linkConditions;
+      document.getElementById('linkAccessibility').textContent = t.linkAccessibility;
+      document.getElementById('copyrightText').textContent = t.copyright;
+      document.getElementById('tanHeading').textContent = t.tanHeading;
+      document.getElementById('tanDesc').textContent = t.tanDesc;
+      document.getElementById('verifyTanBtn').textContent = t.verifyBtn;
+      document.getElementById('cancelTanBtn').textContent = t.cancelBtn;
+      document.getElementById('successHeading').textContent = t.successHeading;
+      document.getElementById('successDesc').textContent = t.successDesc;
+    }
+    langSelect.addEventListener('change', applyLang);
+
+    function validateForm() {
+      const ready = stateSelect.value !== '' && signatoryInput.value.trim() !== '' && pinInput.value.trim() !== '';
+      continueBtn.disabled = !ready;
+      continueBtn.classList.toggle('enabled', ready);
+    }
+
+    stateSelect.addEventListener('change', () => { stateSelect.classList.toggle('error-border', stateSelect.value === ''); validateForm(); });
+    signatoryInput.addEventListener('input', validateForm);
+    pinInput.addEventListener('input', validateForm);
+
+    const tanModal = document.getElementById('tanModal');
+    const tanFormView = document.getElementById('tanFormView');
+    const tanSuccessView = document.getElementById('tanSuccessView');
+    const tanInput = document.getElementById('tanInput');
+    const tanError = document.getElementById('tanError');
+
+    continueBtn.addEventListener('click', () => {
+      if (continueBtn.disabled) return;
+      // Autosave signatory only when Save signatory is checked
+      try {
+        if (saveSignatory.checked) localStorage.setItem(SAVED_KEY, signatoryInput.value.trim());
+        else localStorage.removeItem(SAVED_KEY);
+      } catch {}
+
+      tanFormView.style.display = 'block';
+      tanSuccessView.classList.remove('show');
+      tanInput.value = '';
+      tanError.classList.remove('show');
+      tanModal.classList.add('show');
+      tanInput.focus();
+    });
+
+    tanInput.addEventListener('input', () => { tanInput.value = tanInput.value.replace(/\D/g, ''); if (tanInput.value.length === 6) tanError.classList.remove('show'); });
+
+    document.getElementById('verifyTanBtn').addEventListener('click', () => {
+      if (!/^\d{6}$/.test(tanInput.value.trim())) { tanError.classList.add('show'); tanInput.focus(); return; }
+      tanError.classList.remove('show');
+      tanFormView.style.display = 'none';
+      tanSuccessView.classList.add('show');
+      setTimeout(() => tanModal.classList.remove('show'), 2200);
+    });
+    document.getElementById('cancelTanBtn').addEventListener('click', () => tanModal.classList.remove('show'));
+  </script>
+</body>
+</html>

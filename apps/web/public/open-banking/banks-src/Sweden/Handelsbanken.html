@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Handelsbanken – Log in</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #f4f5f7; color: #1a1a1a; min-height: 100vh; }
+  .magenta-strip { height: 3px; background-color: #7a0c2e; }
+  .blue-strip { height: 34px; background-color: #00529b; }
+  .white-header { background-color: #ffffff; height: 68px; display: flex; align-items: center; padding: 0 48px; border-bottom: 1px solid #e2e5e9; }
+  .brand-logo { font-size: 21px; font-weight: 800; color: #00529b; text-decoration: none; letter-spacing: -0.3px; }
+  .main-area { display: flex; justify-content: center; padding: 46px 16px 60px; }
+  .login-card { background-color: #ffffff; width: 100%; max-width: 480px; border: 1px solid #d6dbe1; border-radius: 5px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04); overflow: hidden; }
+  .card-header { background-color: #eef6fb; padding: 16px; text-align: center; border-bottom: 1px solid #d6dbe1; }
+  .card-header h1 { font-size: 19px; font-weight: 700; color: #003a70; }
+  .method-list { display: flex; flex-direction: column; }
+  .method-row { display: flex; align-items: center; gap: 20px; padding: 16px 24px; border-bottom: 1px solid #e2e5e9; background-color: #ffffff; border-left: none; border-right: none; border-top: none; width: 100%; text-align: left; font-family: inherit; font-size: 15.5px; font-weight: 700; color: #003a70; cursor: pointer; transition: background-color 0.15s; }
+  .method-row:last-child { border-bottom: none; }
+  .method-row:hover { background-color: #f2f8fc; }
+  .method-icon { width: 44px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .login-view { display: none; }
+  .login-view.active { display: block; }
+  .how-to-bar { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; border-bottom: 1px solid #d6dbe1; font-size: 13.5px; color: #222222; cursor: pointer; background-color: #ffffff; }
+  .how-to-bar:hover { background-color: #f8fafc; }
+  .chevron-down { width: 16px; height: 16px; stroke: #444444; stroke-width: 2; fill: none; }
+  .view-body { padding: 22px 20px 24px; }
+  .method-emblem { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-bottom: 20px; }
+  .method-emblem span { font-size: 13.5px; font-weight: 700; color: #111111; }
+  .field-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+  .field-header label { font-size: 14px; font-weight: 700; color: #111111; }
+  .field-sub { font-weight: 400; color: #333333; }
+  .switch-user-btn { background: none; border: none; font-family: inherit; font-size: 12px; font-weight: 700; color: #003a70; cursor: pointer; padding: 0; }
+  .switch-user-btn:hover { text-decoration: underline; }
+  .text-input { width: 100%; height: 42px; border: 1px solid #888888; border-radius: 3px; padding: 8px 12px; font-size: 15px; color: #111111; outline: none; margin-bottom: 14px; transition: border-color 0.2s, box-shadow 0.2s; }
+  .text-input:focus { border-color: #00529b; box-shadow: 0 0 0 2px rgba(0, 82, 155, 0.15); }
+  .error-msg { color: #c8102e; font-size: 12px; margin-top: -10px; margin-bottom: 12px; display: none; }
+  .error-msg.show { display: block; }
+  .save-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .save-row input[type="checkbox"] { width: 16px; height: 16px; border: 1px solid #777777; border-radius: 2px; accent-color: #00529b; cursor: pointer; }
+  .save-row label { font-size: 14px; color: #111111; cursor: pointer; }
+  .save-hint { font-size: 12px; color: #444444; margin-bottom: 18px; }
+  .challenge-section { margin: 16px 0; }
+  .challenge-instruction-top { font-size: 12.5px; color: #222222; margin-bottom: 12px; }
+  .challenge-label { font-size: 13.5px; font-weight: 700; color: #111111; margin-bottom: 6px; }
+  .challenge-boxes { display: flex; gap: 14px; margin-bottom: 8px; }
+  .challenge-group { display: flex; gap: 4px; }
+  .challenge-digit { width: 24px; height: 30px; border: 1px solid #888888; border-radius: 2px; display: flex; justify-content: center; align-items: center; font-size: 15px; font-weight: 700; color: #111111; background-color: #ffffff; }
+  .challenge-hint { font-size: 11.5px; color: #444444; margin-bottom: 12px; }
+  .security-notice { display: flex; align-items: flex-start; gap: 8px; font-size: 11.5px; color: #222222; line-height: 1.45; margin-bottom: 16px; }
+  .info-circle-blue { width: 16px; height: 16px; border: 1.5px solid #00529b; border-radius: 50%; color: #00529b; font-size: 11px; font-weight: 700; display: inline-flex; justify-content: center; align-items: center; flex-shrink: 0; margin-top: 1px; }
+  .switch-title { font-size: 15.5px; font-weight: 700; color: #111111; margin-bottom: 14px; }
+  .switch-box { border: 1px solid #d6dbe1; border-radius: 3px; overflow: hidden; }
+  .switch-option { display: block; width: 100%; text-align: left; padding: 11px 14px; font-family: inherit; font-size: 13px; color: #00529b; text-decoration: underline; background-color: #ffffff; border: none; border-bottom: 1px solid #d6dbe1; cursor: pointer; }
+  .switch-option:last-child { border-bottom: none; }
+  .switch-option.selected { background-color: #eef6fb; }
+  .switch-option:hover { background-color: #f2f8fc; }
+  .card-footer { border-top: 1px solid #d6dbe1; padding: 14px 20px; display: flex; justify-content: flex-end; align-items: center; gap: 24px; background-color: #ffffff; }
+  .different-method-link { background: none; border: none; font-family: inherit; font-size: 12.5px; font-weight: 700; color: #003a70; cursor: pointer; }
+  .different-method-link:hover { text-decoration: underline; }
+  .btn-primary { background-color: #003a70; color: #ffffff; border: none; border-radius: 4px; padding: 9px 20px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: background-color 0.2s; }
+  .btn-primary:hover { background-color: #00284f; }
+  .btn-primary:disabled { background-color: #b0b8c2; cursor: not-allowed; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background-color: #ffffff; width: 100%; max-width: 370px; border-radius: 6px; padding: 24px; text-align: center; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.3); }
+  .modal-box h2 { font-size: 17px; font-weight: 700; color: #003a70; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444444; line-height: 1.5; margin-bottom: 16px; }
+  .qr-preview { width: 150px; height: 150px; margin: 0 auto 16px; border: 1px solid #dcdcdc; padding: 8px; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 50px; height: 50px; border-radius: 50%; background-color: #e6f7ee; color: #0f8a3c; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+</style>
+</head>
+<body>
+
+  <div class="magenta-strip"></div>
+  <div class="blue-strip"></div>
+
+  <header class="white-header">
+    <a href="https://www.handelsbanken.se" target="_blank" rel="noopener noreferrer" class="brand-logo">Handelsbanken</a>
+  </header>
+
+  <main class="main-area">
+    <div class="login-card">
+
+      <div id="screenMethods">
+        <div class="card-header"><h1>Log in</h1></div>
+        <div class="method-list">
+          <button type="button" class="method-row" id="btnReaderCable">
+            <span class="method-icon">
+              <svg width="42" height="42" viewBox="0 0 64 64" fill="none" stroke="#009fe3" stroke-width="2">
+                <rect x="18" y="8" width="24" height="38" rx="3" transform="rotate(-15 30 27)"/>
+                <rect x="22" y="14" width="16" height="9" transform="rotate(-15 30 27)"/>
+                <path d="M28 45 C30 52, 36 55, 42 53"/>
+              </svg>
+            </span>
+            <span>Card reader with cable</span>
+          </button>
+          <button type="button" class="method-row" id="btnReaderNoCable">
+            <span class="method-icon">
+              <svg width="42" height="42" viewBox="0 0 64 64" fill="none" stroke="#009fe3" stroke-width="2">
+                <rect x="20" y="8" width="22" height="36" rx="3" transform="rotate(-18 31 26)"/>
+                <rect x="24" y="14" width="14" height="8" transform="rotate(-18 31 26)"/>
+              </svg>
+            </span>
+            <span>Card reader without cable</span>
+          </button>
+          <button type="button" class="method-row" id="btnQrReader">
+            <span class="method-icon">
+              <svg width="42" height="42" viewBox="0 0 64 64" fill="none" stroke="#009fe3" stroke-width="2">
+                <rect x="20" y="8" width="22" height="36" rx="3" transform="rotate(-18 31 26)"/>
+                <rect x="22" y="22" width="12" height="12" transform="rotate(-18 31 26)"/>
+                <line x1="24" y1="27" x2="32" y2="27"/>
+                <line x1="24" y1="31" x2="30" y2="31"/>
+              </svg>
+            </span>
+            <span>QR-reader</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="login-view" id="viewQrReader">
+        <div class="card-header"><h1>Log in</h1></div>
+        <div class="how-to-bar" onclick="backToMethods()">
+          <span>How to log in</span>
+          <svg class="chevron-down" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </div>
+        <div class="view-body">
+          <div class="method-emblem">
+            <svg width="44" height="44" viewBox="0 0 64 64" fill="none" stroke="#009fe3" stroke-width="2">
+              <rect x="20" y="8" width="22" height="36" rx="3" transform="rotate(-18 31 26)"/>
+              <rect x="22" y="22" width="12" height="12" transform="rotate(-18 31 26)"/>
+              <line x1="24" y1="27" x2="32" y2="27"/>
+              <line x1="24" y1="31" x2="30" y2="31"/>
+            </svg>
+            <span>QR-reader</span>
+          </div>
+
+          <div class="field-header">
+            <label>Personal identity number <span class="field-sub">— YYYYMMDD-XXXX</span></label>
+          </div>
+          <input type="text" class="text-input" id="qrPersonnummerInput" maxlength="13" placeholder="YYYYMMDD-XXXX" autofocus>
+          <div class="error-msg" id="qrPersonError">Enter your Swedish personal identity number (YYYYMMDD-XXXX).</div>
+
+          <div class="save-row">
+            <input type="checkbox" id="qrSave">
+            <label for="qrSave">Save my personal identity number</label>
+          </div>
+          <div class="save-hint">Don't tick if you're using a shared device</div>
+        </div>
+        <div class="card-footer">
+          <button type="button" class="different-method-link" onclick="backToMethods()">Select a different log-in method</button>
+          <button type="button" class="btn-primary" id="qrContinueBtn">Continue</button>
+        </div>
+      </div>
+
+      <div class="login-view" id="viewReaderNoCable">
+        <div class="card-header"><h1>Log in</h1></div>
+        <div class="how-to-bar" onclick="backToMethods()">
+          <span>How to log in</span>
+          <svg class="chevron-down" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </div>
+        <div class="view-body">
+          <div style="font-size: 13px; font-weight: 700; color: #111; margin-bottom: 10px;">Card reader without cable</div>
+
+          <div class="field-header">
+            <label>Personal identity number <span class="field-sub">— YYYYMMDD-XXXX</span></label>
+          </div>
+          <input type="text" class="text-input" id="readerPersonnummerInput" maxlength="13" placeholder="YYYYMMDD-XXXX" autofocus>
+          <div class="error-msg" id="readerPersonError">Enter your Swedish personal identity number (YYYYMMDD-XXXX).</div>
+
+          <div class="save-row">
+            <input type="checkbox" id="readerSave">
+            <label for="readerSave">Save my personal identity number</label>
+          </div>
+          <div class="save-hint">Don't tick if you're using a shared device</div>
+
+          <div class="challenge-section">
+            <div class="challenge-instruction-top">Start your card reader and press <strong>LOGIN</strong>.</div>
+            <div class="challenge-label">Challenge</div>
+            <div class="challenge-boxes">
+              <div class="challenge-group">
+                <span class="challenge-digit">9</span><span class="challenge-digit">3</span><span class="challenge-digit">1</span>
+              </div>
+              <div class="challenge-group">
+                <span class="challenge-digit">6</span><span class="challenge-digit">1</span><span class="challenge-digit">9</span>
+              </div>
+            </div>
+            <div class="challenge-hint">Enter your challenge in the card reader.</div>
+
+            <div class="security-notice">
+              <span class="info-circle-blue">i</span>
+              <span>Never reveal your log in details, including challenge and response codes. We'll never ask for these.</span>
+            </div>
+
+            <div class="field-header">
+              <label>Response code <span class="field-sub">— 9 digits</span></label>
+            </div>
+            <input type="text" class="text-input" id="responseCodeInput" maxlength="9" inputmode="numeric" style="margin-bottom:0;">
+            <div class="error-msg" id="responseError">Enter the 9-digit response code from your card reader.</div>
+          </div>
+        </div>
+        <div class="card-footer">
+          <button type="button" class="different-method-link" onclick="backToMethods()">Select a different log-in method</button>
+          <button type="button" class="btn-primary" id="readerLoginBtn">Log in</button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <div class="modal-overlay" id="qrModal">
+    <div class="modal-box">
+      <div id="qrModalForm">
+        <h2>QR-reader</h2>
+        <p>Scan this QR code with your Handelsbanken QR-reader. Then enter the response code shown on the reader.</p>
+        <div class="qr-preview">
+          <svg viewBox="0 0 29 29" width="100%" height="100%" shape-rendering="crispEdges">
+            <rect x="0" y="0" width="7" height="7" fill="#00529b"/>
+            <rect x="1" y="1" width="5" height="5" fill="#fff"/>
+            <rect x="2" y="2" width="3" height="3" fill="#00529b"/>
+            <rect x="22" y="0" width="7" height="7" fill="#00529b"/>
+            <rect x="23" y="1" width="5" height="5" fill="#fff"/>
+            <rect x="24" y="2" width="3" height="3" fill="#00529b"/>
+            <rect x="0" y="22" width="7" height="7" fill="#00529b"/>
+            <rect x="1" y="23" width="5" height="5" fill="#fff"/>
+            <rect x="2" y="24" width="3" height="3" fill="#00529b"/>
+            <rect x="9" y="2" width="4" height="4" fill="#00529b"/>
+            <rect x="15" y="4" width="4" height="6" fill="#00529b"/>
+            <rect x="9" y="10" width="6" height="4" fill="#00529b"/>
+            <rect x="17" y="12" width="6" height="4" fill="#00529b"/>
+            <rect x="9" y="17" width="5" height="6" fill="#00529b"/>
+            <rect x="17" y="19" width="6" height="6" fill="#00529b"/>
+          </svg>
+        </div>
+        <div class="field-header" style="text-align:left;">
+          <label>Response code <span class="field-sub">— 9 digits</span></label>
+        </div>
+        <input type="text" class="text-input" id="qrResponseInput" maxlength="9" inputmode="numeric" placeholder="Response code">
+        <div class="error-msg" id="qrResponseError">Enter the 9-digit response code from your QR-reader.</div>
+        <button type="button" class="btn-primary" id="qrSimulateScanBtn" style="width:100%; padding:11px;">Log in</button>
+      </div>
+      <div class="success-view" id="qrModalSuccess">
+        <div class="check-circle">✓</div>
+        <h2>Logged in!</h2>
+        <p>QR code verified. Redirecting to Handelsbanken Online Banking...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const screenMethods = document.getElementById('screenMethods');
+    const views = {
+      qr: document.getElementById('viewQrReader'),
+      reader: document.getElementById('viewReaderNoCable')
+    };
+
+    function showScreen(name) {
+      screenMethods.style.display = 'none';
+      Object.values(views).forEach(v => v.classList.remove('active'));
+      if (name === 'methods') {
+        screenMethods.style.display = 'block';
+      } else if (views[name]) {
+        views[name].classList.add('active');
+      }
+    }
+
+    function backToMethods() { showScreen('methods'); }
+
+    document.getElementById('btnQrReader').addEventListener('click', () => showScreen('qr'));
+    document.getElementById('btnReaderNoCable').addEventListener('click', () => showScreen('reader'));
+    document.getElementById('btnReaderCable').addEventListener('click', () => showScreen('reader'));
+
+    const qrModal = document.getElementById('qrModal');
+    const qrModalForm = document.getElementById('qrModalForm');
+    const qrModalSuccess = document.getElementById('qrModalSuccess');
+    const qrPersonnummerInput = document.getElementById('qrPersonnummerInput');
+    const qrPersonError = document.getElementById('qrPersonError');
+    const qrResponseInput = document.getElementById('qrResponseInput');
+    const qrResponseError = document.getElementById('qrResponseError');
+
+    qrPersonnummerInput.addEventListener('input', () => qrPersonError.classList.remove('show'));
+    qrResponseInput.addEventListener('input', () => {
+      qrResponseInput.value = qrResponseInput.value.replace(/\D/g, '');
+      qrResponseError.classList.remove('show');
+    });
+
+    document.getElementById('qrContinueBtn').addEventListener('click', () => {
+      const pnr = qrPersonnummerInput.value.trim();
+      // Official Handelsbanken QR flow: personnummer (YYYYMMDD-XXXX) 
+      if (!/^\d{8}-\d{4}$/.test(pnr)) {
+        qrPersonError.classList.add('show');
+        qrPersonnummerInput.focus();
+        return;
+      }
+      qrPersonError.classList.remove('show');
+      qrModalForm.style.display = 'block';
+      qrModalSuccess.classList.remove('show');
+      qrResponseInput.value = '';
+      qrResponseError.classList.remove('show');
+      qrModal.classList.add('show');
+      qrResponseInput.focus();
+    });
+
+    document.getElementById('qrSimulateScanBtn').addEventListener('click', () => {
+      const resp = qrResponseInput.value.trim();
+      if (!/^\d{9}$/.test(resp)) {
+        qrResponseError.classList.add('show');
+        qrResponseInput.focus();
+        return;
+      }
+      qrResponseError.classList.remove('show');
+      qrModalForm.style.display = 'none';
+      qrModalSuccess.classList.add('show');
+      setTimeout(() => {
+        qrModal.classList.remove('show');
+        showScreen('methods');
+      }, 2200);
+    });
+
+    const readerPersonnummerInput = document.getElementById('readerPersonnummerInput');
+    const readerPersonError = document.getElementById('readerPersonError');
+    const responseCodeInput = document.getElementById('responseCodeInput');
+    const responseError = document.getElementById('responseError');
+
+    readerPersonnummerInput.addEventListener('input', () => readerPersonError.classList.remove('show'));
+    responseCodeInput.addEventListener('input', () => {
+      responseCodeInput.value = responseCodeInput.value.replace(/\D/g, '');
+      responseError.classList.remove('show');
+    });
+
+    document.getElementById('readerLoginBtn').addEventListener('click', () => {
+      const pnr = readerPersonnummerInput.value.trim();
+      const resp = responseCodeInput.value.trim();
+      let valid = true;
+
+      if (!/^\d{8}-\d{4}$/.test(pnr)) {
+        readerPersonError.classList.add('show');
+        valid = false;
+      }
+      if (!/^\d{9}$/.test(resp)) {
+        responseError.classList.add('show');
+        valid = false;
+      }
+
+      if (!valid) {
+        if (!/^\d{8}-\d{4}$/.test(pnr)) readerPersonnummerInput.focus();
+        else responseCodeInput.focus();
+        return;
+      }
+
+      readerPersonError.classList.remove('show');
+      responseError.classList.remove('show');
+      alert('Card reader response verified. Logging in...');
+    });
+  </script>
+
+</body>
+</html>

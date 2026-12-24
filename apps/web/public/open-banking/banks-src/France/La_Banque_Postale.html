@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Banque Postale – Connexion</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #fff; color: #1a1a1a; min-height: 100vh; }
+  .top-header { height: 58px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; border-bottom: 1px solid #e8e8e8; }
+  .lbp-logo { display: flex; align-items: center; text-decoration: none; }
+  .lbp-mark { width: 34px; height: 34px; background: #004da4; border-radius: 3px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 10px; line-height: 1.05; text-align: center; }
+  .header-right { display: flex; align-items: center; gap: 24px; font-size: 13px; font-weight: 600; }
+  .header-right a { color: #004da4; text-decoration: none; }
+  .sub-header { border-bottom: 1px solid #e8e8e8; padding: 12px 28px; }
+  .sub-header a { color: #004da4; font-size: 13.5px; font-weight: 600; text-decoration: none; }
+  .main-area { display: flex; flex-direction: column; align-items: center; padding: 30px 16px 50px; gap: 18px; }
+  .card { width: 100%; max-width: 390px; background: #fff; border: 1px solid #dcdcdc; border-radius: 10px; padding: 24px 26px 26px; }
+  .card h2 { font-size: 20px; font-weight: 700; color: #003a70; margin-bottom: 8px; }
+  .card p.subtitle { font-size: 13.5px; line-height: 1.5; color: #444; margin-bottom: 18px; }
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 12.5px; font-weight: 700; color: #003a70; margin-bottom: 6px; }
+  .input-wrapper { position: relative; display: flex; align-items: center; }
+  .input-wrapper input { width: 100%; height: 46px; border: 1px solid #888; border-radius: 6px; padding: 8px 12px; font-size: 15px; outline: none; }
+  .error-msg { color: #c8102e; font-size: 12px; margin-top: 5px; display: none; }
+  .error-msg.show { display: block; }
+  .remember-row { display: flex; justify-content: space-between; align-items: center; margin: 14px 0 20px; }
+  .remember-row span { font-size: 12.5px; color: #444; }
+  .toggle-switch { position: relative; width: 44px; height: 24px; display: inline-block; }
+  .toggle-switch input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider { position: absolute; cursor: pointer; inset: 0; background: #888; border-radius: 24px; transition: 0.2s; }
+  .toggle-slider::before { content: ''; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: 0.2s; }
+  .toggle-switch input:checked + .toggle-slider { background: #004da4; }
+  .toggle-switch input:checked + .toggle-slider::before { transform: translateX(20px); }
+  .btn-primary { width: 100%; height: 46px; background: #004da4; color: #fff; border: none; border-radius: 6px; font-family: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; }
+  .btn-outline { width: 100%; height: 46px; background: #fff; color: #004da4; border: 1.5px solid #004da4; border-radius: 6px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .help-wrap { text-align: center; margin-top: 16px; }
+  .help-link { color: #003a70; font-size: 13px; font-weight: 700; text-decoration: underline; }
+  .step2-panel, .step3-panel { display: none; }
+  .step2-panel.active, .step3-panel.active { display: block; }
+  .step1-panel.hidden { display: none; }
+  .back-link { display: inline-flex; align-items: center; gap: 5px; color: #004da4; font-size: 13px; font-weight: 600; text-decoration: underline; margin-bottom: 16px; cursor: pointer; background: none; border: none; font-family: inherit; }
+  .id-display { background: #f2f5f9; border: 1px solid #d0dce8; border-radius: 6px; padding: 10px 12px; font-size: 13px; color: #333; margin-bottom: 18px; }
+  .auth-info { background: #f2f5f9; border-left: 3px solid #004da4; padding: 12px 14px; font-size: 13px; line-height: 1.55; color: #333; margin-bottom: 18px; }
+  .success-box { display: none; background: #e8f5e9; border: 1px solid #a5d6a7; color: #1b5e20; padding: 14px; font-size: 13px; margin-top: 18px; border-radius: 6px; }
+  .success-box.show { display: block; }
+</style>
+</head>
+<body>
+  <header class="top-header">
+    <a href="https://www.labanquepostale.fr/" target="_blank" rel="noopener noreferrer" class="lbp-logo">
+      <div class="lbp-mark">LA<br>BANQUE<br>POSTALE</div>
+    </a>
+    <div class="header-right">
+      <a href="https://www.labanquepostale.fr/" target="_blank" rel="noopener noreferrer">Nouveau devis</a>
+      <a href="https://www.labanquepostale.fr/particulier/nous-contacter.html" target="_blank" rel="noopener noreferrer">Nous contacter</a>
+    </div>
+  </header>
+  <div class="sub-header"><a href="https://www.labanquepostale.fr/" target="_blank" rel="noopener noreferrer">Retour à labanquepostale.fr</a></div>
+
+  <main class="main-area">
+    <div class="card" id="clientCard">
+      <div class="step1-panel" id="step1">
+        <h2>Déjà client !</h2>
+        <p class="subtitle">Vous possédez un compte bancaire La Banque Postale.<br>Veuillez saisir vos identifiants bancaires.</p>
+        <form action="#" method="post" novalidate>
+          <div class="form-group">
+            <label for="identifiant">Identifiant (10 chiffres)</label>
+            <div class="input-wrapper">
+              <input type="text" id="identifiant" maxlength="10" inputmode="numeric" placeholder="— — — — — — — — — —" autocomplete="username" autofocus>
+            </div>
+            <div class="error-msg" id="idError">Veuillez saisir votre identifiant à 10 chiffres.</div>
+          </div>
+          <div class="remember-row">
+            <span>Mémoriser mon identifiant</span>
+            <label class="toggle-switch">
+              <input type="checkbox" id="rememberToggle">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <button type="button" class="btn-primary" id="continueBtn">Continuer</button>
+        </form>
+        <div class="help-wrap"><a href="https://www.labanquepostale.fr/particulier/aide.html" target="_blank" rel="noopener noreferrer" class="help-link">Besoin d'aide?</a></div>
+      </div>
+
+      <div class="step2-panel" id="step2">
+        <button type="button" class="back-link" id="backBtn2">‹ Retour</button>
+        <h2>Code confidentiel</h2>
+        <p class="subtitle">Veuillez saisir votre code confidentiel à 4 chiffres.</p>
+        <div class="id-display">Identifiant : <strong id="displayId"></strong></div>
+        <div class="form-group">
+          <label for="codeConf">Code confidentiel (4 chiffres)</label>
+          <div class="input-wrapper"><input type="password" id="codeConf" maxlength="4" inputmode="numeric" placeholder="••••" autocomplete="current-password"></div>
+          <div class="error-msg" id="codeError">Veuillez saisir votre code confidentiel à 4 chiffres.</div>
+        </div>
+        <button type="button" class="btn-primary" id="submitCodeBtn" style="margin-top:8px;">Valider</button>
+      </div>
+
+      <div class="step3-panel" id="step3">
+        <button type="button" class="back-link" id="backBtn3">‹ Retour</button>
+        <h2>Authentification forte</h2>
+        <div class="auth-info"><strong>Vérification de sécurité :</strong> Veuillez confirmer votre connexion via la notification dans l'application La Banque Postale, ou saisir le code temporaire reçu par SMS.</div>
+        <div class="form-group">
+          <label for="smsCode">Code temporaire (6 chiffres)</label>
+          <div class="input-wrapper"><input type="text" id="smsCode" maxlength="6" inputmode="numeric" placeholder="000000"></div>
+          <div class="error-msg" id="smsError">Veuillez saisir un code à 6 chiffres.</div>
+        </div>
+        <button type="button" class="btn-primary" id="verifyBtn" style="margin-top:8px;">Valider</button>
+        <div class="success-box" id="successBox"><strong>Connexion réussie.</strong> Vous seriez maintenant redirigé vers votre espace client La Banque Postale.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Client Assurance !</h2>
+      <p class="subtitle">Vous n'avez pas de compte mais un espace personnel Assurance La Banque Postale. Veuillez saisir vos identifiants.</p>
+      <button type="button" class="btn-outline" onclick="window.open('https://www.labanquepostale.fr/assurance.html','_blank','noopener')">Utiliser mes identifiants Assurance</button>
+    </div>
+  </main>
+
+  <script>
+    const step1 = document.getElementById('step1');
+    const step2 = document.getElementById('step2');
+    const step3 = document.getElementById('step3');
+    const identifiantInput = document.getElementById('identifiant');
+    const idError = document.getElementById('idError');
+    const continueBtn = document.getElementById('continueBtn');
+    const displayId = document.getElementById('displayId');
+    const codeInput = document.getElementById('codeConf');
+    const codeError = document.getElementById('codeError');
+    const submitCodeBtn = document.getElementById('submitCodeBtn');
+    const smsInput = document.getElementById('smsCode');
+    const smsError = document.getElementById('smsError');
+    const verifyBtn = document.getElementById('verifyBtn');
+    const successBox = document.getElementById('successBox');
+    const backBtn2 = document.getElementById('backBtn2');
+    const backBtn3 = document.getElementById('backBtn3');
+    const rememberToggle = document.getElementById('rememberToggle');
+
+    const SAVED_KEY = 'labankepostale_remembered_id';
+    try {
+      const saved = localStorage.getItem(SAVED_KEY);
+      if (saved) { identifiantInput.value = saved; rememberToggle.checked = true; }
+    } catch {}
+
+    identifiantInput.addEventListener('input', () => {
+      identifiantInput.value = identifiantInput.value.replace(/\D/g, '');
+      if (identifiantInput.value.length === 10) idError.classList.remove('show');
+    });
+
+    continueBtn.addEventListener('click', () => {
+      const id = identifiantInput.value.trim();
+      if (id.length !== 10) { idError.classList.add('show'); identifiantInput.focus(); return; }
+      idError.classList.remove('show');
+
+      try {
+        if (rememberToggle.checked) localStorage.setItem(SAVED_KEY, id);
+        else localStorage.removeItem(SAVED_KEY);
+      } catch {}
+
+      displayId.textContent = id;
+      step1.classList.add('hidden');
+      step2.classList.add('active');
+      codeInput.focus();
+    });
+
+    backBtn2.addEventListener('click', () => { step2.classList.remove('active'); step1.classList.remove('hidden'); identifiantInput.focus(); });
+
+    codeInput.addEventListener('input', () => {
+      codeInput.value = codeInput.value.replace(/\D/g, '');
+      if (codeInput.value.length === 4) codeError.classList.remove('show');
+    });
+
+    submitCodeBtn.addEventListener('click', () => {
+      if (codeInput.value.trim().length !== 4) { codeError.classList.add('show'); codeInput.focus(); return; }
+      codeError.classList.remove('show');
+      step2.classList.remove('active');
+      step3.classList.add('active');
+      smsInput.focus();
+    });
+
+    backBtn3.addEventListener('click', () => { step3.classList.remove('active'); step2.classList.add('active'); codeInput.focus(); });
+
+    smsInput.addEventListener('input', () => {
+      smsInput.value = smsInput.value.replace(/\D/g, '');
+      if (smsInput.value.length === 6) smsError.classList.remove('show');
+    });
+
+    verifyBtn.addEventListener('click', () => {
+      if (!/^\d{6}$/.test(smsInput.value.trim())) { smsError.classList.add('show'); smsInput.focus(); return; }
+      smsError.classList.remove('show');
+      successBox.classList.add('show');
+    });
+  </script>
+</body>
+</html>

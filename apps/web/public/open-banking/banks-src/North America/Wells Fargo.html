@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wells Fargo – Sign On</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #f4f2ef; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+  .card { background-color: #ffffff; width: 350px; border-radius: 12px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12); overflow: hidden; }
+  .card-body { padding: 24px 22px 20px; }
+  h1 { font-size: 23px; font-weight: 600; color: #111111; margin-bottom: 6px; }
+  .subtitle { font-size: 14px; color: #555555; margin-bottom: 24px; }
+  .input-group { position: relative; margin-bottom: 24px; }
+  .input-group input { width: 100%; border: none; border-bottom: 1px solid #4a4a4a; padding: 6px 0 8px 0; font-size: 16px; color: #222; outline: none; background: transparent; }
+  .input-group input::placeholder { color: #666666; }
+  .input-group input:focus { border-bottom: 2px solid #d61f26; }
+  .error-msg { color: #c8102e; font-size: 11.5px; margin-top: 4px; display: none; }
+  .error-msg.show { display: block; }
+  .password-group { display: flex; align-items: baseline; border-bottom: 1px solid #4a4a4a; margin-bottom: 20px; padding-bottom: 8px; }
+  .password-group input { border-bottom: none; margin-bottom: 0; padding-bottom: 0; flex: 1; }
+  .password-group input:focus { border-bottom: none; }
+  .show-link { color: #3b3b98; font-size: 15px; text-decoration: underline; cursor: pointer; margin-left: 10px; user-select: none; }
+  .checkbox-row { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+  .checkbox-row input[type="checkbox"] { width: 20px; height: 20px; border: 1.5px solid #777777; border-radius: 2px; accent-color: #d61f26; cursor: pointer; }
+  .checkbox-row label { font-size: 14px; color: #222222; cursor: pointer; }
+  .actions-row { display: flex; align-items: center; gap: 18px; }
+  .btn-signon { background-color: #d61f26; color: #ffffff; border: none; border-radius: 24px; padding: 11px 38px; font-size: 15px; font-weight: 700; cursor: pointer; transition: background-color 0.2s; }
+  .btn-signon:hover { background-color: #b8191f; }
+  .enroll-link { color: #111111; font-size: 16px; text-decoration: none; }
+  .enroll-link:hover { text-decoration: underline; }
+  .card-footer { background-color: #f1efec; padding: 16px 22px 18px; display: flex; flex-direction: column; gap: 5px; }
+  .card-footer a { color: #111111; font-size: 14px; text-decoration: none; width: fit-content; }
+  .card-footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="card-body">
+      <h1>Good evening</h1>
+      <p class="subtitle">Sign on to manage your accounts.</p>
+
+      <form action="#" method="post">
+        <div class="input-group">
+          <input type="text" id="username" placeholder="Username" aria-label="Username" autocomplete="username" autofocus>
+          <div class="error-msg" id="usernameError">Please enter your Username.</div>
+        </div>
+
+        <div class="input-group password-group">
+          <input type="password" id="password" placeholder="Password" aria-label="Password" autocomplete="current-password">
+          <span class="show-link" id="showPassword">Show</span>
+          <div class="error-msg" id="passwordError">Please enter your Password.</div>
+        </div>
+
+        <div class="checkbox-row">
+          <input type="checkbox" id="saveUsername">
+          <label for="saveUsername">Save username</label>
+        </div>
+
+        <div class="actions-row">
+          <button type="button" class="btn-signon" id="signonBtn">Sign On</button>
+          <a href="https://www.wellsfargo.com/online-banking/enroll/" target="_blank" rel="noopener noreferrer" class="enroll-link">Enroll</a>
+        </div>
+      </form>
+    </div>
+
+    <div class="card-footer">
+      <a href="https://www.wellsfargo.com/online-banking/passkey/" target="_blank" rel="noopener noreferrer">Sign on with a passkey</a>
+      <a href="https://www.wellsfargo.com/help/online-banking/" target="_blank" rel="noopener noreferrer">Forgot username or password?</a>
+      <a href="https://www.wellsfargo.com/security/" target="_blank" rel="noopener noreferrer">Security Center</a>
+    </div>
+  </div>
+
+  <script>
+    const showPassword = document.getElementById('showPassword');
+    const passwordInput = document.getElementById('password');
+    const usernameInput = document.getElementById('username');
+    const usernameError = document.getElementById('usernameError');
+    const passwordError = document.getElementById('passwordError');
+
+    showPassword.addEventListener('click', () => {
+      const isPassword = passwordInput.type === 'password';
+      passwordInput.type = isPassword ? 'text' : 'password';
+      showPassword.textContent = isPassword ? 'Hide' : 'Show';
+    });
+
+    usernameInput.addEventListener('input', () => usernameError.classList.remove('show'));
+    passwordInput.addEventListener('input', () => passwordError.classList.remove('show'));
+
+    document.getElementById('signonBtn').addEventListener('click', () => {
+      let valid = true;
+      if (usernameInput.value.trim() === '') { usernameError.classList.add('show'); valid = false; }
+      if (passwordInput.value.trim() === '') { passwordError.classList.add('show'); valid = false; }
+      if (!valid) return;
+
+      alert('Sign On submitted. Passkey sign-on is available as an alternative.');
+    });
+  </script>
+
+</body>
+</html>

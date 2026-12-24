@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PNC – Online Banking Sign On</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #ffffff; color: #333333; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 40px 20px; }
+  .signon-container { width: 100%; max-width: 980px; padding: 10px 20px; }
+  .header-line { font-size: 18px; color: #333333; margin-bottom: 16px; display: flex; align-items: center; gap: 4px; }
+  .header-line strong { font-weight: 600; color: #222222; }
+  .service-link { color: #005a9c; text-decoration: none; font-weight: 400; display: inline-flex; align-items: center; gap: 6px; }
+  .service-link:hover { text-decoration: underline; }
+  .chevron-down { width: 16px; height: 16px; stroke: #005a9c; stroke-width: 2.2; fill: none; margin-top: 2px; }
+  .form-row { display: flex; align-items: flex-start; gap: 28px; }
+  .field-col { flex: 1; min-width: 210px; }
+  .field-col label { display: block; font-size: 13px; color: #333333; margin-bottom: 8px; }
+  .input-box { position: relative; display: flex; align-items: center; height: 40px; border: 1px solid #cccccc; background-color: #ffffff; border-radius: 1px; transition: border-color 0.2s; }
+  .input-box.active { border-left: 4px solid #eb6b00; }
+  .input-box input { width: 100%; height: 100%; border: none; outline: none; padding: 8px 12px; font-size: 14px; color: #333333; background: transparent; }
+  .input-box input::placeholder { color: #555555; }
+  .error-msg { color: #c8102e; font-size: 11.5px; margin-top: 4px; display: none; }
+  .error-msg.show { display: block; }
+  .eye-btn { background: none; border: none; padding: 0 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; height: 100%; }
+  .eye-btn svg { width: 22px; height: 22px; color: #005a9c; }
+  .action-col { flex: 1; min-width: 210px; display: flex; flex-direction: column; align-items: center; }
+  .btn-signon { width: 100%; height: 40px; background-color: #e4e7eb; color: #333333; border: none; border-radius: 2px; font-size: 16px; font-weight: 400; cursor: pointer; transition: background-color 0.2s; }
+  .btn-signon:hover { background-color: #d5d9df; }
+  .or-text { font-size: 13.5px; color: #333333; margin: 4px 0 4px; }
+  .enroll-link { color: #005a9c; font-size: 15px; text-decoration: none; }
+  .enroll-link:hover { text-decoration: underline; }
+  .bottom-row { display: flex; align-items: center; margin-top: 14px; gap: 28px; }
+  .remember-col { flex: 1; min-width: 210px; display: flex; align-items: center; gap: 10px; }
+  .remember-col input[type="checkbox"] { width: 19px; height: 19px; border: 1.5px solid #777777; border-radius: 2px; cursor: pointer; accent-color: #005a9c; }
+  .remember-col label { font-size: 14px; color: #444444; cursor: pointer; }
+  .forgot-col { flex: 1; min-width: 210px; }
+  .forgot-col a { color: #005a9c; font-size: 15px; text-decoration: none; }
+  .forgot-col a:hover { text-decoration: underline; }
+  @media (max-width: 720px) { .form-row, .bottom-row { flex-direction: column; gap: 16px; } .field-col, .action-col, .remember-col, .forgot-col { width: 100%; } }
+</style>
+</head>
+<body>
+
+  <div class="signon-container">
+    <div class="header-line">
+      <span>Sign On to <strong>Online Banking</strong> or</span>
+      <a href="https://www.pnc.com/en/personal-banking.html" target="_blank" rel="noopener noreferrer" class="service-link">
+        select another service
+        <svg class="chevron-down" viewBox="0 0 24 24">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </a>
+    </div>
+
+    <div class="form-row">
+      <div class="field-col">
+        <label for="userId">User ID (required)</label>
+        <div class="input-box active">
+          <input type="text" id="userId" placeholder="Enter User ID" autocomplete="username" autofocus>
+          <div class="error-msg" id="userIdError">Please enter your User ID.</div>
+        </div>
+      </div>
+
+      <div class="field-col">
+        <label for="password">Password (required)</label>
+        <div class="input-box">
+          <input type="password" id="password" placeholder="Enter Password" autocomplete="current-password">
+          <button type="button" class="eye-btn" id="togglePassword" aria-label="Show password">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 5C6.5 5 2.2 9.2 1 12c1.2 2.8 5.5 7 11 7s9.8-4.2 11-7c-1.2-2.8-5.5-7-11-7zm0 11.5c-2.5 0-4.5-2-4.5-4.5S9.5 7.5 12 7.5s4.5 2 4.5 4.5-2 4.5-4.5 4.5zm0-7c-1.4 0-2.5 1.1-2.5 2.5s1.1 2.5 2.5 2.5 2.5-1.1 2.5-2.5-1.1-2.5-2.5-2.5z"/>
+            </svg>
+          </button>
+        </div>
+        <div class="error-msg" id="passwordError">Please enter your Password.</div>
+      </div>
+
+      <div class="action-col">
+        <button type="button" class="btn-signon" id="signonBtn">Sign On</button>
+        <div class="or-text">or</div>
+        <a href="https://www.pnc.com/en/personal-banking/online-banking.html" target="_blank" rel="noopener noreferrer" class="enroll-link">Enroll In Online Banking</a>
+      </div>
+    </div>
+
+    <div class="bottom-row">
+      <div class="remember-col">
+        <input type="checkbox" id="remember">
+        <label for="remember">Remember User ID</label>
+      </div>
+
+      <div class="forgot-col">
+        <a href="https://www.pnc.com/en/personal-banking/online-banking/forgot-user-id-password.html" target="_blank" rel="noopener noreferrer">Forgot ID or Password?</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('password');
+    const userIdInput = document.getElementById('userId');
+    const userIdError = document.getElementById('userIdError');
+    const passwordError = document.getElementById('passwordError');
+
+    togglePassword.addEventListener('click', () => {
+      passwordInput.type = passwordInput.type === 'password' ? 'text' : 'password';
+    });
+
+    userIdInput.addEventListener('input', () => userIdError.classList.remove('show'));
+    passwordInput.addEventListener('input', () => passwordError.classList.remove('show'));
+
+    document.getElementById('signonBtn').addEventListener('click', () => {
+      let valid = true;
+      if (userIdInput.value.trim() === '') { userIdError.classList.add('show'); valid = false; }
+      if (passwordInput.value.trim() === '') { passwordError.classList.add('show'); valid = false; }
+      if (!valid) return;
+
+      alert('Sign On submitted. Password reset uses a 6-digit one-time passcode sent to your phone.');
+    });
+  </script>
+
+</body>
+</html>

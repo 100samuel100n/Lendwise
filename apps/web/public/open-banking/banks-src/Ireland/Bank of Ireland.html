@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bank of Ireland – 365 Online Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; min-height: 100vh; background-image: linear-gradient(180deg, rgba(0, 75, 110, 0.35) 0%, rgba(10, 30, 45, 0.45) 65%, rgba(5, 15, 25, 0.65) 100%), url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=85'); background-size: cover; background-position: center bottom; color: #222222; display: flex; flex-direction: column; align-items: center; padding: 24px 16px 50px; }
+  .boi-logo { display: inline-flex; align-items: center; gap: 10px; color: #ffffff; font-size: 24px; font-weight: 700; text-decoration: none; margin-bottom: 22px; letter-spacing: -0.3px; }
+  .boi-emblem { width: 34px; height: 34px; }
+  .login-card { background-color: #ffffff; width: 100%; max-width: 385px; border-radius: 3px; box-shadow: 0 10px 32px rgba(0, 0, 0, 0.35); overflow: hidden; }
+  .card-body { padding: 34px 46px 28px; }
+  .card-body h1 { font-size: 17px; font-weight: 300; color: #555555; text-align: center; margin-bottom: 20px; }
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 12.5px; font-weight: 600; color: #222222; margin-bottom: 6px; }
+  .form-group input { width: 100%; height: 36px; border: 1px solid #888888; border-radius: 2px; padding: 6px 10px; font-family: inherit; font-size: 14px; color: #111111; outline: none; background-color: #ffffff; }
+  .form-group input:focus { border-color: #00688b; box-shadow: 0 0 0 2px rgba(0, 104, 139, 0.16); }
+  .form-group input::placeholder { color: #555555; font-style: italic; }
+  .error-msg { color: #c8102e; font-size: 11.5px; margin-top: -8px; margin-bottom: 10px; display: none; }
+  .error-msg.show { display: block; }
+  .btn-continue { width: 100%; height: 38px; background-color: #00688b; color: #ffffff; border: none; border-radius: 3px; font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; margin-bottom: 16px; }
+  .forgot-wrap { text-align: center; }
+  .forgot-link { display: inline-flex; align-items: center; gap: 6px; color: #00688b; font-size: 11.5px; font-weight: 700; text-decoration: none; }
+  .forgot-arrow { width: 14px; height: 14px; border-radius: 50%; background-color: #00688b; color: #ffffff; font-size: 10px; display: inline-flex; justify-content: center; align-items: center; }
+  .card-footer { background-color: #f7f7f7; border-top: 1px solid #e6e6e6; padding: 14px; text-align: center; }
+  .card-footer a { color: #00688b; font-size: 13px; font-weight: 600; text-decoration: none; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background-color: #ffffff; width: 100%; max-width: 370px; border-radius: 4px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35); }
+  .modal-box h2 { font-size: 17px; font-weight: 700; color: #00688b; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444444; line-height: 1.5; margin-bottom: 16px; }
+  .btn-verify { width: 100%; height: 40px; background-color: #00688b; color: #ffffff; border: none; border-radius: 3px; font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-cancel-modal { background: none; border: none; color: #666666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 50px; height: 50px; border-radius: 50%; background-color: #e6f3f7; color: #00688b; font-size: 25px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+</style>
+</head>
+<body>
+  <a href="https://www.bankofireland.com/" class="boi-logo" target="_blank" rel="noopener noreferrer">
+    Bank of Ireland
+    <svg class="boi-emblem" viewBox="0 0 40 40" fill="none">
+      <ellipse cx="20" cy="20" rx="16" ry="14" stroke="#ffffff" stroke-width="2"/>
+      <path d="M10 18 C14 14, 26 14, 30 18" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+      <path d="M11 22 C15 19, 25 19, 29 22" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+      <path d="M14 26 C17 24, 23 24, 26 26" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+  </a>
+
+  <div class="login-card">
+    <div class="card-body">
+      <h1>Your login details</h1>
+      <form action="#" method="post" novalidate>
+        <div class="form-group">
+          <label for="userIdInput">Enter user ID</label>
+          <input type="text" id="userIdInput" autocomplete="username" autofocus>
+        </div>
+        <div class="form-group">
+          <label for="dobInput">Enter date of birth</label>
+          <input type="text" id="dobInput" maxlength="10" placeholder="DD/MM/YYYY" inputmode="numeric">
+        </div>
+        <div class="form-group">
+          <label for="pinDigits">Enter 3 random digits from your 6-digit PIN (1st, 3rd, 5th)</label>
+          <input type="password" id="pinDigits" maxlength="3" inputmode="numeric" placeholder="e.g. 1st, 3rd, 5th digits">
+        </div>
+        <div class="error-msg" id="formError">Please enter your user ID, date of birth (DD/MM/YYYY), and 3 PIN digits.</div>
+        <button type="button" class="btn-continue" id="continueBtn">Continue</button>
+      </form>
+      <div class="forgot-wrap">
+        <a href="https://www.bankofireland.com/help-centre/" class="forgot-link" target="_blank" rel="noopener noreferrer">
+          Forgot your user ID?
+          <span class="forgot-arrow">›</span>
+        </a>
+      </div>
+    </div>
+    <div class="card-footer">
+      <a href="https://www.bankofireland.com/security/" target="_blank" rel="noopener noreferrer">Security concerns?</a>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="verifyModal">
+    <div class="modal-box">
+      <div id="verifyFormView">
+        <h2>Approve in BoI App</h2>
+        <p>A notification has been sent to your primary device with the Bank of Ireland App. Open the app and swipe the approval screen to continue.</p>
+        <button type="button" class="btn-verify" id="verifyBtn">I have approved in the App</button>
+        <button type="button" class="btn-cancel-modal" id="cancelModalBtn">Cancel</button>
+      </div>
+      <div class="success-view" id="verifySuccessView">
+        <div class="check-circle">✓</div>
+        <h2>Signed In!</h2>
+        <p>Verification successful. Redirecting to Bank of Ireland 365 Online...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const userIdInput = document.getElementById('userIdInput');
+    const dobInput = document.getElementById('dobInput');
+    const pinDigits = document.getElementById('pinDigits');
+    const formError = document.getElementById('formError');
+    const verifyModal = document.getElementById('verifyModal');
+    const verifyFormView = document.getElementById('verifyFormView');
+    const verifySuccessView = document.getElementById('verifySuccessView');
+
+    dobInput.addEventListener('input', () => {
+      let digits = dobInput.value.replace(/\D/g, '').slice(0, 8);
+      let formatted = '';
+      if (digits.length > 0) formatted += digits.slice(0, 2);
+      if (digits.length >= 3) formatted += '/' + digits.slice(2, 4);
+      if (digits.length >= 5) formatted += '/' + digits.slice(4, 8);
+      dobInput.value = formatted;
+      formError.classList.remove('show');
+    });
+    userIdInput.addEventListener('input', () => formError.classList.remove('show'));
+    pinDigits.addEventListener('input', () => {
+      pinDigits.value = pinDigits.value.replace(/\D/g, '').slice(0, 3);
+      formError.classList.remove('show');
+    });
+
+    document.getElementById('continueBtn').addEventListener('click', () => {
+      const user = userIdInput.value.trim();
+      const dob = dobInput.value.trim();
+      const pin = pinDigits.value.trim();
+      if (user === '' || !/^\d{2}\/\d{2}\/\d{4}$/.test(dob) || pin.length !== 3) {
+        formError.classList.add('show');
+        if (user === '') userIdInput.focus();
+        else if (!/^\d{2}\/\d{2}\/\d{4}$/.test(dob)) dobInput.focus();
+        else pinDigits.focus();
+        return;
+      }
+      formError.classList.remove('show');
+      verifyFormView.style.display = 'block';
+      verifySuccessView.classList.remove('show');
+      verifyModal.classList.add('show');
+    });
+    document.getElementById('verifyBtn').addEventListener('click', () => {
+      verifyFormView.style.display = 'none';
+      verifySuccessView.classList.add('show');
+      setTimeout(() => verifyModal.classList.remove('show'), 2200);
+    });
+    document.getElementById('cancelModalBtn').addEventListener('click', () => {
+      verifyModal.classList.remove('show');
+    });
+  </script>
+</body>
+</html>

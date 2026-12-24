@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Desjardins Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f2f3f5; color: #222; min-height: 100vh; }
+  .top-header { background: #fff; height: 62px; display: flex; align-items: center; padding: 0 24px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); gap: 22px; }
+  .desjardins-logo { display: flex; align-items: center; gap: 8px; text-decoration: none; }
+  .hexagon-icon { width: 26px; height: 28px; color: #00874e; }
+  .desjardins-text { font-size: 20px; font-weight: 700; color: #00874e; letter-spacing: -0.3px; }
+  .divider-vertical { height: 32px; width: 1px; background: #dcdcdc; margin: 0 6px; }
+  .acces-group { display: flex; align-items: center; gap: 14px; }
+  .acces-badge { display: inline-flex; align-items: center; font-style: italic; font-weight: 700; font-size: 15px; color: #111; }
+  .acces-affaires { display: flex; flex-direction: column; align-items: center; line-height: 1; }
+  .acces-affaires .small-text { font-size: 9px; font-style: italic; font-weight: 600; color: #333; margin-top: -2px; }
+  .main-wrapper { padding: 20px 24px 40px; }
+  .login-panel { background: #fff; width: 100%; max-width: 650px; padding: 36px 48px 44px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+  h1 { font-size: 27px; font-weight: 400; color: #00874e; margin-bottom: 26px; }
+  .form-content { padding: 0 36px; }
+  .form-group { margin-bottom: 16px; }
+  .label-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .label-row label { font-size: 14px; font-weight: 700; color: #222; }
+  .info-icon { width: 18px; height: 18px; border: 1.6px solid #222; border-radius: 50%; color: #222; font-size: 12px; font-weight: 600; display: inline-flex; justify-content: center; align-items: center; text-decoration: none; }
+  .input-wrapper { position: relative; display: flex; align-items: center; }
+  .input-wrapper input { width: 100%; height: 40px; border: 1px solid #b0b0b0; border-radius: 2px; padding: 8px 38px 8px 10px; font-size: 15px; outline: none; }
+  .input-wrapper input:focus { border-color: #00874e; box-shadow: 0 0 0 1px rgba(0,135,78,0.15); }
+  .eye-btn { position: absolute; right: 10px; background: none; border: none; cursor: pointer; color: #555; display: flex; }
+  .remember-row { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; font-size: 14px; }
+  .remember-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: #00874e; cursor: pointer; }
+  .remember-row label { color: #222; cursor: pointer; }
+  .safe-link { color: #00874e; font-size: 11px; font-weight: 600; text-decoration: underline; }
+  .important-note { font-size: 11.5px; color: #222; margin-top: 6px; margin-bottom: 16px; }
+  .forgot-link { display: inline-block; color: #00874e; font-size: 12.5px; font-weight: 600; text-decoration: underline; margin-bottom: 22px; }
+  .btn-wrapper { display: flex; justify-content: center; }
+  .btn-login { width: 196px; height: 42px; background: #00874e; color: #fff; border: none; border-radius: 4px; font-size: 14.5px; font-weight: 700; cursor: pointer; }
+  .btn-login:hover { background: #006f40; }
+  .bottom-divider { border: none; border-top: 1px solid #888; margin-top: 32px; }
+  .error-msg { color: #c8102e; font-size: 12px; margin-top: 5px; display: none; }
+  .error-msg.show { display: block; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background: #fff; width: 100%; max-width: 380px; border-radius: 8px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0,0,0,0.35); }
+  .modal-box h2 { font-size: 18px; font-weight: 700; color: #00874e; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444; line-height: 1.5; margin-bottom: 16px; }
+  .otp-input { width: 100%; height: 44px; border: 1.5px solid #888; border-radius: 4px; padding: 8px 12px; font-size: 19px; text-align: center; letter-spacing: 5px; outline: none; margin-bottom: 10px; }
+  .btn-verify { width: 100%; height: 42px; background: #00874e; color: #fff; border: none; border-radius: 4px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-cancel-modal { background: none; border: none; color: #666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 52px; height: 52px; border-radius: 50%; background: #e6f7ee; color: #00874e; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+</style>
+</head>
+<body>
+  <header class="top-header">
+    <a href="https://www.desjardins.com/" target="_blank" rel="noopener noreferrer" class="desjardins-logo">
+      <svg class="hexagon-icon" viewBox="0 0 30 34" fill="none"><path d="M15 2L28 9.5V24.5L15 32L2 24.5V9.5L15 2Z" stroke="#00874e" stroke-width="4" stroke-linejoin="round"/></svg>
+      <span class="desjardins-text">Desjardins</span>
+    </a>
+    <div class="divider-vertical"></div>
+    <div class="acces-group">
+      <div class="acces-badge">
+        <svg viewBox="0 0 85 36"><path d="M 8 28 C 4 18, 12 6, 28 6 L 68 6 C 78 6, 82 14, 80 24 C 78 30, 70 31, 62 30 L 14 30" fill="none" stroke="#111" stroke-width="1.5"/><text x="13" y="24" font-style="italic" font-weight="700" font-size="16" fill="#111">Accès</text><text x="58" y="25" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="20" fill="#00874e">D</text></svg>
+      </div>
+      <div class="acces-badge acces-affaires">
+        <svg viewBox="0 0 85 26"><path d="M 8 18 C 4 10, 12 4, 28 4 L 68 4 C 78 4, 82 10, 80 18" fill="none" stroke="#111" stroke-width="1.5"/><text x="13" y="17" font-style="italic" font-weight="700" font-size="14" fill="#111">Accès</text><text x="58" y="18" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="18" fill="#00874e">D</text></svg>
+        <span class="small-text">Affaires</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrapper">
+    <div class="login-panel">
+      <h1>Log in to your account</h1>
+      <form class="form-content" action="#" method="post" novalidate>
+        <div class="form-group">
+          <div class="label-row">
+            <label for="username">Username</label>
+            <a href="https://www.desjardins.com/ca/online-banking/help/index.jsp" target="_blank" rel="noopener noreferrer" class="info-icon" style="text-decoration:none;">i</a>
+          </div>
+          <div class="input-wrapper"><input type="text" id="username" autocomplete="username" autofocus></div>
+          <div class="error-msg" id="userError">Please enter your Username.</div>
+        </div>
+
+        <div class="remember-row">
+          <input type="checkbox" id="remember">
+          <label for="remember">Remember me</label>
+          <a href="https://www.desjardins.com/ca/online-banking/security/index.jsp" target="_blank" rel="noopener noreferrer" class="safe-link">(is this safe?)</a>
+        </div>
+
+        <div class="form-group">
+          <div class="label-row"><label for="password">Password</label></div>
+          <div class="input-wrapper">
+            <input type="password" id="password" autocomplete="current-password">
+            <button type="button" class="eye-btn" id="togglePassword" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
+          <div class="important-note"><strong>Important:</strong> Passwords are case-sensitive.</div>
+          <div class="error-msg" id="passError">Please enter your Password.</div>
+        </div>
+
+        <a href="https://www.desjardins.com/ca/online-banking/help/index.jsp" target="_blank" rel="noopener noreferrer" class="forgot-link">Forgot your password?</a>
+        <div class="btn-wrapper"><button type="button" class="btn-login" id="loginBtn">Log in</button></div>
+      </form>
+      <hr class="bottom-divider">
+    </div>
+  </main>
+
+  <div class="modal-overlay" id="otpModal">
+    <div class="modal-box">
+      <div id="otpFormView">
+        <h2>2-Step Verification</h2>
+        <p>Enter the 6-digit single-use security code sent by text message or push notification to your mobile app.</p>
+        <input type="text" class="otp-input" id="otpInput" maxlength="6" inputmode="numeric" placeholder="000000">
+        <div class="error-msg" id="otpError">Please enter a valid 6-digit security code.</div>
+        <button type="button" class="btn-verify" id="verifyBtn">Verify &amp; Log in</button>
+        <button type="button" class="btn-cancel-modal" id="cancelModalBtn">Cancel</button>
+      </div>
+      <div class="success-view" id="otpSuccessView"><div class="check-circle">✓</div><h2>Logged In!</h2><p>2-step verification successful. Redirecting to AccèsD...</p></div>
+    </div>
+  </div>
+
+  <script>
+    const username = document.getElementById('username');
+    const password = document.getElementById('password');
+    const remember = document.getElementById('remember');
+    const togglePassword = document.getElementById('togglePassword');
+    const userError = document.getElementById('userError');
+    const passError = document.getElementById('passError');
+    const otpModal = document.getElementById('otpModal');
+    const otpFormView = document.getElementById('otpFormView');
+    const otpSuccessView = document.getElementById('otpSuccessView');
+    const otpInput = document.getElementById('otpInput');
+    const otpError = document.getElementById('otpError');
+
+    const SAVED_KEY = 'desjardins_remembered_username';
+    try {
+      const saved = localStorage.getItem(SAVED_KEY);
+      if (saved) { username.value = saved; remember.checked = true; }
+    } catch {}
+
+    togglePassword.addEventListener('click', () => { password.type = password.type === 'password' ? 'text' : 'password'; password.focus(); });
+    username.addEventListener('input', () => userError.classList.remove('show'));
+    password.addEventListener('input', () => passError.classList.remove('show'));
+
+    document.getElementById('loginBtn').addEventListener('click', () => {
+      const user = username.value.trim();
+      const pass = password.value.trim();
+      let valid = true;
+      if (user === '') { userError.classList.add('show'); valid = false; }
+      if (pass === '') { passError.classList.add('show'); valid = false; }
+      if (!valid) { if (user === '') username.focus(); else password.focus(); return; }
+
+      try {
+        if (remember.checked) localStorage.setItem(SAVED_KEY, user);
+        else localStorage.removeItem(SAVED_KEY);
+      } catch {}
+
+      otpFormView.style.display = 'block';
+      otpSuccessView.classList.remove('show');
+      otpInput.value = '';
+      otpError.classList.remove('show');
+      otpModal.classList.add('show');
+      otpInput.focus();
+    });
+
+    otpInput.addEventListener('input', () => { otpInput.value = otpInput.value.replace(/\D/g, ''); if (otpInput.value.length === 6) otpError.classList.remove('show'); });
+    document.getElementById('verifyBtn').addEventListener('click', () => {
+      if (!/^\d{6}$/.test(otpInput.value.trim())) { otpError.classList.add('show'); otpInput.focus(); return; }
+      otpError.classList.remove('show');
+      otpFormView.style.display = 'none';
+      otpSuccessView.classList.add('show');
+      setTimeout(() => otpModal.classList.remove('show'), 2200);
+    });
+    document.getElementById('cancelModalBtn').addEventListener('click', () => otpModal.classList.remove('show'));
+  </script>
+</body>
+</html>

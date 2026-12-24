@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NAB Internet Banking – Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh; display: flex; justify-content: center; align-items: flex-start;
+    padding: 12px 16px 30px;
+    background-image: linear-gradient(rgba(255,255,255,0.08), rgba(0,0,0,0.15)), url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1400&q=85');
+    background-size: cover; background-position: center;
+  }
+  .nab-card { background-color: #ffffff; width: 100%; max-width: 492px; border-radius: 8px; box-shadow: 0 8px 30px rgba(0,0,0,0.25); overflow: hidden; }
+  .card-body { padding: 34px 42px 32px; }
+  h1 { font-family: 'Roboto', sans-serif; font-size: 34px; font-weight: 300; color: #222222; margin-bottom: 28px; letter-spacing: -0.3px; }
+  .form-group { margin-bottom: 22px; }
+  .form-group label { display: block; font-size: 13.5px; font-weight: 700; color: #1a1a1a; margin-bottom: 8px; }
+  .form-group input { width: 100%; height: 44px; border: 1px solid #555555; border-radius: 5px; padding: 8px 12px; font-family: inherit; font-size: 15px; color: #111111; outline: none; background-color: #ffffff; transition: border-color 0.2s, box-shadow 0.2s; }
+  .form-group input:focus { border-color: #d60000; box-shadow: 0 0 0 2px rgba(214, 0, 0, 0.15); }
+  .error-msg { color: #d60000; font-size: 12px; margin-top: 5px; display: none; }
+  .error-msg.show { display: block; }
+  .remember-row { display: flex; align-items: center; gap: 10px; margin: 10px 0 8px; }
+  .remember-row input[type="checkbox"] { width: 18px; height: 18px; border: 1.5px solid #444444; border-radius: 2px; accent-color: #d60000; cursor: pointer; }
+  .remember-row label { font-size: 13.5px; font-weight: 600; color: #1a1a1a; cursor: pointer; }
+  .remember-note { font-size: 12.5px; color: #444444; line-height: 1.5; margin-bottom: 22px; }
+  .btn-login { background-color: #d60000; color: #ffffff; border: none; border-radius: 4px; padding: 12px 30px; font-family: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; margin-bottom: 24px; transition: background-color 0.2s; }
+  .btn-login:hover { background-color: #b50000; }
+  .forgot-link { display: inline-block; color: #d60000; font-size: 13.5px; font-weight: 600; text-decoration: underline; }
+  .forgot-link:hover { color: #a80000; }
+  .card-footer { background-color: #e4e4e4; padding: 16px 42px; font-size: 13.5px; color: #1a1a1a; }
+  .card-footer a { color: #d60000; font-weight: 700; text-decoration: underline; margin-left: 4px; }
+  .card-footer a:hover { color: #a80000; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background-color: #ffffff; width: 100%; max-width: 380px; border-radius: 8px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0,0,0,0.35); }
+  .modal-box h2 { font-size: 18px; font-weight: 700; color: #d60000; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444444; line-height: 1.5; margin-bottom: 18px; }
+  .otp-input { width: 100%; height: 44px; border: 1.5px solid #888888; border-radius: 5px; padding: 8px 12px; font-size: 19px; text-align: center; letter-spacing: 5px; outline: none; margin-bottom: 10px; }
+  .otp-input:focus { border-color: #d60000; }
+  .modal-err { color: #d60000; font-size: 12px; margin-bottom: 10px; display: none; }
+  .modal-err.show { display: block; }
+  .btn-verify { width: 100%; height: 42px; background-color: #d60000; color: #ffffff; border: none; border-radius: 4px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-verify:hover { background-color: #b50000; }
+  .btn-cancel-modal { background: none; border: none; color: #666666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 52px; height: 52px; border-radius: 50%; background-color: #fce6e6; color: #d60000; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+  @media (max-width: 520px) { .card-body { padding: 24px 22px; } .card-footer { padding: 14px 22px; } }
+</style>
+</head>
+<body>
+  <div class="nab-card">
+    <div class="card-body">
+      <h1>NAB Internet Banking</h1>
+
+      <form action="https://www.nab.com.au/personal/online-banking/login" method="post" novalidate>
+        <div class="form-group">
+          <label for="nabIdInput">NAB ID</label>
+          <input type="text" id="nabIdInput" inputmode="numeric" maxlength="10" autocomplete="username" autofocus>
+          <div class="error-msg" id="nabIdError">Enter your 8 to 10-digit NAB ID.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="passwordInput">Password</label>
+          <input type="password" id="passwordInput" autocomplete="current-password">
+          <div class="error-msg" id="passwordError">Please enter your Password.</div>
+        </div>
+
+        <div class="remember-row">
+          <input type="checkbox" id="rememberNabId">
+          <label for="rememberNabId">Remember my NAB ID</label>
+        </div>
+
+        <p class="remember-note">
+          For security reasons, we'll only show you the last 3 digits. Don't save your NAB ID if anyone else uses this browser.
+        </p>
+
+        <button type="button" class="btn-login" id="loginBtn">Login</button>
+      </form>
+
+      <a href="https://www.nab.com.au/personal/online-banking/help" target="_blank" rel="noopener noreferrer" class="forgot-link">Forgot your NAB ID or password?</a>
+    </div>
+
+    <div class="card-footer">
+      New to NAB Internet Banking? <a href="https://www.nab.com.au/personal/online-banking/register" target="_blank" rel="noopener noreferrer">Register now</a>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="otpModal">
+    <div class="modal-box">
+      <div id="otpFormView">
+        <h2>NAB Security Code</h2>
+        <p>Enter the 6-digit security code sent via SMS or generated by the NAB app to complete your login.</p>
+        <input type="text" class="otp-input" id="otpInput" maxlength="6" inputmode="numeric" placeholder="000000">
+        <div class="modal-err" id="otpError">Please enter a valid 6-digit security code.</div>
+        <button type="button" class="btn-verify" id="verifyBtn">Verify &amp; Login</button>
+        <button type="button" class="btn-cancel-modal" id="cancelModalBtn">Cancel</button>
+      </div>
+      <div class="success-view" id="otpSuccessView">
+        <div class="check-circle">✓</div>
+        <h2>Logged In!</h2>
+        <p>Security code verified. Redirecting to NAB Internet Banking...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const nabIdInput = document.getElementById('nabIdInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const nabIdError = document.getElementById('nabIdError');
+    const passwordError = document.getElementById('passwordError');
+    const rememberNabId = document.getElementById('rememberNabId');
+
+    const otpModal = document.getElementById('otpModal');
+    const otpFormView = document.getElementById('otpFormView');
+    const otpSuccessView = document.getElementById('otpSuccessView');
+    const otpInput = document.getElementById('otpInput');
+    const otpError = document.getElementById('otpError');
+
+    // Hydrate saved NAB ID (only if Remember was previously checked)
+    const SAVED_KEY = 'nab_remembered_id';
+    try {
+      const saved = localStorage.getItem(SAVED_KEY);
+      if (saved) {
+        nabIdInput.value = saved;
+        rememberNabId.checked = true;
+      }
+    } catch {}
+
+    nabIdInput.addEventListener('input', () => {
+      nabIdInput.value = nabIdInput.value.replace(/\D/g, '').slice(0, 10);
+      nabIdError.classList.remove('show');
+    });
+    passwordInput.addEventListener('input', () => passwordError.classList.remove('show'));
+
+    document.getElementById('loginBtn').addEventListener('click', () => {
+      const id = nabIdInput.value.trim();
+      const pass = passwordInput.value.trim();
+      let valid = true;
+
+      if (!/^\d{8,10}$/.test(id)) { nabIdError.classList.add('show'); valid = false; }
+      if (pass === '') { passwordError.classList.add('show'); valid = false; }
+      if (!valid) { if (!/^\d{8,10}$/.test(id)) nabIdInput.focus(); else passwordInput.focus(); return; }
+
+      // Enforce autosave ONLY when Remember my NAB ID is ticked
+      try {
+        if (rememberNabId.checked) localStorage.setItem(SAVED_KEY, id);
+        else localStorage.removeItem(SAVED_KEY);
+      } catch {}
+
+      otpFormView.style.display = 'block';
+      otpSuccessView.classList.remove('show');
+      otpInput.value = '';
+      otpError.classList.remove('show');
+      otpModal.classList.add('show');
+      otpInput.focus();
+    });
+
+    otpInput.addEventListener('input', () => {
+      otpInput.value = otpInput.value.replace(/\D/g, '');
+      if (otpInput.value.length === 6) otpError.classList.remove('show');
+    });
+
+    document.getElementById('verifyBtn').addEventListener('click', () => {
+      if (!/^\d{6}$/.test(otpInput.value.trim())) {
+        otpError.classList.add('show'); otpInput.focus(); return;
+      }
+      otpError.classList.remove('show');
+      otpFormView.style.display = 'none';
+      otpSuccessView.classList.add('show');
+      setTimeout(() => otpModal.classList.remove('show'), 2200);
+    });
+
+    document.getElementById('cancelModalBtn').addEventListener('click', () => otpModal.classList.remove('show'));
+  </script>
+</body>
+</html>

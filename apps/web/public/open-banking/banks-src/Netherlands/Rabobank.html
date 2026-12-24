@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rabobank – Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #16181d; color: #ffffff; min-height: 100vh; position: relative; overflow-x: hidden; }
+  .top-banner { position: absolute; top: 0; left: 0; right: 0; height: 210px; background: linear-gradient(180deg, #02086b 0%, #001f9c 45%, #002db3 100%); z-index: 1; }
+  .header { position: relative; z-index: 2; max-width: 780px; margin: 0 auto; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; }
+  .rabobank-logo { font-size: 21px; font-style: italic; font-weight: 700; color: #ffffff; text-decoration: none; letter-spacing: -0.3px; }
+  .lang-switch { font-size: 13px; font-weight: 600; color: #ffffff; letter-spacing: 0.3px; }
+  .lang-switch span { opacity: 0.5; margin: 0 2px; }
+  .lang-switch a { color: #ffffff; text-decoration: none; }
+  .lang-switch a:hover { text-decoration: underline; }
+  .main-area { position: relative; z-index: 2; display: flex; justify-content: center; padding: 36px 16px 60px; }
+  .login-card { background-color: #1e2025; width: 100%; max-width: 408px; border-radius: 4px; padding: 32px 34px 28px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); text-align: center; }
+  .login-card h1 { font-size: 26px; font-style: italic; font-weight: 400; color: #ffffff; margin-bottom: 24px; }
+  .qr-wrapper { display: inline-block; background-color: #ffffff; padding: 10px; border-radius: 4px; position: relative; cursor: pointer; margin-bottom: 14px; transition: transform 0.2s, box-shadow 0.2s; }
+  .qr-wrapper:hover { transform: scale(1.02); box-shadow: 0 0 0 3px #0055cc; }
+  .qr-wrapper svg { display: block; width: 168px; height: 168px; }
+  .qr-wrapper.scanning::after { content: ''; position: absolute; left: 8px; right: 8px; height: 3px; background: linear-gradient(90deg, transparent, #0044cc, #00aaff, #0044cc, transparent); box-shadow: 0 0 10px #00aaff; animation: scanLaser 1.4s ease-in-out infinite; }
+  @keyframes scanLaser { 0% { top: 10px; } 50% { top: 170px; } 100% { top: 10px; } }
+  .qr-caption { font-size: 12px; color: #cccccc; margin-bottom: 24px; }
+  .alt-buttons { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+  .btn-alt { width: 100%; height: 42px; background-color: transparent; color: #ffffff; border: 1px solid #2b6cb0; border-radius: 3px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; transition: background-color 0.15s, border-color 0.15s; }
+  .btn-alt:hover { background-color: rgba(43, 108, 176, 0.15); border-color: #4a90e2; }
+  .btn-alt svg { width: 16px; height: 16px; stroke: #ffffff; stroke-width: 1.8; fill: none; flex-shrink: 0; }
+  .help-link { display: inline-flex; align-items: center; gap: 5px; color: #2b82d9; font-size: 12.5px; text-decoration: underline; }
+  .help-link:hover { color: #5ca4f0; }
+  .ext-icon { width: 12px; height: 12px; stroke: #2b82d9; stroke-width: 2; fill: none; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 100; display: none; justify-content: center; align-items: center; padding: 20px; }
+  .modal-overlay.show { display: flex; }
+  .phone-modal { background-color: #ffffff; color: #1a1a1a; width: 100%; max-width: 340px; border-radius: 24px; padding: 24px 22px 26px; box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5); text-align: center; position: relative; animation: popIn 0.25s ease-out; }
+  @keyframes popIn { from { transform: scale(0.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .phone-notch { width: 90px; height: 6px; background-color: #d0d5dd; border-radius: 3px; margin: 0 auto 16px; }
+  .rabo-app-header { font-size: 16px; font-weight: 800; font-style: italic; color: #ff6600; margin-bottom: 6px; }
+  .phone-modal h3 { font-size: 17px; font-weight: 700; color: #16181d; margin-bottom: 6px; }
+  .phone-modal p { font-size: 12.5px; color: #555555; line-height: 1.45; margin-bottom: 18px; }
+  .app-code-group { margin-bottom: 16px; }
+  .app-code-group label { display: block; font-size: 12px; font-weight: 600; color: #333333; margin-bottom: 6px; }
+  .app-code-group input { width: 100%; height: 44px; border: 1.5px solid #888888; border-radius: 8px; text-align: center; font-size: 20px; letter-spacing: 6px; outline: none; }
+  .app-code-group input:focus { border-color: #0055cc; }
+  .modal-error { color: #c8102e; font-size: 12px; margin-bottom: 12px; display: none; }
+  .modal-error.show { display: block; }
+  .btn-approve { width: 100%; height: 44px; background-color: #0055cc; color: #ffffff; border: none; border-radius: 8px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 10px; transition: background-color 0.2s; }
+  .btn-approve:hover { background-color: #0044a3; }
+  .btn-cancel-modal { background: none; border: none; color: #666666; font-family: inherit; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-state { display: none; padding: 10px 0; }
+  .success-state.show { display: block; }
+  .success-check { width: 54px; height: 54px; border-radius: 50%; background-color: #e6f7ec; color: #0f8a3c; display: flex; justify-content: center; align-items: center; margin: 0 auto 14px; font-size: 28px; font-weight: 700; }
+  .scanner-panel { display: none; }
+  .scanner-panel.active { display: block; }
+  .qr-panel.hidden { display: none; }
+  .back-btn { background: none; border: none; color: #2b82d9; font-family: inherit; font-size: 12px; font-weight: 700; text-decoration: underline; cursor: pointer; margin-bottom: 12px; display: inline-block; }
+  .scanner-group { margin-bottom: 12px; text-align: left; }
+  .scanner-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+  .scanner-group input { width: 100%; height: 38px; border: 1px solid #888888; border-radius: 4px; padding: 6px 10px; font-size: 13px; outline: none; }
+  .scanner-group input:focus { border-color: #0055cc; }
+</style>
+</head>
+<body>
+
+  <div class="top-banner"></div>
+
+  <header class="header">
+    <a href="https://www.rabobank.nl" target="_blank" rel="noopener noreferrer" class="rabobank-logo">Rabobank</a>
+    <div class="lang-switch">
+      NL <span>|</span> <a href="https://www.rabobank.nl" target="_blank" rel="noopener noreferrer">EN</a>
+    </div>
+  </header>
+
+  <main class="main-area">
+    <div class="login-card">
+      <h1>Login</h1>
+
+      <div class="qr-panel" id="qrPanel">
+        <div class="qr-wrapper" id="qrWrapper" title="Click to simulate scanning with Rabo App">
+          <svg viewBox="0 0 29 29" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+            <rect x="0" y="0" width="7" height="7" fill="#002db3"/>
+            <rect x="1" y="1" width="5" height="5" fill="#ffffff"/>
+            <rect x="2" y="2" width="3" height="3" fill="#002db3"/>
+            <rect x="22" y="0" width="7" height="7" fill="#002db3"/>
+            <rect x="23" y="1" width="5" height="5" fill="#ffffff"/>
+            <rect x="24" y="2" width="3" height="3" fill="#002db3"/>
+            <rect x="0" y="22" width="7" height="7" fill="#002db3"/>
+            <rect x="1" y="23" width="5" height="5" fill="#ffffff"/>
+            <rect x="2" y="24" width="3" height="3" fill="#002db3"/>
+            <path fill="#002db3" d="M9,0 h2 v2 h-2 z M13,0 h2 v4 h-2 z M17,1 h2 v2 h-2 z M9,4 h3 v2 h-3 z M14,5 h2 v3 h-2 z M18,5 h2 v2 h-2 z M0,9 h2 v2 h-2 z M3,8 h3 v2 h-3 z M7,9 h4 v2 h-4 z M12,8 h2 v3 h-2 z M16,9 h3 v2 h-3 z M20,8 h2 v2 h-2 z M23,9 h4 v2 h-4 z M28,8 h1 v4 h-1 z M1,12 h3 v2 h-3 z M5,12 h2 v3 h-2 z M9,12 h2 v2 h-2 z M15,11 h3 v2 h-3 z M19,12 h2 v3 h-2 z M22,12 h2 v2 h-2 z M26,12 h2 v3 h-2 z M0,16 h2 v3 h-2 z M3,15 h2 v2 h-2 z M6,16 h3 v2 h-3 z M13,15 h2 v3 h-2 z M16,15 h2 v2 h-2 z M21,16 h3 v2 h-3 z M25,16 h2 v2 h-2 z M9,18 h3 v2 h-3 z M14,18 h2 v3 h-2 z M18,19 h3 v2 h-3 z M23,19 h2 v2 h-2 z M27,18 h2 v3 h-2 z M9,21 h2 v2 h-2 z M12,22 h3 v2 h-3 z M16,21 h2 v2 h-2 z M20,22 h2 v4 h-2 z M23,22 h4 v2 h-4 z M9,25 h2 v4 h-2 z M13,24 h2 v3 h-2 z M16,25 h3 v2 h-3 z M23,25 h2 v4 h-2 z M26,26 h3 v3 h-3 z M20,27 h2 v2 h-2 z"/>
+          </svg>
+        </div>
+        <div class="qr-caption">Scan the QR code using the Rabo App</div>
+
+        <div class="alt-buttons">
+          <button type="button" class="btn-alt" id="btnScanner">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+              <line x1="8" y1="9" x2="16" y2="9"></line>
+              <line x1="8" y1="14" x2="13" y2="14"></line>
+            </svg>
+            Login using the Rabo Scanner
+          </button>
+
+          <button type="button" class="btn-alt" id="btnCode">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="7" y="2" width="10" height="20" rx="2"></rect>
+              <line x1="11" y1="18" x2="13" y2="18"></line>
+            </svg>
+            Login using 5-digit code
+          </button>
+        </div>
+      </div>
+
+      <div class="scanner-panel" id="scannerPanel">
+        <button type="button" class="back-btn" id="backFromScanner">‹ Back to QR code</button>
+        <h1 style="font-size:20px; margin-bottom:16px;">Rabo Scanner</h1>
+
+        <div class="scanner-group">
+          <label>Account number</label>
+          <input type="text" id="scannerAccount" inputmode="numeric">
+        </div>
+        <div class="scanner-group">
+          <label>Card number</label>
+          <input type="text" id="scannerCard" inputmode="numeric">
+        </div>
+        <div class="scanner-group">
+          <label>Card PIN</label>
+          <input type="password" id="scannerPin" maxlength="4" inputmode="numeric">
+        </div>
+        <div class="scanner-group">
+          <label>Code from Rabo Scanner</label>
+          <input type="text" id="scannerCode" inputmode="numeric">
+        </div>
+
+        <button type="button" class="btn-approve" id="scannerSubmit" style="width:100%;">Log in</button>
+        <div class="success-state" id="scannerSuccess" style="display:none; margin-top:14px;">
+          <div class="success-check">✓</div>
+          <h3>Login Approved!</h3>
+        </div>
+      </div>
+
+      <a href="https://www.rabobank.nl/klantenservice" target="_blank" rel="noopener noreferrer" class="help-link">
+        Help with logging in
+        <svg class="ext-icon" viewBox="0 0 24 24">
+          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+          <polyline points="15 3 21 3 21 9"></polyline>
+          <line x1="10" y1="14" x2="21" y2="3"></line>
+        </svg>
+      </a>
+    </div>
+  </main>
+
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="phone-modal">
+      <div class="phone-notch"></div>
+
+      <div id="scanState">
+        <div class="rabo-app-header">Rabo App</div>
+        <h3>Confirm Login Request</h3>
+        <p>QR code scanned successfully. Enter your 5-digit access code to approve this login.</p>
+
+        <div class="app-code-group">
+          <label for="appCode">5-digit access code</label>
+          <input type="password" id="appCode" maxlength="5" inputmode="numeric" placeholder="•••••">
+        </div>
+        <div class="modal-error" id="modalError">Please enter a valid 5-digit code.</div>
+
+        <button type="button" class="btn-approve" id="approveBtn">Approve Login</button>
+        <button type="button" class="btn-cancel-modal" id="cancelModalBtn">Cancel</button>
+      </div>
+
+      <div class="success-state" id="successState">
+        <div class="success-check">✓</div>
+        <h3>Login Approved!</h3>
+        <p>Your Rabobank session is now active. Redirecting to your dashboard...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const qrWrapper = document.getElementById('qrWrapper');
+    const modalOverlay = document.getElementById('modalOverlay');
+    const scanState = document.getElementById('scanState');
+    const successState = document.getElementById('successState');
+    const appCodeInput = document.getElementById('appCode');
+    const modalError = document.getElementById('modalError');
+    const approveBtn = document.getElementById('approveBtn');
+    const cancelModalBtn = document.getElementById('cancelModalBtn');
+    const qrPanel = document.getElementById('qrPanel');
+    const scannerPanel = document.getElementById('scannerPanel');
+
+    qrWrapper.addEventListener('click', () => {
+      qrWrapper.classList.add('scanning');
+      setTimeout(() => {
+        qrWrapper.classList.remove('scanning');
+        modalOverlay.classList.add('show');
+        scanState.style.display = 'block';
+        successState.classList.remove('show');
+        appCodeInput.value = '';
+        modalError.classList.remove('show');
+        appCodeInput.focus();
+      }, 1200);
+    });
+
+    appCodeInput.addEventListener('input', () => {
+      appCodeInput.value = appCodeInput.value.replace(/\D/g, '');
+      if (appCodeInput.value.length === 5) modalError.classList.remove('show');
+    });
+
+    approveBtn.addEventListener('click', () => {
+      const code = appCodeInput.value.trim();
+      if (!/^\d{5}$/.test(code)) {
+        modalError.classList.add('show');
+        appCodeInput.focus();
+        return;
+      }
+      modalError.classList.remove('show');
+      scanState.style.display = 'none';
+      successState.classList.add('show');
+      setTimeout(() => modalOverlay.classList.remove('show'), 2000);
+    });
+
+    appCodeInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); approveBtn.click(); }
+    });
+
+    cancelModalBtn.addEventListener('click', () => {
+      modalOverlay.classList.remove('show');
+    });
+
+    document.getElementById('btnScanner').addEventListener('click', () => {
+      qrPanel.classList.add('hidden');
+      scannerPanel.classList.add('active');
+    });
+
+    document.getElementById('backFromScanner').addEventListener('click', () => {
+      scannerPanel.classList.remove('active');
+      qrPanel.classList.remove('hidden');
+    });
+
+    document.getElementById('btnCode').addEventListener('click', () => {
+      alert('5-digit code login: Register this device in the Rabo App and set a 5-digit code. Then enter the code on the login page.');
+    });
+
+    document.getElementById('scannerSubmit').addEventListener('click', () => {
+      const account = document.getElementById('scannerAccount').value.trim();
+      const card = document.getElementById('scannerCard').value.trim();
+      const pin = document.getElementById('scannerPin').value.trim();
+      const code = document.getElementById('scannerCode').value.trim();
+      if (account && card && /^\d{4}$/.test(pin) && code) {
+        document.getElementById('scannerSuccess').style.display = 'block';
+      }
+    });
+  </script>
+
+</body>
+</html>

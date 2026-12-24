@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BAWAG eBanking Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #ffffff; color: #222222; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 24px 16px; }
+  .login-card { background: #fff; width: 100%; max-width: 400px; border-radius: 10px; padding: 28px; box-shadow: 0 6px 24px rgba(0,0,0,0.14); border-top: 4px solid #9b0000; }
+  .card-title-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .card-title-row h1 { font-size: 21px; font-weight: 700; }
+  .help-mark { font-size: 20px; font-weight: 700; color: #888; background: none; border: none; cursor: pointer; }
+  .help-mark:hover { color: #9b0000; }
+  .login-prompt { font-size: 13.5px; font-weight: 700; margin-bottom: 16px; }
+  .tabs-nav { display: flex; border-bottom: 1px solid #cfd6dd; margin-bottom: 16px; }
+  .tab-btn { flex: 1; background: none; border: none; border-bottom: 3px solid transparent; padding: 8px 4px 10px; font-family: inherit; font-size: 13.5px; font-weight: 600; color: #444; cursor: pointer; }
+  .tab-btn.active { color: #9b0000; font-weight: 700; border-bottom: 3px solid #9b0000; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .app-instruction { font-size: 12.5px; color: #333; line-height: 1.45; margin-bottom: 12px; }
+  .form-group { margin-bottom: 14px; position: relative; }
+  .bawag-input { width: 100%; height: 46px; border: 1.5px solid #005f87; border-radius: 6px; padding: 8px 38px 8px 12px; font-family: inherit; font-size: 14.5px; outline: none; }
+  .bawag-input:focus { border-color: #0085b8; box-shadow: 0 0 0 2px rgba(0,133,184,0.2); }
+  .bawag-input.secondary-border { border-color: #888; }
+  .eye-btn { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: #444; display: flex; }
+  .btn-action-wrap { display: flex; justify-content: flex-end; margin: 18px 0 20px; }
+  .btn-red { background: #9b0000; color: #fff; border: none; border-radius: 5px; padding: 11px 38px; font-family: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; }
+  .btn-red:hover { background: #7d0000; }
+  .forgot-pin-link { display: inline-flex; color: #9b0000; font-size: 13px; font-weight: 600; text-decoration: none; }
+  .forgot-pin-link:hover { text-decoration: underline; }
+  .error-msg { color: #9b0000; font-size: 12px; margin-top: 5px; display: none; }
+  .error-msg.show { display: block; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.58); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background: #fff; width: 100%; max-width: 370px; border-radius: 8px; padding: 26px 24px; text-align: center; box-shadow: 0 12px 36px rgba(0,0,0,0.35); }
+  .modal-box h2 { font-size: 18px; font-weight: 700; color: #9b0000; margin-bottom: 8px; }
+  .modal-box p { font-size: 13px; color: #444; line-height: 1.5; margin-bottom: 16px; }
+  .otp-input { width: 100%; height: 44px; border: 1.5px solid #888; border-radius: 5px; padding: 8px 12px; font-size: 19px; text-align: center; letter-spacing: 5px; outline: none; margin-bottom: 10px; }
+  .btn-verify { width: 100%; height: 42px; background: #9b0000; color: #fff; border: none; border-radius: 5px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .btn-cancel-modal { background: none; border: none; color: #666; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+  .success-view { display: none; padding: 8px 0; }
+  .success-view.show { display: block; }
+  .check-circle { width: 52px; height: 52px; border-radius: 50%; background: #fde6e6; color: #9b0000; font-size: 26px; font-weight: 700; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; }
+</style>
+</head>
+<body>
+  <div class="login-card">
+    <div class="card-title-row">
+      <h1>eBanking Login</h1>
+      <a href="https://www.bawag.at/help" target="_blank" rel="noopener noreferrer" class="help-mark" style="text-decoration:none;">?</a>
+    </div>
+    <p class="login-prompt">How would you like to login?</p>
+
+    <div class="tabs-nav">
+      <button type="button" class="tab-btn active" id="tabDisposer">Disposer</button>
+      <button type="button" class="tab-btn" id="tabWithApp">With App</button>
+    </div>
+
+    <div class="tab-panel active" id="panelDisposer">
+      <div class="form-group">
+        <input type="text" id="bawagDisposer" class="bawag-input" placeholder="Disposer Number" autocomplete="username">
+        <div class="error-msg" id="disposerError">Please enter your Disposer Number.</div>
+      </div>
+      <div class="form-group">
+        <input type="password" id="bawagPin" class="bawag-input secondary-border" placeholder="PIN (8 - 16 characters)" maxlength="16" autocomplete="current-password">
+        <button type="button" class="eye-btn" id="togglePin" aria-label="Show PIN">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+        <div class="error-msg" id="pinError">PIN must be 8–16 characters.</div>
+      </div>
+      <div class="btn-action-wrap">
+        <button type="button" class="btn-red" id="disposerLoginBtn">Login</button>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="panelWithApp">
+      <p class="app-instruction">Use your E-Mail that is registered for the BAWAG App or your Disposer number.</p>
+      <div class="form-group">
+        <input type="text" id="bawagAppUser" class="bawag-input" placeholder="E-Mail OR Disposer number" autocomplete="username">
+        <div class="error-msg" id="appUserError">Please enter your E-Mail or Disposer number.</div>
+      </div>
+      <div class="btn-action-wrap">
+        <button type="button" class="btn-red" id="appContinueBtn">Continue</button>
+      </div>
+    </div>
+
+    <a href="https://www.bawag.at/ebanking/help" target="_blank" rel="noopener noreferrer" class="forgot-pin-link">› Forgot PIN or disposer locked?</a>
+  </div>
+
+  <div class="modal-overlay" id="appModal">
+    <div class="modal-box">
+      <div id="appFormView">
+        <h2 id="modalHeading">BAWAG App Approval</h2>
+        <p id="modalDesc">Approve the login request in your BAWAG App or enter the 6-digit verification code.</p>
+        <input type="text" class="otp-input" id="otpInput" maxlength="6" inputmode="numeric" placeholder="000000">
+        <div class="error-msg" id="otpError">Please enter a valid 6-digit code.</div>
+        <button type="button" class="btn-verify" id="verifyBtn">Confirm &amp; Login</button>
+        <button type="button" class="btn-cancel-modal" id="cancelModalBtn">Cancel</button>
+      </div>
+      <div class="success-view" id="appSuccessView">
+        <div class="check-circle">✓</div>
+        <h2>Logged In!</h2>
+        <p>Authentication successful. Redirecting to BAWAG eBanking...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tabDisposer = document.getElementById('tabDisposer');
+    const tabWithApp = document.getElementById('tabWithApp');
+    const panelDisposer = document.getElementById('panelDisposer');
+    const panelWithApp = document.getElementById('panelWithApp');
+    const disposerInput = document.getElementById('bawagDisposer');
+    const pinInput = document.getElementById('bawagPin');
+    const appUserInput = document.getElementById('bawagAppUser');
+    const disposerError = document.getElementById('disposerError');
+    const pinError = document.getElementById('pinError');
+    const appUserError = document.getElementById('appUserError');
+    const togglePin = document.getElementById('togglePin');
+    const appModal = document.getElementById('appModal');
+    const appFormView = document.getElementById('appFormView');
+    const appSuccessView = document.getElementById('appSuccessView');
+    const otpInput = document.getElementById('otpInput');
+    const otpError = document.getElementById('otpError');
+
+    const SAVED_KEY = 'bawag_saved_disposer';
+
+    // Hydrate saved Disposer Number
+    try {
+      const saved = localStorage.getItem(SAVED_KEY);
+      if (saved) disposerInput.value = saved;
+    } catch {}
+
+    tabDisposer.addEventListener('click', () => {
+      tabDisposer.classList.add('active');
+      tabWithApp.classList.remove('active');
+      panelDisposer.classList.add('active');
+      panelWithApp.classList.remove('active');
+    });
+    tabWithApp.addEventListener('click', () => {
+      tabWithApp.classList.add('active');
+      tabDisposer.classList.remove('active');
+      panelWithApp.classList.add('active');
+      panelDisposer.classList.remove('active');
+    });
+
+    togglePin.addEventListener('click', () => {
+      pinInput.type = pinInput.type === 'password' ? 'text' : 'password';
+      pinInput.focus();
+    });
+
+    disposerInput.addEventListener('input', () => disposerError.classList.remove('show'));
+    pinInput.addEventListener('input', () => pinError.classList.remove('show'));
+    appUserInput.addEventListener('input', () => appUserError.classList.remove('show'));
+
+    function openModal(heading, desc) {
+      document.getElementById('modalHeading').textContent = heading;
+      document.getElementById('modalDesc').textContent = desc;
+      appFormView.style.display = 'block';
+      appSuccessView.classList.remove('show');
+      otpInput.value = '';
+      otpError.classList.remove('show');
+      appModal.classList.add('show');
+      otpInput.focus();
+    }
+
+    document.getElementById('disposerLoginBtn').addEventListener('click', () => {
+      const disposer = disposerInput.value.trim();
+      const pin = pinInput.value.trim();
+      let valid = true;
+      if (disposer === '') { disposerError.classList.add('show'); valid = false; }
+      if (pin.length < 8 || pin.length > 16) { pinError.classList.add('show'); valid = false; }
+      if (!valid) return;
+
+      // Autosave Disposer Number (BAWAG supports saving signatory)
+      try { localStorage.setItem(SAVED_KEY, disposer); } catch {}
+      openModal('Disposer Login Verification', 'Enter the 6-digit code from your BAWAG App or SMS to complete login.');
+    });
+
+    document.getElementById('appContinueBtn').addEventListener('click', () => {
+      const user = appUserInput.value.trim();
+      if (user === '') { appUserError.classList.add('show'); appUserInput.focus(); return; }
+      openModal('BAWAG App Approval', 'Open the BAWAG App on your smartphone to approve this login request, or enter the 6-digit code below.');
+    });
+
+    otpInput.addEventListener('input', () => {
+      otpInput.value = otpInput.value.replace(/\D/g, '');
+      if (otpInput.value.length === 6) otpError.classList.remove('show');
+    });
+
+    document.getElementById('verifyBtn').addEventListener('click', () => {
+      if (!/^\d{6}$/.test(otpInput.value.trim())) { otpError.classList.add('show'); otpInput.focus(); return; }
+      otpError.classList.remove('show');
+      appFormView.style.display = 'none';
+      appSuccessView.classList.add('show');
+      setTimeout(() => appModal.classList.remove('show'), 2200);
+    });
+
+    document.getElementById('cancelModalBtn').addEventListener('click', () => appModal.classList.remove('show'));
+  </script>
+</body>
+</html>
