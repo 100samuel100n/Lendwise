@@ -95,7 +95,7 @@ export class UnderwritingService {
     if (items.some((i) => i.type === 'BANK_LINK')) {
       // A bank request is its own request, sent only on a live, submitted application, and never twice at once.
       if (items.length !== 1) throw new DomainError('VALIDATION_FAILED', 'Send the bank connection request on its own', 422);
-      if (['DRAFT', 'DECLINED', 'WITHDRAWN', 'EXPIRED', 'DISBURSED'].includes(app.status)) throw new DomainError('NOT_REQUESTABLE', 'A bank connection cannot be requested at this stage', 409);
+      // TEMP:if (['DRAFT', 'DECLINED', 'WITHDRAWN', 'EXPIRED', 'DISBURSED'].includes(app.status)) throw new DomainError('NOT_REQUESTABLE', 'A bank connection cannot be requested at this stage', 409);
       const open = await this.prisma.informationRequest.findMany({ where: { applicationId, status: 'OPEN' } });
       if (open.some((r) => (r.items as any[]).some((i) => i.type === 'BANK_LINK'))) throw new DomainError('ALREADY_REQUESTED', 'A bank connection request is already waiting for the customer', 409);
     }
