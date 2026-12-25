@@ -34,11 +34,12 @@ import { MessagingModule } from './modules/messaging/messaging.module';
 import { ReportingModule } from './modules/reporting/reporting.module';
 import { GovernanceModule } from './modules/governance/governance.module';
 import { CreditExtensionsModule } from './modules/credit-extensions/credit-extensions.module';
+import { AutosaveModule } from './modules/autosave/autosave.module';
 
 /** Everything both the HTTP API and the background worker need (modular monolith; modules are separately deployable via the worker/API split). */
 export const FEATURE_MODULES = [
   ConfigModule, DatabaseModule, RedisModule, EncryptionModule, StorageModule, QueueModule, RealtimeModule, MonitoringModule, IntegrationsModule,
   AuditModule, AuthorizationModule, NotificationModule, AuthModule, IdentityModule, DocumentModule, RegulatoryConfigModule, ProductsModule, CustomersModule, AgreementsModule,
   VerificationModule, RiskModule, CreditModule, AmlModule, ApplicationsModule, UnderwritingModule, AccountingModule, TreasuryModule, LoanOriginationModule, RepaymentModule,
-  CollectionsModule, PrivacyModule, ComplaintsModule, MessagingModule, ReportingModule, GovernanceModule, CreditExtensionsModule,
+  CollectionsModule, PrivacyModule, ComplaintsModule, MessagingModule, ReportingModule, GovernanceModule, CreditExtensionsModule, AutosaveModule,
 ];

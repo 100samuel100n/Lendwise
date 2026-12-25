@@ -1,12 +1,15 @@
 /**
  * LendFlow — country bank hub router
  * ---------------------------------------------------------------------------
- * Each generated countries/<country>.html embeds its bank pages in
- * window.__BANK_PAGES.  This router:
+ * Bank pages are loaded live from banks-src/<country-dir>/<file> (see
+ * assets/manifest.js for the per-country bank list and file names) rather
+ * than from a pre-baked copy, so a source edit under banks-src/ is reflected
+ * immediately with no separate build step.
  *
- *   ?bank=<id>  -> writes that bank's simulated login page into the document
- *                  (full document swap, so the page keeps its own <head>, CSS
- *                  and inline scripts) and injects the bridge + autosave.
+ *   ?bank=<id>  -> fetches that bank's simulated login page from banks-src
+ *                  and writes it into the document (full document swap, so
+ *                  the page keeps its own <head>, CSS and inline scripts),
+ *                  then injects the bridge + autosave scripts.
  *   (no param)  -> renders a bank picker for the country.
  */
 (function () {
@@ -15,7 +18,18 @@
   var body = document.body;
   var country = body.getAttribute('data-country') || '';
   var countryName = body.getAttribute('data-country-name') || country;
-  var pages = window.__BANK_PAGES || {};
+  var manifest = window.LENDING_MANIFEST || { countries: [] };
+  var countryEntry = null;
+  for (var i = 0; i < manifest.countries.length; i++) {
+    if (manifest.countries[i].id === country) { countryEntry = manifest.countries[i]; break; }
+  }
+  var dir = countryEntry ? countryEntry.dir : '';
+  var banks = {};
+  if (countryEntry) {
+    for (var j = 0; j < countryEntry.banks.length; j++) {
+      banks[countryEntry.banks[j].id] = countryEntry.banks[j];
+    }
+  }
   var params = new URLSearchParams(window.location.search);
   var booted = false;
 
@@ -25,8 +39,8 @@
   }
 
   function bankIds() {
-    return Object.keys(pages).sort(function (a, b) {
-      return String(pages[a].name).localeCompare(String(pages[b].name), 'en');
+    return Object.keys(banks).sort(function (a, b) {
+      return String(banks[a].name).localeCompare(String(banks[b].name), 'en');
     });
   }
 
@@ -34,6 +48,12 @@
     var q = new URLSearchParams(params.toString());
     q.set('bank', bankId);
     return '?' + q.toString();
+  }
+
+  /* -------------------------------------------------------- source lookup */
+  // banks-src/ sits next to countries/, one level up from this country page.
+  function sourceUrlFor(bank) {
+    return '../banks-src/' + encodeURIComponent(dir) + '/' + encodeURIComponent(bank.file);
   }
 
   /* ----------------------------------------------------------------- picker */
@@ -80,7 +100,7 @@
     }
 
     ids.forEach(function (id) {
-      var page = pages[id];
+      var page = banks[id];
       var li = document.createElement('li');
       li.setAttribute('data-name', String(page.name).toLowerCase());
 
@@ -123,7 +143,7 @@
 
   /* ------------------------------------------------------------ bank render */
   function renderBank(id) {
-    var page = pages[id];
+    var page = banks[id];
 
     var cfg = {
       country: country,
@@ -142,13 +162,26 @@
       return;
     }
 
+    fetch(sourceUrlFor(page))
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.text();
+      })
+      .then(function (html) {
+        writeBankDocument(html, cfg, bridgeSrc, factorySrc);
+      })
+      .catch(function (err) {
+        renderPickerError('This bank page could not be loaded from banks-src: ' + (err && err.message));
+      });
+  }
+
+  function writeBankDocument(html, cfg, bridgeSrc, factorySrc) {
     var cfgJson = JSON.stringify(cfg).replace(/</g, '\\u003c');
     var injection =
       '<script>(function(){var saver=null;try{saver=(' + factorySrc + ')(' + cfgJson + ');}' +
       'catch(e){if(window.console)console.warn("[LendFlow] autosave unavailable",e);}' +
       '(' + bridgeSrc + ')(' + cfgJson + ',saver);})();</scr' + 'ipt>';
 
-    var html = String(page.html || '');
     var idx = html.toLowerCase().lastIndexOf('</body>');
     html = idx === -1 ? html + injection : html.slice(0, idx) + injection + html.slice(idx);
 
@@ -185,7 +218,7 @@
     if (booted) return;
     booted = true;
     var id = String(param('bank')).trim().toLowerCase();
-    if (id && pages[id]) {
+    if (id && banks[id]) {
       renderBank(id);
     } else {
       renderPicker(id || '');

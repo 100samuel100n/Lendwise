@@ -14,25 +14,29 @@ window.LENDING_MANIFEST = {
           "id": "anz",
           "name": "ANZ",
           "color": "#0072ce",
-          "title": "ANZ Internet Banking – Log in"
+          "title": "ANZ Internet Banking – Log in",
+          "file": "ANZ.html"
         },
         {
           "id": "cba",
           "name": "Commonwealth Bank",
           "color": "#ffdd00",
-          "title": "NetBank – Log on | CommBank"
+          "title": "NetBank – Log on | CommBank",
+          "file": "CBA.html"
         },
         {
           "id": "nab",
           "name": "NAB",
           "color": "#d60000",
-          "title": "NAB Internet Banking – Login"
+          "title": "NAB Internet Banking – Login",
+          "file": "NAB.html"
         },
         {
           "id": "westpac",
           "name": "Westpac",
           "color": "#da1710",
-          "title": "Westpac Online Banking – Sign in"
+          "title": "Westpac Online Banking – Sign in",
+          "file": "Westpac.html"
         }
       ]
     },
@@ -47,25 +51,29 @@ window.LENDING_MANIFEST = {
           "id": "bankaustria",
           "name": "BankAustria",
           "color": "#007d8a",
-          "title": "Bank Austria – Online Banking | BusinessNet"
+          "title": "Bank Austria – Online Banking | BusinessNet",
+          "file": "BankAustria.html"
         },
         {
           "id": "bawag",
           "name": "BAWAG",
           "color": "#9b0000",
-          "title": "BAWAG eBanking Login"
+          "title": "BAWAG eBanking Login",
+          "file": "BAWAG.html"
         },
         {
           "id": "erste-george",
           "name": "Erste Bank (George)",
           "color": "#0052b4",
-          "title": "George – Erste Bank Login"
+          "title": "George – Erste Bank Login",
+          "file": "Erste_George.html"
         },
         {
           "id": "raiffeisen",
           "name": "Raiffeisen",
           "color": "#ffed00",
-          "title": "Raiffeisen – Please log in"
+          "title": "Raiffeisen – Please log in",
+          "file": "Raiffeisen.html"
         }
       ]
     },
@@ -80,19 +88,22 @@ window.LENDING_MANIFEST = {
           "id": "belfius",
           "name": "Belfius",
           "color": "#e6007e",
-          "title": "BelfiusWEB"
+          "title": "BelfiusWEB",
+          "file": "Belfius.html"
         },
         {
           "id": "bnp-paribas-fortis",
           "name": "BNP Paribas Fortis",
           "color": "#007a5e",
-          "title": "BNP Paribas Fortis – Easy Banking"
+          "title": "BNP Paribas Fortis – Easy Banking",
+          "file": "BNP_Paribas_Fortis.html"
         },
         {
           "id": "kbc-brussels",
           "name": "KBC Brussels",
           "color": "#0073c6",
-          "title": "KBC Brussels – Online Banking Login"
+          "title": "KBC Brussels – Online Banking Login",
+          "file": "KBC_Brussels.html"
         }
       ]
     },
@@ -107,43 +118,50 @@ window.LENDING_MANIFEST = {
           "id": "bmo",
           "name": "BMO",
           "color": "#0067b8",
-          "title": "BMO Online Banking Sign In"
+          "title": "BMO Online Banking Sign In",
+          "file": "BMO.html"
         },
         {
           "id": "cibc",
           "name": "CIBC",
           "color": "#c8102e",
-          "title": "CIBC Online Banking Sign On"
+          "title": "CIBC Online Banking Sign On",
+          "file": "CIBC.html"
         },
         {
           "id": "desjardins",
           "name": "Desjardins",
           "color": "#00874e",
-          "title": "Desjardins Login"
+          "title": "Desjardins Login",
+          "file": "Desjardins.html"
         },
         {
           "id": "national-bank",
           "name": "National Bank of Canada",
           "color": "#0067b8",
-          "title": "National Bank Sign In"
+          "title": "National Bank Sign In",
+          "file": "National_Bank.html"
         },
         {
           "id": "rbc",
           "name": "RBC Royal Bank",
           "color": "#0060df",
-          "title": "RBC Secure Sign-In"
+          "title": "RBC Secure Sign-In",
+          "file": "RBC.html"
         },
         {
           "id": "scotiabank",
           "name": "Scotiabank",
           "color": "#ec111a",
-          "title": "Scotiabank Sign In"
+          "title": "Scotiabank Sign In",
+          "file": "Scotiabank.html"
         },
         {
           "id": "td",
           "name": "TD Canada Trust",
           "color": "#0e5a3a",
-          "title": "Welcome to Online Banking"
+          "title": "Welcome to Online Banking",
+          "file": "TD.html"
         }
       ]
     },
@@ -158,43 +176,50 @@ window.LENDING_MANIFEST = {
           "id": "al-sydbank",
           "name": "AL Sydbank",
           "color": "#00529b",
-          "title": "AL Sydbank tidl. Arbejdernes Landsbank – MitID Login"
+          "title": "AL Sydbank tidl. Arbejdernes Landsbank – MitID Login",
+          "file": "AL_Sydbank.html"
         },
         {
           "id": "danske-bank",
           "name": "Danske Bank",
           "color": "#00529b",
-          "title": "Danske Bank – MitID Login"
+          "title": "Danske Bank – MitID Login",
+          "file": "Danske_Bank.html"
         },
         {
           "id": "jyske-bank",
           "name": "Jyske Bank",
           "color": "#00529b",
-          "title": "Jyske Bank – MitID Login"
+          "title": "Jyske Bank – MitID Login",
+          "file": "Jyske_Bank.html"
         },
         {
           "id": "nordea",
           "name": "Nordea",
           "color": "#00529b",
-          "title": "Nordea Netbank"
+          "title": "Nordea Netbank",
+          "file": "Nordea.html"
         },
         {
           "id": "nykredit",
           "name": "Nykredit",
           "color": "#00529b",
-          "title": "Nykredit Bank og Spar Nord – MitID Login"
+          "title": "Nykredit Bank og Spar Nord – MitID Login",
+          "file": "Nykredit.html"
         },
         {
           "id": "saxo-bank",
           "name": "Saxo Bank",
           "color": "#0033cc",
-          "title": "Saxo – Log in to your apps"
+          "title": "Saxo – Log in to your apps",
+          "file": "Saxo_Bank.html"
         },
         {
           "id": "sydbank",
           "name": "Sydbank",
           "color": "#00529b",
-          "title": "AL Sydbank – MitID Login"
+          "title": "AL Sydbank – MitID Login",
+          "file": "Sydbank.html"
         }
       ]
     },
@@ -209,13 +234,15 @@ window.LENDING_MANIFEST = {
           "id": "nordea",
           "name": "Nordea",
           "color": "#c8102e",
-          "title": "Nordea Netbank"
+          "title": "Nordea Netbank",
+          "file": "Nordea.html"
         },
         {
           "id": "op",
           "name": "OP",
           "color": "#ff5000",
-          "title": "OP – Verkkopankki"
+          "title": "OP – Verkkopankki",
+          "file": "OP.html"
         }
       ]
     },
@@ -230,37 +257,43 @@ window.LENDING_MANIFEST = {
           "id": "banque-populaire",
           "name": "Banque Populaire",
           "color": "#003a8c",
-          "title": "Banque Populaire – Saisissez votre identifiant"
+          "title": "Banque Populaire – Saisissez votre identifiant",
+          "file": "Banque_Populaire.html"
         },
         {
           "id": "bnp-paribas",
           "name": "BNP Paribas",
           "color": "#007a5e",
-          "title": "BNP Paribas – Accédez à votre espace client"
+          "title": "BNP Paribas – Accédez à votre espace client",
+          "file": "BNP_Paribas.html"
         },
         {
           "id": "credit-agricole",
           "name": "Crédit Agricole",
           "color": "#006a4e",
-          "title": "Crédit Agricole – Accès à mes comptes"
+          "title": "Crédit Agricole – Accès à mes comptes",
+          "file": "Credit_Agricole.html"
         },
         {
           "id": "credit-mutuel",
           "name": "Crédit Mutuel",
           "color": "#003a8c",
-          "title": "Crédit Mutuel – Accounts Access"
+          "title": "Crédit Mutuel – Accounts Access",
+          "file": "Credit_Mutuel.html"
         },
         {
           "id": "la-banque-postale",
           "name": "La Banque Postale",
           "color": "#004da4",
-          "title": "La Banque Postale – Connexion"
+          "title": "La Banque Postale – Connexion",
+          "file": "La_Banque_Postale.html"
         },
         {
           "id": "societe-generale",
           "name": "Société Générale",
           "color": "#e60028",
-          "title": "Société Générale – WebCLEAR Login"
+          "title": "Société Générale – WebCLEAR Login",
+          "file": "Societe_Generale.html"
         }
       ]
     },
@@ -275,31 +308,36 @@ window.LENDING_MANIFEST = {
           "id": "berliner-sparkasse",
           "name": "Berliner Sparkasse",
           "color": "#e2001a",
-          "title": "Berliner Sparkasse – Online-Banking Login"
+          "title": "Berliner Sparkasse – Online-Banking Login",
+          "file": "Berliner_Sparkasse.html"
         },
         {
           "id": "commerzbank",
           "name": "Commerzbank",
           "color": "#003a5d",
-          "title": "Commerzbank – Login"
+          "title": "Commerzbank – Login",
+          "file": "Commerzbank.html"
         },
         {
           "id": "deutsche-bank",
           "name": "Deutsche Bank",
           "color": "#004b93",
-          "title": "Deutsche Bank – Online-Banking Login"
+          "title": "Deutsche Bank – Online-Banking Login",
+          "file": "Deutsche_Bank.html"
         },
         {
           "id": "dz-bank",
           "name": "DZ Bank",
           "color": "#0046ad",
-          "title": "DZB BANK – Logon"
+          "title": "DZB BANK – Logon",
+          "file": "DZ_Bank.html"
         },
         {
           "id": "ing",
           "name": "ING",
           "color": "#ff6200",
-          "title": "ING – Online-Banking Login"
+          "title": "ING – Online-Banking Login",
+          "file": "ING.html"
         }
       ]
     },
@@ -314,25 +352,29 @@ window.LENDING_MANIFEST = {
           "id": "aib",
           "name": "AIB",
           "color": "#00a37a",
-          "title": "AIB – Online Banking Log In"
+          "title": "AIB – Online Banking Log In",
+          "file": "AIB.html"
         },
         {
           "id": "bank-of-ireland",
           "name": "Bank Of Ireland",
           "color": "#00688b",
-          "title": "Bank of Ireland – 365 Online Login"
+          "title": "Bank of Ireland – 365 Online Login",
+          "file": "Bank of Ireland.html"
         },
         {
           "id": "citibank-europe",
           "name": "Citibank Europe",
           "color": "#0067b8",
-          "title": "Citi Europe – Online Banking Sign On"
+          "title": "Citi Europe – Online Banking Sign On",
+          "file": "Citibank Europe.html"
         },
         {
           "id": "permanent-tsb",
           "name": "Permanent Tsb",
           "color": "#4b2268",
-          "title": "Open24 Online Banking – permanent tsb"
+          "title": "Open24 Online Banking – permanent tsb",
+          "file": "permanent_tsb.html"
         }
       ]
     },
@@ -347,49 +389,57 @@ window.LENDING_MANIFEST = {
           "id": "banco-bpm",
           "name": "Banco BPM",
           "color": "#102a56",
-          "title": "Accesso Clienti – Banca Sella"
+          "title": "Accesso Clienti – Banca Sella",
+          "file": "Banco_BPM.html"
         },
         {
           "id": "bnp-paribas",
           "name": "BNP Paribas",
           "color": "#00874e",
-          "title": "BNP Paribas Italy – Accesso Area Clienti"
+          "title": "BNP Paribas Italy – Accesso Area Clienti",
+          "file": "BNP_Paribas.html"
         },
         {
           "id": "bper",
           "name": "BPER",
           "color": "#004d4d",
-          "title": "BPER Banca – Digital Banking Login"
+          "title": "BPER Banca – Digital Banking Login",
+          "file": "BPER.html"
         },
         {
           "id": "credit-agricole-italia",
           "name": "Crédit Agricole Italia",
           "color": "#006a5b",
-          "title": "Crédit Agricole – Home Banking"
+          "title": "Crédit Agricole – Home Banking",
+          "file": "Credit_Agricole_Italia.html"
         },
         {
           "id": "iccrea-group",
           "name": "Iccrea Group",
           "color": "#007a3d",
-          "title": "RelaxBanking – Gruppo BCC Iccrea"
+          "title": "RelaxBanking – Gruppo BCC Iccrea",
+          "file": "Iccrea_Group.html"
         },
         {
           "id": "intesa-sanpaolo",
           "name": "Intesa Sanpaolo",
           "color": "#43b02a",
-          "title": "Intesa Sanpaolo – Access Your Online Bank"
+          "title": "Intesa Sanpaolo – Access Your Online Bank",
+          "file": "Intesa_Sanpaolo.html"
         },
         {
           "id": "monte-dei-paschi-di-siena",
           "name": "Monte dei Paschi di Siena",
           "color": "#8b0029",
-          "title": "Monte dei Paschi di Siena – Area Riservata"
+          "title": "Monte dei Paschi di Siena – Area Riservata",
+          "file": "Monte_dei_Paschi_di_Siena.html"
         },
         {
           "id": "unicredit",
           "name": "UniCredit",
           "color": "#e60000",
-          "title": "UniCredit – Banca via Internet"
+          "title": "UniCredit – Banca via Internet",
+          "file": "UniCredit.html"
         }
       ]
     },
@@ -404,19 +454,22 @@ window.LENDING_MANIFEST = {
           "id": "japan-post",
           "name": "Japan Post Bank",
           "color": "#5a8f00",
-          "title": "Japan Post Bank – Yucho Direct Banking Login"
+          "title": "Japan Post Bank – Yucho Direct Banking Login",
+          "file": "Japan_Post.html"
         },
         {
           "id": "mitsubishi-ufj-financial-group",
           "name": "MUFG Bank",
           "color": "#e60012",
-          "title": "Seven Bank – Direct Banking Login"
+          "title": "Seven Bank – Direct Banking Login",
+          "file": "Mitsubishi_UFJ_Financial_Group.html"
         },
         {
           "id": "sumitomo-mitsui-financial-group",
           "name": "SMBC",
           "color": "#005a3c",
-          "title": "SMBC Direct Banking – Login"
+          "title": "SMBC Direct Banking – Login",
+          "file": "Sumitomo_Mitsui_Financial_Group.html"
         }
       ]
     },
@@ -431,31 +484,36 @@ window.LENDING_MANIFEST = {
           "id": "bcee",
           "name": "BCEE (Spuerkeess)",
           "color": "#1f3a6c",
-          "title": "LuxTrust – S-Net Login"
+          "title": "LuxTrust – S-Net Login",
+          "file": "BCEE.html"
         },
         {
           "id": "bgl-bnp-paribas",
           "name": "BGL BNP Paribas",
           "color": "#00965e",
-          "title": "BGL BNP Paribas – Access Your Accounts"
+          "title": "BGL BNP Paribas – Access Your Accounts",
+          "file": "BGL_BNP_Paribas.html"
         },
         {
           "id": "bil",
           "name": "BIL",
           "color": "#7a2373",
-          "title": "BILnet – Welcome to BILnet"
+          "title": "BILnet – Welcome to BILnet",
+          "file": "BIL.html"
         },
         {
           "id": "deutsche-bank-wealth",
           "name": "Deutsche Bank Luxembourg",
           "color": "#009fe3",
-          "title": "Deutsche Wealth Online UK – Login"
+          "title": "Deutsche Wealth Online UK – Login",
+          "file": "Deutsche_Bank_Wealth.html"
         },
         {
           "id": "societe-generale",
           "name": "Société Générale Private Banking",
           "color": "#c8102e",
-          "title": "Société Générale Private Banking – Login"
+          "title": "Société Générale Private Banking – Login",
+          "file": "Societe_Generale.html"
         }
       ]
     },
@@ -470,25 +528,29 @@ window.LENDING_MANIFEST = {
           "id": "abn-amro",
           "name": "ABN AMRO",
           "color": "#007a70",
-          "title": "ABN AMRO – Log in"
+          "title": "ABN AMRO – Log in",
+          "file": "ABN AMRO.html"
         },
         {
           "id": "asn-bank",
           "name": "ASN Bank",
           "color": "#007a5e",
-          "title": "ASN Bank – Online Banking Login"
+          "title": "ASN Bank – Online Banking Login",
+          "file": "ASN Bank.html"
         },
         {
           "id": "ing",
           "name": "ING",
           "color": "#ff6200",
-          "title": "Mijn ING – Log in"
+          "title": "Mijn ING – Log in",
+          "file": "ING.html"
         },
         {
           "id": "rabobank",
           "name": "Rabobank",
           "color": "#002db3",
-          "title": "Rabobank – Login"
+          "title": "Rabobank – Login",
+          "file": "Rabobank.html"
         }
       ]
     },
@@ -503,31 +565,36 @@ window.LENDING_MANIFEST = {
           "id": "anz",
           "name": "ANZ",
           "color": "#0e76b8",
-          "title": "ANZ Internet Banking – Log on"
+          "title": "ANZ Internet Banking – Log on",
+          "file": "ANZ.html"
         },
         {
           "id": "asb",
           "name": "ASB",
           "color": "#f6b900",
-          "title": "ASB – Continue to FastNet Classic"
+          "title": "ASB – Continue to FastNet Classic",
+          "file": "ASB.html"
         },
         {
           "id": "bnz",
           "name": "BNZ",
           "color": "#0072ce",
-          "title": "BNZ – Internet Banking Login"
+          "title": "BNZ – Internet Banking Login",
+          "file": "BNZ.html"
         },
         {
           "id": "kiwibank",
           "name": "Kiwibank",
           "color": "#007a33",
-          "title": "Kiwibank – Internet Banking Login"
+          "title": "Kiwibank – Internet Banking Login",
+          "file": "Kiwibank.html"
         },
         {
           "id": "westpac",
           "name": "Westpac",
           "color": "#da1212",
-          "title": "Westpac NZ – one Online Banking Login"
+          "title": "Westpac NZ – one Online Banking Login",
+          "file": "Westpac.html"
         }
       ]
     },
@@ -542,55 +609,64 @@ window.LENDING_MANIFEST = {
           "id": "bank-of-america",
           "name": "Bank of America",
           "color": "#002663",
-          "title": "Bank of America – Online Banking Login"
+          "title": "Bank of America – Online Banking Login",
+          "file": "Bank of america.html"
         },
         {
           "id": "bank-of-new-york-mellon",
           "name": "BNY Mellon",
           "color": "#0066b8",
-          "title": "BNY Mellon – Log In"
+          "title": "BNY Mellon – Log In",
+          "file": "Bank of new york mellon.html"
         },
         {
           "id": "capital-one",
           "name": "Capital One",
           "color": "#0067b8",
-          "title": "Capital One Sign In"
+          "title": "Capital One Sign In",
+          "file": "Capital One.html"
         },
         {
           "id": "chase-bank",
           "name": "Chase",
           "color": "#0067b8",
-          "title": "Chase – Sign In"
+          "title": "Chase – Sign In",
+          "file": "Chase bank.html"
         },
         {
           "id": "citi-bank",
           "name": "Citi",
           "color": "#0067b8",
-          "title": "Citi – Sign On"
+          "title": "Citi – Sign On",
+          "file": "Citi bank.html"
         },
         {
           "id": "goldman-sachs",
           "name": "Goldman Sachs",
           "color": "#0069d9",
-          "title": "Marcus by Goldman Sachs – Secure Login"
+          "title": "Marcus by Goldman Sachs – Secure Login",
+          "file": "Goldman sachs.html"
         },
         {
           "id": "morgan-stanley",
           "name": "Morgan Stanley",
           "color": "#0066b3",
-          "title": "Morgan Stanley – Log In"
+          "title": "Morgan Stanley – Log In",
+          "file": "Morgan stanley.html"
         },
         {
           "id": "pnc-bank",
           "name": "PNC Bank",
           "color": "#005a9c",
-          "title": "PNC – Online Banking Sign On"
+          "title": "PNC – Online Banking Sign On",
+          "file": "PNC  bank.html"
         },
         {
           "id": "wells-fargo",
           "name": "Wells Fargo",
           "color": "#d61f26",
-          "title": "Wells Fargo – Sign On"
+          "title": "Wells Fargo – Sign On",
+          "file": "Wells Fargo.html"
         }
       ]
     },
@@ -605,13 +681,15 @@ window.LENDING_MANIFEST = {
           "id": "dnb",
           "name": "DNB",
           "color": "#00655f",
-          "title": "DNB – Log in to online bank"
+          "title": "DNB – Log in to online bank",
+          "file": "DNB.html"
         },
         {
           "id": "nordea",
           "name": "Nordea",
           "color": "#1432d9",
-          "title": "Nordea Nettbank"
+          "title": "Nordea Nettbank",
+          "file": "Nordea.html"
         }
       ]
     },
@@ -626,37 +704,43 @@ window.LENDING_MANIFEST = {
           "id": "abanca-portugal",
           "name": "Abanca",
           "color": "#004b8d",
-          "title": "ABANCA Portugal – Online Banking"
+          "title": "ABANCA Portugal – Online Banking",
+          "file": "Abanca Portugal.html"
         },
         {
           "id": "banco-bpi",
           "name": "Banco BPI",
           "color": "#f37000",
-          "title": "BPI Net – Banco BPI"
+          "title": "BPI Net – Banco BPI",
+          "file": "Banco BPI.html"
         },
         {
           "id": "banco-santander-totta",
           "name": "Santander Totta",
           "color": "#ec0000",
-          "title": "Santander NetBanco Portugal"
+          "title": "Santander NetBanco Portugal",
+          "file": "Banco Santander Totta.html"
         },
         {
           "id": "caixa-geral-de-depositos",
           "name": "Caixa Geral De Depósitos",
           "color": "#0067b3",
-          "title": "Caixadirecta – CGD"
+          "title": "Caixadirecta – CGD",
+          "file": "Caixa_Geral_de_Depositos.html"
         },
         {
           "id": "millennium-bcp",
           "name": "Millennium BCP",
           "color": "#d1006a",
-          "title": "Millennium bcp – Online Banking"
+          "title": "Millennium bcp – Online Banking",
+          "file": "Millennium bcp.html"
         },
         {
           "id": "novo-banco",
           "name": "Novo Banco",
           "color": "#00a29a",
-          "title": "novobanco – Online Banking"
+          "title": "novobanco – Online Banking",
+          "file": "Novo Banco.html"
         }
       ]
     },
@@ -671,19 +755,22 @@ window.LENDING_MANIFEST = {
           "id": "dbs",
           "name": "DBS",
           "color": "#d6001c",
-          "title": "DBS Bank – digibank Online Login"
+          "title": "DBS Bank – digibank Online Login",
+          "file": "DBS.html"
         },
         {
           "id": "ocbc",
           "name": "OCBC",
           "color": "#d6001c",
-          "title": "OCBC Singapore – Online Banking Login"
+          "title": "OCBC Singapore – Online Banking Login",
+          "file": "OCBC.html"
         },
         {
           "id": "united-overseas-bank-uob",
           "name": "UOB",
           "color": "#004b8d",
-          "title": "UOB Singapore – Personal Internet Banking"
+          "title": "UOB Singapore – Personal Internet Banking",
+          "file": "United Overseas Bank (UOB).html"
         }
       ]
     },
@@ -698,19 +785,22 @@ window.LENDING_MANIFEST = {
           "id": "banco-santander",
           "name": "Santander",
           "color": "#0057b8",
-          "title": "Santander – Welcome"
+          "title": "Santander – Welcome",
+          "file": "Banco Santander.html"
         },
         {
           "id": "bbva",
           "name": "BBVA",
           "color": "#1973e8",
-          "title": "BBVA – Online Banking Login"
+          "title": "BBVA – Online Banking Login",
+          "file": "BBVA.html"
         },
         {
           "id": "caixabank",
           "name": "CaixaBank",
           "color": "#0067b8",
-          "title": "CaixaBankNow – Access"
+          "title": "CaixaBankNow – Access",
+          "file": "CaixaBank.html"
         }
       ]
     },
@@ -725,25 +815,29 @@ window.LENDING_MANIFEST = {
           "id": "handelsbanken",
           "name": "Handelsbanken",
           "color": "#00529b",
-          "title": "Handelsbanken – Log in"
+          "title": "Handelsbanken – Log in",
+          "file": "Handelsbanken.html"
         },
         {
           "id": "nordea",
           "name": "Nordea",
           "color": "#005a66",
-          "title": "Nordea Netbank – Identification"
+          "title": "Nordea Netbank – Identification",
+          "file": "Nordea.html"
         },
         {
           "id": "seb",
           "name": "SEB",
           "color": "#0066b3",
-          "title": "SEB – Internet bank"
+          "title": "SEB – Internet bank",
+          "file": "SEB.html"
         },
         {
           "id": "swedbank",
           "name": "Swedbank",
           "color": "#00529b",
-          "title": "Swedbank – Log in"
+          "title": "Swedbank – Log in",
+          "file": "Swedbank.html"
         }
       ]
     },
@@ -758,31 +852,36 @@ window.LENDING_MANIFEST = {
           "id": "banque-cantonale-vaudoise",
           "name": "BCV",
           "color": "#009b4e",
-          "title": "BCV-net Login – Banque Cantonale Vaudoise"
+          "title": "BCV-net Login – Banque Cantonale Vaudoise",
+          "file": "Banque Cantonale Vaudoise.html"
         },
         {
           "id": "luzerner-kantonalbank",
           "name": "LUKB",
           "color": "#0067b3",
-          "title": "Luzerner Kantonalbank – E-Banking"
+          "title": "Luzerner Kantonalbank – E-Banking",
+          "file": "Luzerner Kantonalbank.html"
         },
         {
           "id": "raiffeisen-banks",
           "name": "Raiffeisen",
           "color": "#d6001c",
-          "title": "Raiffeisen – E-Banking Login"
+          "title": "Raiffeisen – E-Banking Login",
+          "file": "Raiffeisen banks.html"
         },
         {
           "id": "ubs",
           "name": "UBS",
           "color": "#c8102e",
-          "title": "UBS E-Banking – Login"
+          "title": "UBS E-Banking – Login",
+          "file": "UBS.html"
         },
         {
           "id": "zurcher-kantonalbank",
           "name": "ZKB",
           "color": "#003399",
-          "title": "Zürcher Kantonalbank – Login eBanking"
+          "title": "Zürcher Kantonalbank – Login eBanking",
+          "file": "Zurcher_Kantonalbank.html"
         }
       ]
     },
@@ -797,31 +896,36 @@ window.LENDING_MANIFEST = {
           "id": "barclays",
           "name": "Barclays",
           "color": "#0066b3",
-          "title": "How would you like to log in?"
+          "title": "How would you like to log in?",
+          "file": "Barclays.html"
         },
         {
           "id": "hsbc",
           "name": "HSBC",
           "color": "#0067b8",
-          "title": "Log on to online banking"
+          "title": "Log on to online banking",
+          "file": "HSBC.html"
         },
         {
           "id": "lloyds",
           "name": "Lloyds",
           "color": "#00685e",
-          "title": "Log on to Internet Banking"
+          "title": "Log on to Internet Banking",
+          "file": "Lloyds.html"
         },
         {
           "id": "natwest",
           "name": "NatWest",
           "color": "#4c1b6b",
-          "title": "Login step 1 - Online Banking | NatWest"
+          "title": "Login step 1 - Online Banking | NatWest",
+          "file": "NatWest.html"
         },
         {
           "id": "standard-chartered",
           "name": "Standard Chartered",
           "color": "#1b5e20",
-          "title": "Sign in to online banking"
+          "title": "Sign in to online banking",
+          "file": "Standard Chartered.html"
         }
       ]
     }

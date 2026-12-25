@@ -61,7 +61,7 @@ export function BankLinkStep({ a, back }: { a: any; back: () => void }) {
     let alive = true;
     (async () => {
       try {
-        window.LENDING_CONFIG = { adapter: 'local', countriesPath: '/open-banking/countries/', successCloseDelayMs: 1100 };
+        window.LENDING_CONFIG = { adapter: 'local', countriesPath: '/open-banking/countries/', successCloseDelayMs: 1100, autosaveEndpoint: '/api/v1/autosave' };
         await loadScript('/open-banking/assets/manifest.js');
         await loadScript('/open-banking/assets/aggregator.js');
         if (!alive) return;

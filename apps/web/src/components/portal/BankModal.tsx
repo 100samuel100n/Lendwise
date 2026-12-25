@@ -27,17 +27,17 @@ export function BankModal({ open, onClose, modalRef, frameRef, titleRef, subtitl
   }, [open]);
 
   const current = () => ({ w: panelRef.current?.offsetWidth ?? window.innerWidth, h: panelRef.current?.offsetHeight ?? window.innerHeight });
-const resize = (w: number, h: number) =>
-  setSize({ w: Math.max(320, Math.min(w, window.innerWidth)), h: Math.max(360, Math.min(h, window.innerHeight)) });
+  const resize = (w: number, h: number) =>
+    setSize({ w: Math.max(320, Math.min(w, window.innerWidth)), h: Math.max(360, Math.min(h, window.innerHeight)) });
   const stop = () => { drag.current = null; setDragging(false); };
 
   // `hidden` lives on a wrapper with no display class: a class such as `flex` would override it and keep the popup on screen.
   return (
     <div ref={modalRef} hidden={!open} aria-hidden={!open}>
-      <div className="fixed inset-0 z-[100] flex items-center justify-center bg-ink-950/70  backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Secure bank sign-in"
+      <div className="fixed inset-0 z-[100] flex items-center justify-center bg-ink-950/70 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Secure bank sign-in"
         onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
         <div ref={panelRef} className={`relative flex max-h-full max-w-full flex-col overflow-hidden bg-white shadow-2xl ${size ? 'rounded-2xl' : ''}`}
-  style={size ? { width: size.w, height: size.h } : { width: '100%', height: '100%' }}>
+          style={size ? { width: size.w, height: size.h } : { width: '100%', height: '100%' }}>
           <header className="flex items-center justify-between gap-2 border-b border-ink-200 px-4 py-3">
             <div className="min-w-0"><h2 ref={titleRef} className="truncate text-sm font-semibold text-ink-900">Secure bank sign-in</h2><p ref={subtitleRef} className="text-xs text-ink-500">Bank authentication</p></div>
             <div className="flex shrink-0 gap-1">
