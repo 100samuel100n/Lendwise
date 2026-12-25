@@ -15,7 +15,7 @@ const Schema = z.object({
 
   DATABASE_URL: z.string().min(10),
   VAULT_DATABASE_URL: z.string().min(10),
-  MONGODB_URI: z.string().min(10),
+  MONGODB_URI: z.string().min(10).optional(),
   REDIS_URL: z.string().default(''),
 
   COOKIE_PREFIX: z.string().default(''),
